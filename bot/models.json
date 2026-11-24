@@ -55,11 +55,11 @@
     {
       "id": "guanzero",
       "name": "GuanZero",
-      "label": "guanzero-adp-io48-749529",
+      "label": "guanzero-adp-io48-993002",
       "kind": "onnx",
-      "path": "guanzero/guanzero-adp-io48-749529.onnx",
-      "file": "guanzero-adp-io48-749529.onnx",
-      "sha256": "7a59ede246288ecfa59bb5d92d5abbd7fb51bb0b55f310f361cc660bc608f14b",
+      "path": "guanzero/guanzero-adp-io48-993002.onnx",
+      "file": "guanzero-adp-io48-993002.onnx",
+      "sha256": "b1af58c0873af9a4e6ff6f3eb48f08ed0b694e9ff7bc28085e935da7af873290",
       "bytes": 6346014,
       "config": {
         "stateFeatures": 513,
@@ -68,14 +68,14 @@
       },
       "source": {
         "repo": "stevensun1005/guandanai",
-        "release": "web-model-038",
+        "release": "web-model-045",
         "run": "guanzero-adp-io48",
-        "version": "model-000000749529",
+        "version": "model-000000993002",
         "status": "experimental-not-heldout-accepted",
-        "step": 749529,
-        "note": "guandanai 最新发布的 GuanZero 实验快照（归档 038，尚未通过独立留出验收）"
+        "step": 993002,
+        "note": "guandanai 最新发布的 GuanZero 实验快照（归档 045，尚未通过独立留出验收）"
       },
-      "guandanaiId": "038"
+      "guandanaiId": "045"
     }
   ]
 }
