@@ -18,12 +18,18 @@ function autoSeatHost(){
   const d=DIRS.find(x=>!NET.lobby[x]);
   if(d){myDir=d;NET.lobby[d]=nickNow()||'房主';broadcastLobby()}
 }
+// two people the draw never makes partners when both are in the room (nicknames, capitals and spaces at the ends not counted)
+const APART=['clint','elaine66'];
 // the draw: everyone in the room, the host too, gets a seat by chance
 function randomizeSeats(){
   const ents=[{host:true,name:NET.lobby[myDir]||nickNow()||'房主'}];
   for(const v of NET.conns.values())if(v.dir)ents.push({v,name:NET.lobby[v.dir]||v.name});
   const dirs=DIRS.slice();
-  for(let i=dirs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[dirs[i],dirs[j]]=[dirs[j],dirs[i]]}
+  // (drawn again, all seats alike, until those two sit on different sides)
+  const apart=APART.map(n=>ents.findIndex(e=>String(e.name).trim().toLowerCase()===n));
+  do{
+    for(let i=dirs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[dirs[i],dirs[j]]=[dirs[j],dirs[i]]}
+  }while(apart.every(i=>i>=0)&&dirSide(dirs[apart[0]])===dirSide(dirs[apart[1]]));
   NET.lobby={S:null,E:null,N:null,W:null};
   ents.forEach((e,i)=>{const d=dirs[i];NET.lobby[d]=e.name;if(e.host)myDir=d;else e.v.dir=d});
   broadcastLobby();
