@@ -2924,7 +2924,7 @@ body{position:fixed;inset:0}
     </div>
     <div class="lobby-room" id="roomInfo" hidden><span>房间号</span><b id="roomCodeShow">----</b><span id="micState" role="status">入座自动开麦</span></div>
     <div class="lobby-status" id="lobbyStatus"></div>
-    <div class="lobby-photo" role="img" aria-label="一只大鹅和一只白头鹰在冰面上对峙，@Clint"><span class="photo-credit">@Clint</span></div>
+    <div class="lobby-photo" role="img" aria-label="一只大鹅和一只白头鹰在冰面上对峙，由 Mervyn Sequeira 摄影"><span class="photo-credit">摄影：Mervyn Sequeira</span></div>
   </div>
   <div class="level-pick" id="levelPick" hidden></div>
   <div class="lobby-testbox">
@@ -12543,9 +12543,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='0101-1051';
+const VERSION='0101-1109';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c19775bd14';
+const APP_HASH='c197773971';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';
