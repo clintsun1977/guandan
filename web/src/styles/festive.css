@@ -1,0 +1,14 @@
+/* Small decorative hats stay attached to the name plates without changing their width. */
+.seat .who::after,#mebar .meinfo::after{content:"";position:absolute;z-index:5;pointer-events:none;
+  width:29px;height:25px;right:-3px;bottom:calc(100% - 7px);rotate:12deg;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2034'%3E%3Cpath%20d%3D'M6%2027C7%2017%2012%205%2023%205c6%200%2010%207%2011%2015l-7-1c-1-5-3-7-5-7%202%206%203%2011%204%2015Z'%20fill%3D'%23e63e49'%20stroke%3D'%23b62639'%20stroke-width%3D'1.2'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M11%2023c1-7%204-12%208-14'%20fill%3D'none'%20stroke%3D'%23ff8790'%20stroke-width%3D'2.2'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M5%2025c6-2%2015-2%2023%200l-1%206c-7-1-15-1-22%200Z'%20fill%3D'%23fff8ed'%20stroke%3D'%23e0d7cd'%20stroke-width%3D'1.1'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M8%2027h16'%20stroke%3D'white'%20stroke-width%3D'2.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'm32%2015%202%201%203%201v3l1%203-3%201-2%202-2-2-3-1%201-3v-3Z'%20fill%3D'%23fff8ed'%20stroke%3D'%23e0d7cd'%20stroke-width%3D'.8'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+#seat2{padding-top:18px}
+/* The side clocks/status sit above the hats; the microphone stays clear on your plate. */
+html:not(.phone) body:not(.test) #seat3 .whorow>.clock,
+html:not(.phone) body:not(.test) #seat1 .whorow>.clock{bottom:calc(100% + 22px)}
+html:not(.phone) body:not(.test) #seat3 .whorow:has(>.clock:not(:empty)) .actlbl,
+html:not(.phone) body:not(.test) #seat1 .whorow:has(>.clock:not(:empty)) .actlbl{bottom:calc(100% + 76px)}
+html.phone body:not(.test) #seat3 .stat,
+html.phone body:not(.test) #seat1 .stat{bottom:calc(100% + 24px)}
+html:not(.phone) body:not(.test) #mebar .meinfo .vc{bottom:calc(100% + 22px)}
