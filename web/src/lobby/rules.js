@@ -1,13 +1,19 @@
 // your own choice of rules (a room you join shows the host's instead)
 function loadRules(){
-  Object.assign(RULES,{trib:true,aFail:'draw',bot:'clint',coach:false,prepSec:90,playMode:'60',seatMode:'pick',lvSN:2,lvEW:2,playSide:'',order:[],aSN:0,aEW:0});NET.startDone=false;
-  try{const r=JSON.parse(localStorage.getItem('guandan-rules')||'{}');if(r.trib!==undefined)RULES.trib=r.trib;if(r.aFail)RULES.aFail=r.aFail;if(r.botV===2){const b=r.bot==='danmcai'?REASON_ID:r.bot;if(b==='clint'||b===REASON_ID||NeuralBot.has(b))RULES.bot=b} /* (danMCai is offered as danMCai-reason now) */ /* (a choice saved before 默认 became the default is ignored once: botV) */if(r.coach!==undefined)RULES.coach=!!r.coach;if(PREP_CHOICES.includes(r.prepSec))RULES.prepSec=r.prepSec;if(PLAY_MODES[r.playMode])RULES.playMode=r.playMode;if(r.seatMode==='random')RULES.seatMode='random'}catch(_){}
+  Object.assign(RULES,{trib:true,aFail:'draw',bot:BOT_MODELS.defaultId,coach:false,prepSec:90,playMode:'60',seatMode:'pick',lvSN:2,lvEW:2,playSide:'',order:[],aSN:0,aEW:0});NET.startDone=false;
+  try{const r=JSON.parse(localStorage.getItem('guandan-rules')||'{}');if(r.trib!==undefined)RULES.trib=r.trib;if(r.aFail)RULES.aFail=r.aFail;if(r.botV===2)RULES.bot=botChoice(r.bot);if(r.coach!==undefined)RULES.coach=!!r.coach;if(PREP_CHOICES.includes(r.prepSec))RULES.prepSec=r.prepSec;if(PLAY_MODES[r.playMode])RULES.playMode=r.playMode;if(r.seatMode==='random')RULES.seatMode='random'}catch(_){}
 }
 const ruleBtns=[...document.querySelectorAll('.rule-btn')];
+for(const b of ruleBtns)if(b.dataset.rule==='bot'){
+  const m=NeuralBot.models.find(model=>model.id===b.dataset.val);
+  b.querySelector('.release').textContent=m.guandanaiId;
+  b.setAttribute('aria-label',m.name+' '+m.guandanaiId);
+  b.title=m.label;
+}
 function renderRules(){
   const mine=lobbyMode!=='join';
   for(const b of ruleBtns){
-    b.classList.toggle('on',b.dataset.val===(b.dataset.rule==='trib'?(RULES.trib?'1':'0'):b.dataset.rule==='bot'?(RULES.bot||'clint'):b.dataset.rule==='coach'?(RULES.coach?'1':'0'):b.dataset.rule==='prepSec'?String(prepMs()/1000):b.dataset.rule==='playMode'?playMode():b.dataset.rule==='seatMode'?(RULES.seatMode==='random'?'random':'pick'):RULES.aFail));
+    b.classList.toggle('on',b.dataset.val===(b.dataset.rule==='trib'?(RULES.trib?'1':'0'):b.dataset.rule==='bot'?botId():b.dataset.rule==='coach'?(RULES.coach?'1':'0'):b.dataset.rule==='prepSec'?String(prepMs()/1000):b.dataset.rule==='playMode'?playMode():b.dataset.rule==='seatMode'?(RULES.seatMode==='random'?'random':'pick'):RULES.aFail));
     b.disabled=!mine;
   }
   $('#rulesNote').textContent=(mine?'':'规则由房主选定')+(RULES.seatMode==='random'?(mine?'':'；')+'座位在开始时由系统随机安排':'');

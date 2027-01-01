@@ -1,33 +1,32 @@
-// 电脑: the computers at a table play by the Clint rules (bot/clint) or by one of the networks in bot/models.json, chosen in the lobby
-// by whoever plays alone or opens the room (only the host's computers move, so only the host's page runs a network). A network's
-// move is worked out while the computer "thinks"; if it is not ready by then the computer waits a little longer, and if the
-// network cannot be loaded the Clint rules play instead, which the table is told once. danMCai-reason (reason-bot.js) searches
-// first and falls back to the danMCai network, so it needs only that network to be there. Tribute and the return card always
-// follow the Clint rules
-// a computer's whole move, from the start of its turn (botStart): 60 s, like anyone's (guandanai's 60/50/10 turn rule: at most
-// 50 s of search, 10 s kept for 017). Only a network that is still not done by then counts as failing (botFail)
-// (the host may set a shorter time for a move in the lobby: the computer's waits shrink with it, and keep their margins)
+// Only the host or solo player runs the table's selected network. Retired choices from
+// saved rules or a returning table use the catalog default. Clint covers a failed network.
 const botWaitMs=()=>Math.min(60000,playMs());
-const botId=()=>RULES.bot===REASON_ID?(NeuralBot.has(REASON_BASE)?REASON_ID:''):RULES.bot&&RULES.bot!=='clint'&&NeuralBot.has(RULES.bot)?RULES.bot:'';
-const botLabel=()=>{const m=NeuralBot.models.find(x=>x.id===(RULES.bot||'clint'));return m?m.label:'Clint 规则机器人'};
+const botChoice=id=>NeuralBot.has(id)?id:BOT_MODELS.defaultId;
+const botId=()=>botChoice(RULES.bot);
+const botLabel=()=>NeuralBot.models.find(m=>m.id===botId()).label;
+function applyTableRules(rules){
+  Object.assign(RULES,rules);
+  RULES.bot=botChoice(RULES.bot);
+}
 let botFailed='';
 const BOT_USED=[]; // which computer actually made each seat's last move (for the round records)
 function botPreload(){
   const id=botId();
-  if(!id||!isHost()||botFailed===id)return;
-  NeuralBot.preload(id===REASON_ID?REASON_BASE:id).catch(e=>console.warn('电脑模型没能加载',e));
-  if(id===REASON_ID)reasonWarm();
+  if(!isHost()||TEST)return;
+  NeuralBot.preload(id).then(()=>{if(botFailed===id)botFailed=''},e=>console.warn('电脑模型没能加载',e));
+}
+// Both the coach and the computer receive only this seat's cards and public information.
+function botView(p){
+  return{hands:G.hands.map((h,i)=>i===p?h.slice():new Array(h.length)),
+    trick:G.trick?{player:G.trick.player,play:G.trick.play}:null,passes:G.passes||0,
+    log:G.log.slice(),levels:G.levels.slice(),L:G.L};
 }
 function botStart(p){
   const id=botId();
-  if(!id||botFailed===id){G.nn=null;brainStart(p);return}
-  // at: the start of the turn, on the page clock the search client keeps too (its 50 s are counted from here)
+  if(botFailed===id){G.nn=null;brainStart(p);return}
   const nn={key:G.tok+':'+G.log.length+':'+p,id,at:performance.now(),done:false,pl:null,err:null};
   G.nn=nn;
-  // the network gets a copy of the table as it stands; it reads only seat p's own hand from it, the rest is public
-  const g={hands:G.hands.map(h=>h.slice()),trick:G.trick?{player:G.trick.player,play:G.trick.play}:null,passes:G.passes||0,
-    log:G.log.slice(),levels:G.levels.slice(),L:G.L};
-  (id===REASON_ID?reasonDecide(p,g,nn.at):NeuralBot.decide(id,g,p,NET.off)).then(pl=>{nn.pl=pl;nn.done=true},e=>{nn.err=e;nn.done=true;console.warn('电脑模型出错',e)});
+  NeuralBot.decide(id,botView(p),p,NET.off).then(pl=>{nn.pl=pl;nn.done=true},e=>{nn.err=e;nn.done=true;console.warn('电脑模型出错',e)});
 }
 // the playing rules' move; when every hand is down to a few cards the 残局大脑 may put a better play in its place (bot/clint/endgame-brain.js)
 const rulesMove=p=>endgameBrain(p,aiDecide(p));

@@ -103,7 +103,7 @@ function localPeers(){
     const [host,north,west,spec,solo]=tabs,room=tabs.slice(0,4);
     await host.evaluate("setMode('host')");
     await wait(host,'NET.peerOpen');
-    const code=await host.evaluate("Object.assign(RULES,{aFail:'once',prepSec:30,playMode:'20+60'});$('.seat-btn[data-seat=E]').click();NET.code");
+    const code=await host.evaluate("Object.assign(RULES,{aFail:'once',bot:'danmcai-reason',prepSec:30,playMode:'20+60'});$('.seat-btn[data-seat=E]').click();NET.code");
     for(const [i,tab] of [[1,north],[2,west]]){
       await tab.evaluate("setMode('join');$('#roomCode').value='"+code+"';$('#joinBtn').click()");
       await wait(tab,'NET.lobby.E && NET.hostConn.open');
@@ -127,7 +127,7 @@ function localPeers(){
     const match=await host.evaluate('[ML.id,ML.seats,ML.base]');
     // The independent solo game has just passed A. Its original level selection is single-use.
     await solo.evaluate(`
-      RULES.lvSN=8;$('.seat-btn[data-seat=S]').click();$('#sitBtn').click();removeDeck();
+      RULES.bot='guanzero';RULES.lvSN=8;$('.seat-btn[data-seat=S]').click();$('#sitBtn').click();removeDeck();
       Object.assign(G,{tok:G.tok+1,phase:'play',round:13,clock:null,turn:2,deck:[],out:[0,1],
         hands:[[],[],[makeDeck()[2]],[makeDeck()[1]]],levels:[14,12],lvlTeam:0,L:14});
       mlMatch();render()`);
@@ -150,13 +150,13 @@ function localPeers(){
         code:SPEC?NET.specCode:NET.mode==='host'?NET.code:NET.lastCode,spectator:NET.specList[0].name,
         round:G.round,L:G.L,levels:G.levels,lvlTeam:G.lvlTeam,aFails:G.aFails,aOut:G.aOut,shown:G.shown,
         prevOut:G.prevOut.map(toAbs),order:G.result.order.map(toAbs),rest:G.rest.map(r=>[toAbs(r.p),r.cards[0].id]),ready:G.nextReady,
-        rules:[RULES.aFail,RULES.prepSec,RULES.playMode],inGame:$('#lobby').hidden,
+        rules:[RULES.aFail,RULES.prepSec,RULES.playMode,RULES.bot],inGame:$('#lobby').hidden,
         retried:sessionStorage.getItem(NET.mode==='host'?'occupied':'early')
       })`),{
         nick:names[i],mode:i?'guest':'host',spec:i===3,hostDir:'E',off:i===3?0:i,humans:[0,1,2],
         code,spectator:names[3],round:8,L:14,levels:odd?[9,14]:[14,9],lvlTeam:odd?0:1,aFails:odd?[0,3]:[3,0],aOut:odd?1:0,
         shown:{levels:odd?[7,14]:[14,7],aFails:odd?[0,2]:[2,0],lvlTeam:odd?1:0,aOut:null},
-        prevOut:[1,0,3,2],order:[1,0,3,2],rest:[[2,1]],ready:[],rules:['once',30,'20+60'],inGame:true,retried:'1'
+        prevOut:[1,0,3,2],order:[1,0,3,2],rest:[[2,1]],ready:[],rules:['once',30,'20+60','danmcai'],inGame:true,retried:'1'
       });
       if(i!==3)assert.equal(await tab.evaluate('myDir'),dirs[i]);
     }
@@ -172,8 +172,8 @@ function localPeers(){
         [9,1,0,[1,0,3,2],null]);
     }
     await wait(solo,"APP_HASH==='"+current.hash+"' && G.phase==='over' && $('#panel').dataset.kind==='result'");
-    assert.deepEqual(await solo.evaluate("[myNick,myDir,NET.mode,G.levels,G.result.win,G.round,$('#lobby').hidden]"),
-      [names[4],'S','solo',[14,12],true,13,true]);
+    assert.deepEqual(await solo.evaluate("[myNick,myDir,NET.mode,RULES.bot,G.levels,G.result.win,G.round,$('#lobby').hidden]"),
+      [names[4],'S','solo','guanzero',[14,12],true,13,true]);
     await solo.evaluate("$('#nextBtn').click()");
     await wait(solo,'G.round===1');
     assert.deepEqual(await solo.evaluate('[G.levels,G.prevOut,G.L]'),[[2,2],null,2]);

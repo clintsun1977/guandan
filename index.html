@@ -805,10 +805,16 @@ body.test .overlay.dock .panel .btn:not(.round){font-size:12px;padding:3px 10px;
 .rule-btn{font:inherit;font-size:17px;padding:6px 4px;border-radius:10px;cursor:pointer;background:transparent;color:var(--ink);border:1.5px solid var(--line-strong)}
 .rule-btn.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold);font-weight:700}
 .rule-btn:disabled{cursor:default}
-/* a phone's lobby: the two network models go by three letters (dMC, GZe) */
+/* Keep both release numbers on the same line in narrow lobbies. */
+.rule-btn[data-rule="bot"]{container-type:inline-size;white-space:nowrap}
 .rule-btn .sh{display:none}
-html.phone .rule-btn .sh{display:inline}
-html.phone .rule-btn .fl{display:none}
+@container (max-width:122px){
+  .rule-btn .sh{display:inline}
+  .rule-btn .fl{display:none}
+}
+@container (max-width:78px){
+  .rule-btn .sh,.rule-btn .release{font-size:min(15px,21cqi)}
+}
 /* entering someone's room: 进房间 itself and the host's choices show on a dull gold, and the choices cannot be changed */
 .rule-btn:disabled.on{background:#7a6630;border-color:#7a6630;color:#e9dfbf}
 .mode-btn.on[data-mode="join"]{background:#7a6630;border-color:#7a6630;color:#e9dfbf}
@@ -2273,7 +2279,7 @@ body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{transform-orig
 </div>
 
 <aside class="coach-side" id="coachSide" aria-label="Top 5 推荐出牌" hidden>
-  <header><div><small>出牌推荐 · danMCai</small><h2>Top 5 <span>相对分，非胜率</span></h2></div><button class="link" id="coachSideClose" type="button" aria-label="收起 Top 5" title="收起 Top 5">×</button></header>
+  <header><div><small>出牌推荐 · <span id="coachTopName"></span></small><h2>Top 5 <span>相对分，非胜率</span></h2></div><button class="link" id="coachSideClose" type="button" aria-label="收起 Top 5" title="收起 Top 5">×</button></header>
   <p id="coachTopStatus"></p>
   <ol id="coachTop"></ol>
   <p class="coach-footnote">同点数、同牌型的花色变体合并为一行；「差」是与第一名的模型值差，越接近 0 差别越小。</p>
@@ -2314,7 +2320,10 @@ body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{transform-orig
     <div class="lobby-rules" id="rulesBox">
       <div class="rule-row"><span class="rule-k">进贡</span><button class="rule-btn" data-rule="trib" data-val="1">进贡</button><button class="rule-btn" data-rule="trib" data-val="0">不进贡</button></div>
       <div class="rule-row"><span class="rule-k">三次打A不过</span><button class="rule-btn" data-rule="aFail" data-val="draw">平局</button><button class="rule-btn" data-rule="aFail" data-val="reset">从2打</button><button class="rule-btn" data-rule="aFail" data-val="once">一次机会</button></div>
-      <div class="rule-row"><span class="rule-k">电脑模型</span><button class="rule-btn" data-rule="bot" data-val="clint">默认</button><button class="rule-btn" data-rule="bot" data-val="danmcai-reason"><span class="fl">danMCai</span><span class="sh">dMC</span></button><button class="rule-btn" data-rule="bot" data-val="guanzero"><span class="fl">GuanZero</span><span class="sh">GZe</span></button></div>
+      <div class="rule-row"><span class="rule-k">电脑模型</span>
+        <button class="rule-btn" data-rule="bot" data-val="danmcai"><span class="fl">danMCai</span><span class="sh">dMC</span> <span class="release"></span></button>
+        <button class="rule-btn" data-rule="bot" data-val="guanzero"><span class="fl">GuanZero</span><span class="sh">GZe</span> <span class="release"></span></button>
+      </div>
       <div class="rule-row"><span class="rule-k">出牌评价</span><button class="rule-btn" data-rule="coach" data-val="1">开</button><button class="rule-btn" data-rule="coach" data-val="0">关</button></div>
       <div class="rule-row"><span class="rule-k">选座方式</span><button class="rule-btn" data-rule="seatMode" data-val="pick">自选</button><button class="rule-btn" data-rule="seatMode" data-val="random">随机</button></div>
       <div class="rule-row"><span class="rule-k">理牌时间（秒）</span><button class="rule-btn" data-rule="prepSec" data-val="30">30</button><button class="rule-btn" data-rule="prepSec" data-val="60">60</button><button class="rule-btn" data-rule="prepSec" data-val="90">90</button></div>
@@ -3865,7 +3874,7 @@ function hintOrder(hand,L,cur,plays){
   return fin.concat(list).filter(pl=>{const k=pl.cards.map(c=>c.id).sort((a,b)=>a-b).join();return!seen.has(k)&&seen.add(k)});
 }
 
-const BOT_MODELS={"schema":1,"defaultId":"clint","models":[{"id":"clint","name":"Clint","label":"Clint 规则机器人","kind":"rules","path":"clint/clint-bot.js"},{"id":"danmcai","name":"danMCai","label":"danMCai-v000855042","kind":"onnx","path":"danmcai/danmcai-v000855042.onnx","file":"danmcai-v000855042.onnx","sha256":"462afc99ee6bcfb788871d7a8f84d4298c008d57465c62d48ca1792cdb11b3f7","bytes":5368650,"config":{"stateFeatures":513,"actionFeatures":54},"source":{"repo":"stevensun1005/guandanai","release":"web-model-017","run":"mac-20261105","version":"v000855042","step":855042,"note":"guandanai 网页默认的 danMCai 现任门控冠军（归档 017）"},"guandanaiId":"017"},{"id":"danmcai-reason","name":"danMCai","label":"danMCai-v000855042","kind":"search","base":"danmcai","dir":"reason/","identity":{"id":"9001","sha256":"442d888ada3b59c56cb1e809bb24a97268f00c3daaa6345c6b53f2f84aca6a24","version":"v000855042-bsearch1-16d76783"},"source":{"repo":"stevensun1005/guandanai","commit":"bbc7ed657af29c440b56da30daa8f2048cf6f92a","searchBot":"9001","status":"research-bot-not-champion-deployment-not-acceptance","note":"带推理搜索的 danMCai（底座：冠军 017），打包方法见 guandanai web/docs/REASON_BOT_INTEGRATION.md"}},{"id":"guanzero","name":"GuanZero","label":"guanzero-adp-io48-993002","kind":"onnx","path":"guanzero/guanzero-adp-io48-993002.onnx","file":"guanzero-adp-io48-993002.onnx","sha256":"b1af58c0873af9a4e6ff6f3eb48f08ed0b694e9ff7bc28085e935da7af873290","bytes":6346014,"config":{"stateFeatures":513,"actionFeatures":54,"history":"guanzero-v1"},"source":{"repo":"stevensun1005/guandanai","release":"web-model-045","run":"guanzero-adp-io48","version":"model-000000993002","status":"experimental-not-heldout-accepted","step":993002,"note":"guandanai 最新发布的 GuanZero 实验快照（归档 045，尚未通过独立留出验收）"},"guandanaiId":"045"}]};
+const BOT_MODELS={"schema":1,"defaultId":"danmcai","coachId":"danmcai","models":[{"id":"danmcai","name":"danMCai","label":"danMCai-v000061013","kind":"onnx","path":"danmcai/danmcai-v000061013.onnx","file":"danmcai-v000061013.onnx","sha256":"4f5d8ef453f9627d73130ffccf320b49fff0a77dbed1bf390032a5e66f849768","bytes":5368650,"config":{"stateFeatures":513,"actionFeatures":54},"source":{"repo":"stevensun1005/guandanai","commit":"a1f53484a8901121bfb1620c7d772e1a011c3e2c","release":"web-model-029","run":"overnight017-20261112","version":"v000061013","status":"independent-raw017-gate-accepted-not-universal-strength","step":61013,"note":"guandanai 当前网页默认冠军和出牌评价模型"},"guandanaiId":"029"},{"id":"guanzero","name":"GuanZero","label":"guanzero-adp-io48-1436184","kind":"onnx","path":"guanzero/guanzero-adp-io48-1436184.onnx","file":"guanzero-adp-io48-1436184.onnx","sha256":"e8ac32731f8f78883d432dd0b3a4aa33584e4cbe774df3eef944f53ee3111f47","bytes":6346014,"config":{"stateFeatures":513,"actionFeatures":54,"history":"guanzero-v1"},"source":{"repo":"stevensun1005/guandanai","commit":"a1f53484a8901121bfb1620c7d772e1a011c3e2c","release":"web-model-058","run":"guanzero-adp-io48","version":"model-000001436184","status":"experimental-not-heldout-accepted","step":1436184,"note":"guandanai 最新 GuanZero 实验快照，尚未通过独立留出验收"},"guandanaiId":"058"}]};
 /* ---------- neural computer players: danMCai and GuanZero (bot/models.json), run in the browser with onnxruntime-web ---------- */
 // Taken from stevensun1005/guandanai (https://github.com/stevensun1005/guandanai), not written for this project: ported from its web/src/ai (encoding.mjs, history.mjs, candidates.js, observation.js, endgame.js,
 // policy-inference.mjs, table-policy.mjs), keeping the exact inputs the networks were trained on. A network sees only its
@@ -3874,11 +3883,12 @@ const BOT_MODELS={"schema":1,"defaultId":"clint","models":[{"id":"clint","name":
 // played out exactly instead. Tribute and the return card stay with the Clint rules.
 // Uses the page's rules: analyze, beats, isWild, makeDeck, SEQS.
 const NeuralBot=(()=>{
-  const ORT_VER='1.31.1',ORT_BASE=`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`;
   const models=new Map(BOT_MODELS.models.filter(m=>m.file).map(m=>[m.id,m]));
   let ortP=null;const sessions=new Map();
   function ort(){
-    if(!ortP)ortP=import(ORT_BASE+'ort.wasm.min.mjs').then(o=>{
+    if(ortP)return ortP;
+    const ORT_BASE=new URL('bot/neural/vendor/',location.href).href;
+    ortP=import(ORT_BASE+'ort.wasm.min.mjs').then(o=>{
       o.env.wasm.numThreads=1;o.env.wasm.proxy=false;o.env.wasm.wasmPaths=ORT_BASE;return o;
     }).catch(e=>{ortP=null;throw e});
     return ortP;
@@ -4223,7 +4233,7 @@ const TV={open:false};
 const NET={mode:'solo',off:0,humans:new Set([0]),inbox:[],pending:false,conns:new Map(),specs:new Map(),lobby:{S:null,E:null,N:null,W:null},mics:{}};
 const isHost=()=>NET.mode!=='guest';
 // table rules, chosen in the lobby (online, by the host): tribute on or off, and what happens after three failed tries at A
-const RULES={trib:true,aFail:'draw',bot:'clint',coach:false,prepSec:90,playMode:'60',seatMode:'pick',lvSN:2,lvEW:2,playSide:'',order:[],aSN:0,aEW:0};
+const RULES={trib:true,aFail:'draw',bot:BOT_MODELS.defaultId,coach:false,prepSec:90,playMode:'60',seatMode:'pick',lvSN:2,lvEW:2,playSide:'',order:[],aSN:0,aEW:0};
 const isHumanSeat=p=>NET.humans.has(p);
 const toAbs=p=>(p+NET.off)%4,toLocal=a=>(a-NET.off+4)%4;
 let hints=[],hintIdx=0;
@@ -4659,104 +4669,35 @@ const AI_THINK_MIN=500,AI_THINK_MAX=1000;
 // how the help page says it
 const playText=()=>{const[m,r]=PLAY_MODES[playMode()];return r?`每次出牌 ${m} 秒，每局每人另有最多 ${r} 秒超时时间（一步超过 ${m} 秒后从中扣，用完后再超时就由系统代出）`:`每次出牌 ${m} 秒`};
 
-/* ---------- danMCai-reason: guandanai's danMCai with reasoning search (search bot 9001), for the table and the move coach ---------- */
-// Taken from stevensun1005/guandanai, not written for this project, and wired in by its guide web/docs/REASON_BOT_INTEGRATION.md.
-// The base is the danMCai network (bot/danmcai, guandanai's 017). Around it: a second network reads the public table (plays,
-// passes, card counts, tribute) and says how likely each unseen card is to sit with each other player; from that 8 possible deals
-// of the hidden cards are drawn and searched. With 21-40 cards left on the table, 017's top 6 plays (and a pass) are each played
-// out to the end of the round in every deal, all four seats by 017; with 20 or fewer, every play is solved exactly in every deal.
-// Over 40 cards left, one play possible or a hand that goes out in one play: 017 plays as it is. Only this seat's own hand and
-// public information go in (searchPayload); the other three hands are never read.
-// It runs in a module Worker of its own (bot/reason/assets: guandanai's bundle, unchanged; its two networks in bot/reason/models)
-// so the page does not stall; one Worker for the whole page, the table first and the coach after. When a search does not finish
-// in its time, fails, or does not fit the table, 017 (NeuralBot) plays instead, and if that fails too, the Clint rules (botFail).
-const REASON_ID='danmcai-reason',REASON_BASE='danmcai',REASON_BOT='9001';
-let RS=null,RSM=null; // the client (a promise), and the bundle's module once it has loaded
-function reasonClient(){
-  if(!/^https?:$/.test(location.protocol))return Promise.reject(Error('the search Worker needs the page served over http(s)'));
-  return RS||(RS=import(new URL('bot/reason/assets/reason-client.mjs?v='+VERSION,location.href).href).then(m=>{
-    RSM=m;
-    return{m,client:m.createSearchClient({spawn:()=>new Worker(new URL('bot/reason/assets/search-worker.mjs?v='+VERSION,location.href),{type:'module'})})};
-  },e=>{RS=null;throw e}));
-}
-function reasonWarm(){if(/^https?:$/.test(location.protocol))reasonClient().then(({client})=>client.warm(REASON_BOT)).catch(e=>console.warn('推理搜索没能加载',e))}
-// one random number per round and page (not from the cards), the same for every search of that round: G is the whole match, so
-// a round is G.tok and G.round
-function reasonSeed(seeds){
-  const key=G.tok+':'+G.round;
-  if(!seeds.has(key)){seeds.clear();seeds.set(key,crypto.getRandomValues(new Uint32Array(1))[0])}
-  return seeds.get(key);
-}
-const REASON_SEEDS=new Map();
-// the turn rule (the owner's, guandanai 699674b): a computer has 60 s for a move like anyone else, at most 50 s of it searching,
-// and the last 10 s kept for 017 should the search not finish. The 50 s count from the start of the turn (botStart), the
-// "thinking" pause, the first load and any wait behind the coach included: the client stops the search 50 s in and gives up
-// 52 s in. One move falling back changes nothing for the next: every move searches afresh
-const reasonCapMs=()=>Math.max(1000,Math.min(53000,playMs()-7000)); // HARD_MS (52 s) + 1 s: our own last limit on the whole search, the module load included, from the start of the turn
-// the table: the search's play for seat p, null for a pass, or undefined when there is no search (017 plays instead)
-async function reasonSearch(p,startedAt){
-  const now=()=>G.tok+':'+G.log.length+':'+G.turn,at=now();
-  if(G.turn!==p||G.phase!=='play'||isHumanSeat(p))return undefined;
-  // no search over 40 cards: do not even load the module there
-  if(G.hands.reduce((s,h)=>s+h.length,0)>40)return undefined;
-  const{m,client}=await reasonClient();
-  if(now()!==at)return undefined;
-  if(!m.searchBand(G.hands.reduce((s,h)=>s+h.length,0)))return undefined;
-  const plays=m.candidates(G.hands[p],G.L,G.trick&&G.trick.play);
-  if(plays.length<=1||plays.some(x=>x&&x.cards.length===G.hands[p].length))return undefined;
-  const payload=m.searchPayload(G,p,NET.off,reasonSeed(REASON_SEEDS));
-  const r=await client.decide(REASON_BOT,payload,{startedAt});
-  if(!r||!r.ok||now()!==at)return undefined;
-  const trick=G.trick&&G.trick.play;
-  if(!r.ids.length)return!r.shape&&trick?null:undefined;
-  // the play rebuilt from its card numbers and its reading, in this table's own cards (never by the search's candidate index)
-  const cards=r.ids.map(id=>G.hands[p].find(c=>c.id===id));
-  if(cards.some(c=>!c)||!r.shape)return undefined;
-  const s=analyze(cards,G.L).find(x=>x.type===r.shape.type&&x.value===r.shape.value&&x.n===r.shape.n&&beats(x,trick));
-  return s?{...s,cards,wu:cards.filter(c=>isWild(c,G.L)).length}:undefined;
-}
-// search, else 017. 017 is worked out at the same time as the search, so it is ready the moment the search falls back; only
-// 017 failing reaches botFail (and the Clint rules), never the search
-async function reasonDecide(p,g,startedAt){
-  const champion=Promise.resolve().then(()=>NeuralBot.decide(REASON_BASE,g,p,NET.off));
-  champion.catch(()=>{});
-  let timer;
-  const pl=await Promise.race([
-    reasonSearch(p,startedAt).catch(e=>{console.warn('推理搜索出错，改用 danMCai',e);return undefined}),
-    new Promise(res=>{timer=setTimeout(()=>res(undefined),Math.max(0,startedAt+reasonCapMs()-performance.now()))}),
-  ]).finally(()=>clearTimeout(timer));
-  return pl!==undefined?pl:champion;
-}
-// 电脑: the computers at a table play by the Clint rules (bot/clint) or by one of the networks in bot/models.json, chosen in the lobby
-// by whoever plays alone or opens the room (only the host's computers move, so only the host's page runs a network). A network's
-// move is worked out while the computer "thinks"; if it is not ready by then the computer waits a little longer, and if the
-// network cannot be loaded the Clint rules play instead, which the table is told once. danMCai-reason (reason-bot.js) searches
-// first and falls back to the danMCai network, so it needs only that network to be there. Tribute and the return card always
-// follow the Clint rules
-// a computer's whole move, from the start of its turn (botStart): 60 s, like anyone's (guandanai's 60/50/10 turn rule: at most
-// 50 s of search, 10 s kept for 017). Only a network that is still not done by then counts as failing (botFail)
-// (the host may set a shorter time for a move in the lobby: the computer's waits shrink with it, and keep their margins)
+// Only the host or solo player runs the table's selected network. Retired choices from
+// saved rules or a returning table use the catalog default. Clint covers a failed network.
 const botWaitMs=()=>Math.min(60000,playMs());
-const botId=()=>RULES.bot===REASON_ID?(NeuralBot.has(REASON_BASE)?REASON_ID:''):RULES.bot&&RULES.bot!=='clint'&&NeuralBot.has(RULES.bot)?RULES.bot:'';
-const botLabel=()=>{const m=NeuralBot.models.find(x=>x.id===(RULES.bot||'clint'));return m?m.label:'Clint 规则机器人'};
+const botChoice=id=>NeuralBot.has(id)?id:BOT_MODELS.defaultId;
+const botId=()=>botChoice(RULES.bot);
+const botLabel=()=>NeuralBot.models.find(m=>m.id===botId()).label;
+function applyTableRules(rules){
+  Object.assign(RULES,rules);
+  RULES.bot=botChoice(RULES.bot);
+}
 let botFailed='';
 const BOT_USED=[]; // which computer actually made each seat's last move (for the round records)
 function botPreload(){
   const id=botId();
-  if(!id||!isHost()||botFailed===id)return;
-  NeuralBot.preload(id===REASON_ID?REASON_BASE:id).catch(e=>console.warn('电脑模型没能加载',e));
-  if(id===REASON_ID)reasonWarm();
+  if(!isHost()||TEST)return;
+  NeuralBot.preload(id).then(()=>{if(botFailed===id)botFailed=''},e=>console.warn('电脑模型没能加载',e));
+}
+// Both the coach and the computer receive only this seat's cards and public information.
+function botView(p){
+  return{hands:G.hands.map((h,i)=>i===p?h.slice():new Array(h.length)),
+    trick:G.trick?{player:G.trick.player,play:G.trick.play}:null,passes:G.passes||0,
+    log:G.log.slice(),levels:G.levels.slice(),L:G.L};
 }
 function botStart(p){
   const id=botId();
-  if(!id||botFailed===id){G.nn=null;brainStart(p);return}
-  // at: the start of the turn, on the page clock the search client keeps too (its 50 s are counted from here)
+  if(botFailed===id){G.nn=null;brainStart(p);return}
   const nn={key:G.tok+':'+G.log.length+':'+p,id,at:performance.now(),done:false,pl:null,err:null};
   G.nn=nn;
-  // the network gets a copy of the table as it stands; it reads only seat p's own hand from it, the rest is public
-  const g={hands:G.hands.map(h=>h.slice()),trick:G.trick?{player:G.trick.player,play:G.trick.play}:null,passes:G.passes||0,
-    log:G.log.slice(),levels:G.levels.slice(),L:G.L};
-  (id===REASON_ID?reasonDecide(p,g,nn.at):NeuralBot.decide(id,g,p,NET.off)).then(pl=>{nn.pl=pl;nn.done=true},e=>{nn.err=e;nn.done=true;console.warn('电脑模型出错',e)});
+  NeuralBot.decide(id,botView(p),p,NET.off).then(pl=>{nn.pl=pl;nn.done=true},e=>{nn.err=e;nn.done=true;console.warn('电脑模型出错',e)});
 }
 // the playing rules' move; when every hand is down to a few cards the 残局大脑 may put a better play in its place (bot/clint/endgame-brain.js)
 const rulesMove=p=>endgameBrain(p,aiDecide(p));
@@ -8027,24 +7968,13 @@ if(location.hash==='#debug'){
 let handW=0;
 if(window.ResizeObserver)new ResizeObserver(()=>{const w=handEl.clientWidth;if(w&&w!==handW){handW=w;layoutHand()}}).observe(handEl);
 
-/* ---------- 出牌评价: danMCai-reason's score for the cards you pick, and for your last move ---------- */
-// Taken from stevensun1005/guandanai (web/src/coach/evaluation.mjs and controller.js, https://github.com/stevensun1005/guandanai,
-// wired in by its web/docs/REASON_BOT_INTEGRATION.md); the networks are guandanai's too (bot/danmcai, bot/reason).
-// On your own turn the danMCai network (017) first scores, once, every move you could make, from what you can see: your own
-// hand, the plays so far, how many cards each player holds and the levels. With 40 cards or fewer left on the table the
-// reasoning search (reason-bot.js, the same Worker the computers use, after them) then works on it and its values take the
-// place of 017's: with 21-40 cards only 017's top 6 and a pass get one (the rest show 不评分), with 20 or fewer every
-// move does; no number shows until it has finished (评价中…), and if it does not finish, 017's values show. On screen it is
-// simply danMCai. The cards you
-// pick show as 合理性 N%: 100 for the move valued most, 0 for the one valued least. It is a relative score, not a chance of
-// winning. After you play, that move's score stays as 上一手 until the
-// round is over. Whoever plays alone or opens the room turns it on or off in the lobby (出牌评价); × hides it on your own
-// page for the rest of the game.
-// Top 5 (guandanai's list of the network's five best plans, with their scores; a tap picks those cards, it does not play
-// them) is only for the nicknames in TOP5_NAMES, whoever opened the room, and for them the box shows even with 出牌评价 off
-const COACH_ID='danmcai'; // TOP5_NAMES: lobby.js
+/* ---------- 出牌评价: current guandanai champion, independent of the table's computer ---------- */
+// The current move, last move and Top 5 share the same public snapshot and network scores.
+// A percentage compares this hand's candidates, not the probability of winning.
+const COACH_ID=BOT_MODELS.coachId;
 const CO={turn:null,last:null,hidden:false,topOpen:null};
-const COACH_NAME='danMCai',COACH_SEEDS=new Map();
+const coachModel=NeuralBot.models.find(m=>m.id===COACH_ID);
+const COACH_NAME=coachModel.name+' '+coachModel.guandanaiId;
 const coachKey=()=>G.tok+':'+G.log.length;
 const coachTop5=()=>TOP5_NAMES.includes((myNick||'').trim().toLowerCase());
 const coachDeck=makeDeck();
@@ -8053,54 +7983,22 @@ const coachShown=()=>(RULES.coach===true||coachTop5())&&!CO.hidden&&!TEST&&!SPEC
 // the table as you see it at the start of your turn; the other hands go in only as counts
 function coachSnap(){
   if(CO.turn&&CO.turn.key===coachKey())return CO.turn;
-  const s={key:coachKey(),G,round:G.round,scores:new Map(),values:null,error:false,extra:false,source:'champion',
-    trick:G.trick?G.trick.play:null,L:G.L,
-    g:{hands:G.hands.map((h,i)=>i===0?h.slice():new Array(h.length)),trick:G.trick?{player:G.trick.player,play:G.trick.play}:null,
-      passes:G.passes||0,log:G.log.slice(),levels:G.levels.slice(),L:G.L}};
+  const s={key:coachKey(),G,round:G.round,values:null,error:false,extra:false,
+    trick:G.trick?G.trick.play:null,L:G.L,g:botView(0)};
   CO.turn=s;
-  const left=G.hands.reduce((n,h)=>n+h.length,0);
-  if(left<=60)reasonWarm(); // load the networks a little before the first searched turn
   setTimeout(async()=>{
     try{
       const r=await NeuralBot.rate(COACH_ID,s.g);
-      s.actions=r.actions;s.base=r.values.slice();
-      // 017's values come first (quick); a search only while this turn is still open and there is a real choice
-      let result=null;
-      if(left>=1&&left<=40&&s.actions.length>1&&coachLive(s)){
-        try{
-          const{m,client}=await reasonClient();
-          if(m.searchBand(left)&&coachLive(s)){
-            s.payload=m.searchPayload(G,0,0,reasonSeed(COACH_SEEDS));
-            s.searching=true;renderCoach();
-            result=await client.evaluate(REASON_BOT,s.payload);
-          }
-        }catch(e){console.warn('出牌评价的推理搜索出错，用 danMCai 的值',e)}
-      }
-      coachValues(s,result);
+      s.actions=r.actions;s.values=r.values;
+      coachRerank(s);
     }catch(e){s.error=true;console.warn('出牌评价出错',e)}
-    finally{s.searching=false;renderCoach()}
+    finally{renderCoach()}
   },150);
   return s;
 }
-// this snapshot is still the position you are about to move from
-const coachLive=s=>CO.turn===s&&s.key===coachKey()&&G.phase==='play'&&G.turn===0&&coachShown();
-// the values on show: the search's where it finished, otherwise 017's
-function coachValues(s,result){
-  const shown=s.payload&&result&&RSM?RSM.mergeSearchValues(s.actions,result):null;
-  if(shown){
-    s.source=result.kind;s.shown=shown;
-    s.reasoning={worlds:result.used,evaluated:shown.filter(v=>v!==null).length};
-  }else{
-    s.source='champion';s.shown=s.base.slice();
-    if(s.payload&&s.actions.length>1)s.fallback=(result&&result.reason)||'error';
-  }
-  coachRerank(s);
-}
 function coachRerank(s){
-  s.values=s.shown.filter(v=>v!==null);
-  s.scores=new Map(s.actions.map((ids,i)=>[NeuralBot.actionKey(ids),s.shown[i]]));
-  s.ranked=RSM?RSM.rankedCoachActions(s.actions,s.shown,s.L,5,s.trick,s.source==='champion'?undefined:s.base)
-    :NeuralBot.ranked(s.actions,s.shown,s.L,s.trick,5);
+  s.scores=new Map(s.actions.map((ids,i)=>[NeuralBot.actionKey(ids),s.values[i]]));
+  s.ranked=NeuralBot.ranked(s.actions,s.values,s.L,s.trick,5);
 }
 // the picked cards read the strongest legal way, as 出牌 plays them; nothing picked when you may pass is a pass
 function coachPick(){
@@ -8114,17 +8012,16 @@ function coachGrade(s,a){
   if(!s.values)return'评价中…';
   const k=NeuralBot.actionKey(a.ids);
   if(!s.scores.has(k)){
-    // a legal move the list of moves leaves out is scored by 017 by itself; next to search values it stays unscored
+    // Score any extra legal reading with the same model and the original turn snapshot.
     if(!s.extra){
       s.extra=true;
       NeuralBot.rate(COACH_ID,s.g,a.ids).then(r=>{
-        s.actions.push(r.actions[0]);s.base.push(r.values[0]);s.shown.push(s.source==='champion'?r.values[0]:null);coachRerank(s);
+        s.actions.push(r.actions[0]);s.values.push(r.values[0]);coachRerank(s);
       },()=>{s.error=true}).finally(()=>{s.extra=false;renderCoach()});
     }
     return'评价中…';
   }
   const v=s.scores.get(k);
-  if(v===null)return'这种出法不评分';
   const r=NeuralBot.relativeRating(s.values,v);
   if(s===CO.turn&&G.phase==='play'&&G.turn===0)CO.shown=s.key; // a score was on show before this move (marked in the round record)
   return`合理性 ${r.percent}%${r.flat?' · 候选无明显分差':''}`;
@@ -8139,7 +8036,7 @@ function coachRemember(pl){
 function renderCoach(){
   const box=$('#coach'),on=coachShown();
   box.hidden=!on;
-  if(!on){$('#coachSide').hidden=true;top5Room(false);if(RS)RS.then(({client})=>client.cancelCoach(),()=>{});return}
+  if(!on){$('#coachSide').hidden=true;top5Room(false);return}
   if(CO.last&&(CO.last.s.G!==G||CO.last.s.round!==G.round))CO.last=null;
   let now='轮到你时评价';
   if(G.phase==='play'&&G.turn===0){
@@ -8187,10 +8084,8 @@ function renderTop5(phone){
   const top=s.ranked,picked=NeuralBot.actionKey([...sel]);
   $('#coachTopStatus').textContent=`已比较 ${s.actions.length} 种出法 · 点一下选中，不会自动打出`;
   list.innerHTML=top.map((row,i)=>{
-    // a move the search did not reach is ranked by 017 below every searched one, with no number of its own
-    const score=row.value===null?'<small class="coach-gap" title="这一手只细算了最有希望的几种出法，这种排在它们后面">不评分</small>'
-      :`${NeuralBot.relativeRating(s.values,row.value).percent}%`;
-    const gap=i&&row.value!==null?` <small class="coach-gap" title="与第一名的值差（约等于本局升级分），越接近 0 差别越小">差 ${(row.value-top[0].value).toFixed(2)}</small>`:'';
+    const score=NeuralBot.relativeRating(s.values,row.value).percent+'%';
+    const gap=i?` <small class="coach-gap" title="与第一名的模型分差，越接近 0 差别越小">差 ${(row.value-top[0].value).toFixed(2)}</small>`:'';
     const cards=row.ids.length?row.ids.map(id=>{const c=coachDeck[id];return`<span class="coach-card${c.s==='H'||c.s==='D'||c.r===17?' red':''}">${cardText(c)}</span>`}).join(''):'<span class="coach-pass">本轮不跟牌</span>';
     const on1=row.ids.length&&NeuralBot.actionKey(row.ids)===picked?' on':'';
     return`<li><button type="button" class="coach-choice${on1}" data-i="${i}"><span class="coach-choice-head"><strong>${i+1}. ${row.ids.length?TYPE_NAME[row.shape.type]:'过牌'}</strong><b>${score}${gap}</b></span><span class="coach-cards">${cards}</span></button></li>`;
@@ -8244,7 +8139,8 @@ function coachPlace(){
   box.style.setProperty('--coach-bottom',(found?Math.max(8,innerHeight-floor):Math.round(innerHeight*.42))+'px');
 }
 $('#coachName').textContent=COACH_NAME;
-$('#coachName').parentElement.title='danMCai：'+$('#coachName').parentElement.title;
+$('#coachTopName').textContent=COACH_NAME;
+$('#coachName').parentElement.title=COACH_NAME+'：'+$('#coachName').parentElement.title;
 $('#coachClose').onclick=()=>{CO.hidden=true;renderCoach()};
 $('#coachTopBtn').onclick=e=>{e.stopPropagation();CO.topOpen=!CO.topOpen;renderCoach()};
 $('#coachSideClose').onclick=e=>{e.stopPropagation();CO.topOpen=false;renderCoach()};
@@ -8984,11 +8880,9 @@ const REC={byGame:new WeakMap(),auto:-1};
 const recHumans=()=>[...NET.humans].sort((a,b)=>a-b);
 const recMask=h=>h.reduce((m,p)=>m|(1<<p),0);
 const recEligible=()=>NET.mode==='host'&&!TEST&&!SPEC&&NET.humans.size>=2;
-// a computer as guandanai's records name it: its release number and weights for a network, guandanai's search bot identity (9001) for
-// danMCai-reason, clint-rule for the Clint rules
+// Record the exact guandanai release used for each move, including rule fallbacks.
 function recModel(id){
   const m=NeuralBot.models.find(x=>x.id===id);
-  if(m&&m.identity)return{...m.identity}; // danMCai-reason: guandanai's search bot 9001, its 017 fallback plays included
   if(m&&m.file)return{id:m.guandanaiId,sha256:m.sha256,version:m.source.version};
   return{id:'clint-rule',sha256:null,version:'clintsun1977-'+VERSION};
 }
@@ -9015,7 +8909,7 @@ function recDeal(){
 function recStart(leader){
   const s=REC.byGame.get(G),r=s&&s.rec;
   if(!r||r.round!==ML.base+G.round||r.hands||!recEligible())return;
-  const humans=recHumans(),bot=recModel(RULES.bot);
+  const humans=recHumans(),bot=recModel(botId());
   r.leader=leader;r.hands=G.hands.map(h=>h.map(c=>c.id));r.humanMask=recMask(humans);
   r.seats=s.seats.map((id,p)=>({id,human:humans.includes(p),bot,name:humans.includes(p)?recNick(p):null}));
   const room=recLabel(NET.code,16);if(room)r.room=room;
@@ -9109,14 +9003,20 @@ function showStart(){
 }
 // your own choice of rules (a room you join shows the host's instead)
 function loadRules(){
-  Object.assign(RULES,{trib:true,aFail:'draw',bot:'clint',coach:false,prepSec:90,playMode:'60',seatMode:'pick',lvSN:2,lvEW:2,playSide:'',order:[],aSN:0,aEW:0});NET.startDone=false;
-  try{const r=JSON.parse(localStorage.getItem('guandan-rules')||'{}');if(r.trib!==undefined)RULES.trib=r.trib;if(r.aFail)RULES.aFail=r.aFail;if(r.botV===2){const b=r.bot==='danmcai'?REASON_ID:r.bot;if(b==='clint'||b===REASON_ID||NeuralBot.has(b))RULES.bot=b} /* (danMCai is offered as danMCai-reason now) */ /* (a choice saved before 默认 became the default is ignored once: botV) */if(r.coach!==undefined)RULES.coach=!!r.coach;if(PREP_CHOICES.includes(r.prepSec))RULES.prepSec=r.prepSec;if(PLAY_MODES[r.playMode])RULES.playMode=r.playMode;if(r.seatMode==='random')RULES.seatMode='random'}catch(_){}
+  Object.assign(RULES,{trib:true,aFail:'draw',bot:BOT_MODELS.defaultId,coach:false,prepSec:90,playMode:'60',seatMode:'pick',lvSN:2,lvEW:2,playSide:'',order:[],aSN:0,aEW:0});NET.startDone=false;
+  try{const r=JSON.parse(localStorage.getItem('guandan-rules')||'{}');if(r.trib!==undefined)RULES.trib=r.trib;if(r.aFail)RULES.aFail=r.aFail;if(r.botV===2)RULES.bot=botChoice(r.bot);if(r.coach!==undefined)RULES.coach=!!r.coach;if(PREP_CHOICES.includes(r.prepSec))RULES.prepSec=r.prepSec;if(PLAY_MODES[r.playMode])RULES.playMode=r.playMode;if(r.seatMode==='random')RULES.seatMode='random'}catch(_){}
 }
 const ruleBtns=[...document.querySelectorAll('.rule-btn')];
+for(const b of ruleBtns)if(b.dataset.rule==='bot'){
+  const m=NeuralBot.models.find(model=>model.id===b.dataset.val);
+  b.querySelector('.release').textContent=m.guandanaiId;
+  b.setAttribute('aria-label',m.name+' '+m.guandanaiId);
+  b.title=m.label;
+}
 function renderRules(){
   const mine=lobbyMode!=='join';
   for(const b of ruleBtns){
-    b.classList.toggle('on',b.dataset.val===(b.dataset.rule==='trib'?(RULES.trib?'1':'0'):b.dataset.rule==='bot'?(RULES.bot||'clint'):b.dataset.rule==='coach'?(RULES.coach?'1':'0'):b.dataset.rule==='prepSec'?String(prepMs()/1000):b.dataset.rule==='playMode'?playMode():b.dataset.rule==='seatMode'?(RULES.seatMode==='random'?'random':'pick'):RULES.aFail));
+    b.classList.toggle('on',b.dataset.val===(b.dataset.rule==='trib'?(RULES.trib?'1':'0'):b.dataset.rule==='bot'?botId():b.dataset.rule==='coach'?(RULES.coach?'1':'0'):b.dataset.rule==='prepSec'?String(prepMs()/1000):b.dataset.rule==='playMode'?playMode():b.dataset.rule==='seatMode'?(RULES.seatMode==='random'?'random':'pick'):RULES.aFail));
     b.disabled=!mine;
   }
   $('#rulesNote').textContent=(mine?'':'规则由房主选定')+(RULES.seatMode==='random'?(mine?'':'；')+'座位在开始时由系统随机安排':'');
@@ -10517,9 +10417,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='1231-2318';
+const VERSION='1231-2330';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c1977c3710';
+const APP_HASH='c197773253';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';
@@ -11144,7 +11044,7 @@ function specOnData(d){
 function enterSpec(d){
   if(SPEC)return;
   myNick=nickNow()||'观众';
-  if(d.rules)Object.assign(RULES,d.rules);
+  if(d.rules)applyTableRules(d.rules);
   NET.mode='guest';NET.hostDir=d.hostDir;NET.off=0;NET.watching=false;NET.gone=false;NET.sid=d.sid;NET.mics=d.mics||{};NET.pn=[0,1,2,3].map(a=>d.humans.includes(a)&&d.names&&d.names[a]?d.names[a]:'电脑');
   enterTest(true);
   restoreSnap(d.snap);
@@ -11189,7 +11089,7 @@ function guestOnData(d){
     if(myDir){NET.rejoinDir=null;NET.rejoinTries=0}
     // back in after a broken line: the seat held before is taken again if it is still free
     else if(NET.rejoinDir&&!d.seats[NET.rejoinDir]){const r=NET.rejoinDir;NET.rejoinDir=null;sendSit(r)}
-    if(d.rules)Object.assign(RULES,d.rules);
+    if(d.rules)applyTableRules(d.rules);
     NET.resumeMode=!!d.started;
     if(d.ver&&d.ver!==VERSION)lobbyStatus(OLD_PAGE);
     else if(d.started){
@@ -11206,7 +11106,7 @@ function guestOnData(d){
     if(!myDir)return;
     myNick=nickNow();
     try{localStorage.setItem('guandan-nick',myNick)}catch(_){}
-    if(d.rules)Object.assign(RULES,d.rules);
+    if(d.rules)applyTableRules(d.rules);
     enterOnline('guest',d.hostDir,d.names);
     resetGame();render();
     VC.start(d.peers);
@@ -11220,7 +11120,7 @@ function guestOnData(d){
 function resumeGame(d){
   myDir=d.dir;myNick=nickNow();
   try{localStorage.setItem('guandan-nick',myNick)}catch(_){}
-  if(d.rules)Object.assign(RULES,d.rules);
+  if(d.rules)applyTableRules(d.rules);
   NET.resumeSent=false;NET.resumeMode=false;NET.gone=false;NET.resumeAt=Date.now();
   enterOnline('guest',d.hostDir,d.names);
   restoreSnap(d.snap);
@@ -11352,7 +11252,7 @@ const TableReturn=(()=>{
   function restoreTable(o){
     lobbyMode=o.mode;
     myDir=o.dir;
-    Object.assign(RULES,o.rules);
+    applyTableRules(o.rules);
     if(o.mode==='host'){
       Object.assign(NET,{started:true,peerOpen:true,code:o.code,names:o.names,returnId:o.tableId,
         returnSeats:new Map(o.seats),returnSpecs:new Map(o.specs.map(s=>[s.ticket,s])),

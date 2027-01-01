@@ -1,45 +1,28 @@
-# bot：电脑玩家
+# 电脑玩家
 
-大厅「电脑」的三个选项都在这里，清单见 [models.json](models.json)。
+单人玩家或房主可在大厅选择两种模型，默认使用 danMCai。出牌评价和 Top 5 始终使用 danMCai `029`。
 
-| 目录 | 内容 |
+| 目录 | 用途 |
 | --- | --- |
-| [clint/](clint) | Clint 规则机器人（`clint-bot.js`）和它的残局大脑（`endgame-brain.js`），构建时原样放回页面 |
-| [neural/](neural) | 神经网络电脑的浏览器代码：特征编码、候选出牌、两人残局求解、onnxruntime-web 推理 |
-| [danmcai/](danmcai) | `danmcai-v000855042.onnx`：guandanai 发布编号 017，danMCai 现任门控冠军。搜索没算完时按它出牌，出牌评价先用它打分 |
-| [reason/](reason) | danMCai 的搜索（guandanai 搜索机器人 `9001`）：guandanai 打包的 Worker 和客户端、onnxruntime-web、017 与推断网络，原样引用。大厅里选“danMCai”用的就是它 |
-| [guanzero/](guanzero) | `guanzero-adp-io48-993002.onnx`：guandanai 发布编号 045，最新 GuanZero 实验快照（带 20 步公开出牌历史） |
+| [danmcai/](danmcai/README.md) | danMCai `029`，默认出牌模型，也是评价和推荐模型 |
+| [guanzero/](guanzero/README.md) | GuanZero `058`，使用最近 20 步公开出牌历史的实验模型 |
+| [neural/](neural/) | 特征编码、候选出牌、两人残局求解及推理，`vendor/` 提供本地 ONNX Runtime Web |
+| [clint/](clint/) | Clint 规则用于进贡、还贡、异常和超时处理，大厅不提供此选项 |
 
-## 来源：引用 guandanai
+## 来源
 
-除 `clint/` 外，这里的神经网络机器人都**引用自 [stevensun1005/guandanai](https://github.com/stevensun1005/guandanai)**，不是本项目训练的：
-
-- **danMCai**：`danmcai/danmcai-v000855042.onnx` 即 guandanai Release [`web-model-017`](https://github.com/stevensun1005/guandanai/releases/tag/web-model-017)
-  的 `bot-017.onnx`（guandanai 网页默认的 danMCai 现任门控冠军），SHA-256 `462afc99…b3f7`。
-- **danMCai 的搜索**：`reason/` 按 guandanai 的 [接入指南](https://github.com/stevensun1005/guandanai/blob/main/web/docs/REASON_BOT_INTEGRATION.md)
-  打包，未作任何修改，详见 [reason/README](reason/README.md)。
-- **GuanZero**：`guanzero/guanzero-adp-io48-993002.onnx` 即 guandanai Release [`web-model-045`](https://github.com/stevensun1005/guandanai/releases/tag/web-model-045)
-  的 `bot-045.onnx`，SHA-256 `b1af58c0…3290`。
-- **`neural/neural-bot.js`**：移植自 guandanai `web/src/ai/`（`encoding.mjs`、`history.mjs`、`candidates.js`、`observation.js`、
-  `endgame.js`、`policy-inference.mjs`、`table-policy.mjs`）和 `web/src/coach/evaluation.mjs`，基于 guandanai `main` 提交 `fe066bc`（2026-11-07）。
-
-完整来源（训练任务、版本、步数、Release）写在 [models.json](models.json) 每个模型的 `source` 里。
+权重取自 [guandanai 的模型发布](https://github.com/stevensun1005/guandanai/releases)，发布编号、训练版本及 SHA-256 记录在 [models.json](models.json)。
+浏览器端的推理与评分代码移植自 guandanai，已对照提交 `a1f5348` 下的 [出牌逻辑](https://github.com/stevensun1005/guandanai/tree/a1f53484a8901121bfb1620c7d772e1a011c3e2c/web/src/ai) 和 [评价逻辑](https://github.com/stevensun1005/guandanai/blob/a1f53484a8901121bfb1620c7d772e1a011c3e2c/web/src/coach/evaluation.mjs) 核对。
 
 ## 工作方式
 
-`neural/neural-bot.js` 的输入与训练时一致：自己的手牌、公开出牌、各家剩余张数和级数，不读其他人的手牌。网络给每个合法出牌（含"过"）打分，
-取最高分；两人残局且总牌数不超过 24 张时，先尝试精确搜索必胜走法。进贡和还贡仍用 Clint 规则。
+[neural-bot.js](neural/neural-bot.js) 只根据本座位手牌和公开信息决策。能一手出完时直接出完，只有一种合法出法时直接采用，否则比较候选出法的模型分数。
+如果只剩分属两队的两人有牌，且合计不超过 24 张，电脑可从公开出牌和自己的手牌推算对手余牌，尝试找出必胜走法。
 
-选 danMCai 时，`web/src/game/reason-bot.js` 先把这一手交给 `reason/` 的搜索（只发自己的手牌和公开信息），
-搜索没结果就用这里的 017 出牌，017 也出错才改用 Clint 规则。
+[出牌评价](../web/src/coach/coach.js) 调用 `NeuralBot.rate`，用 danMCai 为玩家的合法出法打分。Top 5 按模型分数推荐出牌方案，`relativeRating` 将分数换算为 0–100% 的相对评价。
 
-出牌评价（`web/src/coach/coach.js`）先用这里的 `NeuralBot.rate`：用 danMCai 给本人所有合法出牌打分（不加残局搜索等捷径），
-`relativeRating` 换算成 0–100% 的相对分。
+## 更新模型
 
-## 换模型
-
-新权重请从 guandanai 的 Release 取（不在本项目训练），并在 `source` 里写清 Release 编号与训练版本。
-
-1. 把新的 `.onnx` 放进对应目录（输入 `state [1,513]`、`actions [N,54]`，GuanZero 另有 `history [1,5,216]`，输出 `values [N,1]`）。
-2. 在 `models.json` 里改 `path`、`file`、`sha256`、`bytes`、`label` 和 `source`。
-3. 运行 `python web/build.py`（会核对 SHA-256），再本地试玩一局。
+1. 从 guandanai 的 Release 获取权重，在对应目录中替换 `.onnx` 文件，核对各模型说明中的输入和输出格式。
+2. 更新 [models.json](models.json) 中的 `guandanaiId`、`path`、`file`、`sha256`、`bytes`、`label`、`config` 和 `source`，同步更新模型说明。
+3. 在仓库根目录运行 `python3 web/build.py` 校验权重并生成页面。运行 `python3 -m http.server 8000` 后打开 [本地牌桌](http://localhost:8000/)，分别验证两个模型及出牌评价。

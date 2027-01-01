@@ -1,16 +1,17 @@
-# danMCai（引用自 guandanai）
+# danMCai 029
 
-`danmcai-v000855042.onnx` 来自 [stevensun1005/guandanai](https://github.com/stevensun1005/guandanai) 的 Release [`web-model-017`](https://github.com/stevensun1005/guandanai/releases/tag/web-model-017)（原文件名 `bot-017.onnx`），
-本项目没有修改或重新训练。
+这是本项目的默认模型。出牌评价和 Top 5 也固定使用该模型。
+
+`danmcai-v000061013.onnx` 来自 guandanai 的 [`web-model-029`](https://github.com/stevensun1005/guandanai/releases/tag/web-model-029)，原文件名为 `bot-029.onnx`。
 
 | 项目 | 值 |
 | --- | --- |
-| 训练任务 | `mac-20261105` |
-| 版本 | `v000855042` |
-| 步数 | 855042 |
-| SHA-256 | `462afc99ee6bcfb788871d7a8f84d4298c008d57465c62d48ca1792cdb11b3f7` |
+| 训练任务 | `overnight017-20261112` |
+| 版本 | `v000061013` |
+| 步数 | 61,013 |
+| SHA-256 | `4f5d8ef453f9627d73130ffccf320b49fff0a77dbed1bf390032a5e66f849768` |
 | 大小 | 5,368,650 字节 |
-| 网络输入 | `state [1,513]`、`actions [N,54]`，输出 `values [N,1]` |
+| 输入 | `state [1,513]`、`actions [N,54]` |
+| 输出 | `values [N,1]` |
 
-guandanai 网页默认的 danMCai 现任门控冠军（`champion/champion.json` 的真实晋升记录，accept 门控 330）。训练、评测与结论见 guandanai 的 [模型研究报告](https://github.com/stevensun1005/guandanai/blob/main/ai/research/MODEL_STUDY.md) 和
-[网页模型说明](https://github.com/stevensun1005/guandanai/blob/main/web/docs/WEB_MODELS.md)。浏览器里怎么用见 [bot/README](../README.md)。
+详见 [guandanai 模型清单](https://github.com/stevensun1005/guandanai/blob/a1f53484a8901121bfb1620c7d772e1a011c3e2c/web/src/ai/model-catalog.json) 和 [本项目的机器人说明](../README.md)。

@@ -112,7 +112,7 @@ function specOnData(d){
 function enterSpec(d){
   if(SPEC)return;
   myNick=nickNow()||'观众';
-  if(d.rules)Object.assign(RULES,d.rules);
+  if(d.rules)applyTableRules(d.rules);
   NET.mode='guest';NET.hostDir=d.hostDir;NET.off=0;NET.watching=false;NET.gone=false;NET.sid=d.sid;NET.mics=d.mics||{};NET.pn=[0,1,2,3].map(a=>d.humans.includes(a)&&d.names&&d.names[a]?d.names[a]:'电脑');
   enterTest(true);
   restoreSnap(d.snap);
@@ -157,7 +157,7 @@ function guestOnData(d){
     if(myDir){NET.rejoinDir=null;NET.rejoinTries=0}
     // back in after a broken line: the seat held before is taken again if it is still free
     else if(NET.rejoinDir&&!d.seats[NET.rejoinDir]){const r=NET.rejoinDir;NET.rejoinDir=null;sendSit(r)}
-    if(d.rules)Object.assign(RULES,d.rules);
+    if(d.rules)applyTableRules(d.rules);
     NET.resumeMode=!!d.started;
     if(d.ver&&d.ver!==VERSION)lobbyStatus(OLD_PAGE);
     else if(d.started){
@@ -174,7 +174,7 @@ function guestOnData(d){
     if(!myDir)return;
     myNick=nickNow();
     try{localStorage.setItem('guandan-nick',myNick)}catch(_){}
-    if(d.rules)Object.assign(RULES,d.rules);
+    if(d.rules)applyTableRules(d.rules);
     enterOnline('guest',d.hostDir,d.names);
     resetGame();render();
     VC.start(d.peers);
@@ -188,7 +188,7 @@ function guestOnData(d){
 function resumeGame(d){
   myDir=d.dir;myNick=nickNow();
   try{localStorage.setItem('guandan-nick',myNick)}catch(_){}
-  if(d.rules)Object.assign(RULES,d.rules);
+  if(d.rules)applyTableRules(d.rules);
   NET.resumeSent=false;NET.resumeMode=false;NET.gone=false;NET.resumeAt=Date.now();
   enterOnline('guest',d.hostDir,d.names);
   restoreSnap(d.snap);

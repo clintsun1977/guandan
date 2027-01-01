@@ -6,11 +6,12 @@
 // played out exactly instead. Tribute and the return card stay with the Clint rules.
 // Uses the page's rules: analyze, beats, isWild, makeDeck, SEQS.
 const NeuralBot=(()=>{
-  const ORT_VER='1.31.1',ORT_BASE=`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`;
   const models=new Map(BOT_MODELS.models.filter(m=>m.file).map(m=>[m.id,m]));
   let ortP=null;const sessions=new Map();
   function ort(){
-    if(!ortP)ortP=import(ORT_BASE+'ort.wasm.min.mjs').then(o=>{
+    if(ortP)return ortP;
+    const ORT_BASE=new URL('bot/neural/vendor/',location.href).href;
+    ortP=import(ORT_BASE+'ort.wasm.min.mjs').then(o=>{
       o.env.wasm.numThreads=1;o.env.wasm.proxy=false;o.env.wasm.wasmPaths=ORT_BASE;return o;
     }).catch(e=>{ortP=null;throw e});
     return ortP;

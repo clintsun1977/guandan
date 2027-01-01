@@ -38,37 +38,26 @@ def inline(src):
     return src
 
 
-def check_models():
-    catalog = json.loads((root / "bot" / "models.json").read_text(encoding="utf-8"))
-    for m in catalog["models"]:
-        if not m.get("file"):
-            continue  # the Clint rule bot has no weights
-        src = root / "bot" / m["path"]
-        data = src.read_bytes()
-        digest = hashlib.sha256(data).hexdigest()
-        if digest != m["sha256"]:
-            sys.exit(f"{src}: SHA-256 {digest} does not match bot/models.json ({m['sha256']})")
-        print(f"  bot/{m['path']}  {len(data):,} bytes  sha256 ok")
-
-
-# danMCai-reason (guandanai's search bot 9001): the bundle built by guandanai's web/docs/REASON_BOT_INTEGRATION.md (section 4.1),
-# copied unchanged; every file must be byte for byte what was checked against that guide's table
-REASON = {
-    "reason/assets/search-worker.mjs": ("10079e4bddc771241cdb617ce7dab799a08870b9aca87cb97e77b6d993ba27a4", 89142),
-    "reason/assets/reason-client.mjs": ("869ab81e3975e82bb21b8c2e49d73b4a6e57f3d24fce5d8f1493678002e27f0f", 51063),
-    "reason/assets/vendor/ort.wasm.min.mjs": ("c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234", 53725),
-    "reason/assets/vendor/ort-wasm-simd-threaded.mjs": ("30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3", 24738),
-    "reason/assets/vendor/ort-wasm-simd-threaded.wasm": ("4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d", 14848852),
-    "reason/models/bot-017.onnx": ("462afc99ee6bcfb788871d7a8f84d4298c008d57465c62d48ca1792cdb11b3f7", 5368650),
-    "reason/models/belief-v1-16d76783.onnx": ("16d767830e4536180fac56d744e95934b7525ab67b18d27df4f33066033d65e9", 3931285),
+# Keep the local onnxruntime-web 1.31.1 loader, glue and WebAssembly binary together.
+RUNTIME = {
+    "neural/vendor/ort.wasm.min.mjs": ("c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234", 53725),
+    "neural/vendor/ort-wasm-simd-threaded.mjs": ("30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3", 24738),
+    "neural/vendor/ort-wasm-simd-threaded.wasm": ("4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d", 14848852),
 }
 
 
-def check_reason():
-    for rel, (sha, size) in REASON.items():
+def check_models():
+    catalog = json.loads((root / "bot" / "models.json").read_text(encoding="utf-8"))
+    ids = {m["id"] for m in catalog["models"]}
+    if catalog["defaultId"] not in ids or catalog["coachId"] not in ids:
+        sys.exit("Invalid default or coach model in bot/models.json")
+    files = dict(RUNTIME)
+    for m in catalog["models"]:
+        files[m["path"]] = (m["sha256"], m["bytes"])
+    for rel, (sha, size) in files.items():
         data = (root / "bot" / rel).read_bytes()
-        if hashlib.sha256(data).hexdigest() != sha or len(data) != size:
-            sys.exit(f"bot/{rel}: SHA-256 or size does not match the danMCai-reason bundle")
+        if len(data) != size or hashlib.sha256(data).hexdigest() != sha:
+            sys.exit(f"bot/{rel}: SHA-256 or size mismatch")
         print(f"  bot/{rel}  {len(data):,} bytes  sha256 ok")
 
 
@@ -100,7 +89,6 @@ def build(version=None):
 if __name__ == "__main__":
     page, version = build(sys.argv[1] if len(sys.argv) > 1 else None)
     check_models()
-    check_reason()
     (root / "index.html").write_text(page, encoding="utf-8")
     app_hash = re.search(r"const APP_HASH='([^']+)';", page).group(1)
     (root / "version.json").write_text(json.dumps({"version": version, "hash": app_hash}) + "\n", encoding="utf-8")

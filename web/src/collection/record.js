@@ -11,11 +11,9 @@ const REC={byGame:new WeakMap(),auto:-1};
 const recHumans=()=>[...NET.humans].sort((a,b)=>a-b);
 const recMask=h=>h.reduce((m,p)=>m|(1<<p),0);
 const recEligible=()=>NET.mode==='host'&&!TEST&&!SPEC&&NET.humans.size>=2;
-// a computer as guandanai's records name it: its release number and weights for a network, guandanai's search bot identity (9001) for
-// danMCai-reason, clint-rule for the Clint rules
+// Record the exact guandanai release used for each move, including rule fallbacks.
 function recModel(id){
   const m=NeuralBot.models.find(x=>x.id===id);
-  if(m&&m.identity)return{...m.identity}; // danMCai-reason: guandanai's search bot 9001, its 017 fallback plays included
   if(m&&m.file)return{id:m.guandanaiId,sha256:m.sha256,version:m.source.version};
   return{id:'clint-rule',sha256:null,version:'clintsun1977-'+VERSION};
 }
@@ -42,7 +40,7 @@ function recDeal(){
 function recStart(leader){
   const s=REC.byGame.get(G),r=s&&s.rec;
   if(!r||r.round!==ML.base+G.round||r.hands||!recEligible())return;
-  const humans=recHumans(),bot=recModel(RULES.bot);
+  const humans=recHumans(),bot=recModel(botId());
   r.leader=leader;r.hands=G.hands.map(h=>h.map(c=>c.id));r.humanMask=recMask(humans);
   r.seats=s.seats.map((id,p)=>({id,human:humans.includes(p),bot,name:humans.includes(p)?recNick(p):null}));
   const room=recLabel(NET.code,16);if(room)r.room=room;

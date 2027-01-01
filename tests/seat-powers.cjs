@@ -15,7 +15,7 @@ for (const source of ['sources','index.html']) {
     createElement: () => ({dataset:{},textContent:''}),
     querySelectorAll: () => plates.flatMap(p=>p.child?[p.child]:[])
   };
-  const ctx = vm.createContext({assert,document,plates,
+  const ctx = vm.createContext({assert,document,plates,BOT_MODELS:require('../bot/models.json'),
     $: selector => plates[selector.includes('mebar')?0:Number(selector.match(/seat(\d)/)[1])]
   });
   const inline = source==='sources'?files.map(read).join('\n'):

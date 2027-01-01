@@ -43,7 +43,7 @@ const TableReturn=(()=>{
   function restoreTable(o){
     lobbyMode=o.mode;
     myDir=o.dir;
-    Object.assign(RULES,o.rules);
+    applyTableRules(o.rules);
     if(o.mode==='host'){
       Object.assign(NET,{started:true,peerOpen:true,code:o.code,names:o.names,returnId:o.tableId,
         returnSeats:new Map(o.seats),returnSpecs:new Map(o.specs.map(s=>[s.ticket,s])),

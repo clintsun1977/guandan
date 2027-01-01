@@ -27,8 +27,8 @@
 | 「单人」「开房间」「进房间」 | 一个人和三个电脑打 / 自己开房间等朋友 / 输入朋友给的房间号进去 |
 | 进贡 | 默认「进贡」；选「不进贡」整场都不进贡 |
 | 三次打A不过 | 打 A 三次都没过怎么办：「平局」（默认）、「从2打」、「一次机会」 |
-| 电脑模型 | 电脑怎么出牌：「默认」是规则电脑，danMCai、GuanZero 是两个 AI 模型（开局多加载几秒） |
-| 出牌评价 | 默认「关」；开了以后轮到你时左下角给你选的牌打「合理性」分（相对分，不是胜率） |
+| 电脑模型 | 默认选用 danMCai，也可以切换到 GuanZero。首次加载模型可能需要几秒 |
+| 出牌评价 | 默认关闭。打开后，轮到你时可以看到 danMCai 对所选出法的相对评分 |
 | 「选级」 | 方桌中间的按钮。不碰就从 2 开始；上一场没打完（至少打完过一局），点里面的「继续上一把」从上次的级数接着打（重新发牌） |
 
 规则只有单人玩家或房主能改，进房间的朋友看到的按钮点不动，下面写着「规则由房主选定」。
@@ -197,25 +197,21 @@
 
 ## 电脑
 
-大厅「电脑模型」一行选择电脑怎么打，由单人玩家或房主选定，进房间的朋友只能看：
+单人玩家或房主在大厅选择本桌的电脑模型。进房间的朋友可以查看房主的选择。
 
-| 选项 | 说明 |
+| 模型 | 说明 |
 | --- | --- |
-| **默认** | Clint 的规则机器人（本项目自己的），开局默认选中。四家都只剩 12 张以内时本来会换上**残局大脑**（现在暂时关掉了，`bot/clint/endgame-brain.js` 里 `BRAIN.on` 改成 true 就恢复；它太费时间）：把没见过的牌随机发给另外三家（按他们出牌、过牌的表现加权，最多 40 种），每种用精确求解器算每个出法的结果，只有别的出法明显比规则的出法好（≥0.2 级）才改；一次出牌最多算 30 秒，来不及就用规则的出法；只用公开信息和自己的手牌，不偷看别人的牌 |
-| **danMCai** | **引用自 [guandanai](https://github.com/stevensun1005/guandanai)**：danMCai 冠军 `017` 的网络，加上 guandanai 的搜索（编号 `9001`）。桌上四家合计剩 40 张以内时，先从公开出牌推断别家可能的暗牌、抽 8 种牌分布；21–40 张把 017 估值前 6 的出法和"过"在每种分布里都打到本局结束比较，20 张以内对每种出法精确求解。超过 40 张、只有一种出法或一手能出完时直接按 017 出。电脑和真人一样每手最多 60 秒：从轮到它起最多搜索 50 秒，没算完就出同时算好的 017，留 10 秒余量；这一手没算完不影响下一手照常搜索（多数决策不到 1 秒） |
-| GuanZero | 神经网络 `guanzero-adp-io48-993002`，**引用自 guandanai** 的最新实验快照，尚未通过独立留出验收 |
+| **danMCai（默认）** | guandanai 的冠军模型 `029`，也用于出牌评价和 Top 5 |
+| **GuanZero** | 实验模型 `058`，额外参考最近 20 步公开出牌记录，尚未通过独立留出验收 |
 
-神经网络和搜索在房主的浏览器里运行（onnxruntime-web；danMCai 的搜索在单独的 Worker 线程里，不卡页面），只看自己的手牌和公开信息；进贡、还贡仍按 Clint 规则。
-模型加载失败时，牌桌会提示一次，电脑改用 Clint 规则继续打。
+电脑在单人玩家或房主的浏览器里运行，只看自己的手牌和公开信息。模型加载失败或计算超时时，电脑按 Clint 规则出牌。进贡和还贡也按 Clint 规则处理。
 
 ## 出牌评价
 
-大厅「出牌评价」默认是关；单人玩家或房主选「开」后，轮到你出牌，左下角会显示 danMCai 对你选的牌的**合理性**：这一手所有能出的牌（含"过"）里，
-模型值最高的算 100%，最低的算 0%。出牌后保留**上一手**的评分，到这一局结束。只用你自己的手牌和公开信息；
-这是相对分，不是胜率。手机上显示在顶栏右侧。点 × 本场不再显示。
-桌上剩 40 张以内时，评价用和电脑同样的搜索（在你自己的浏览器里算，电脑出牌优先），算完才显示数字（之前显示「评价中…」）；
-21–40 张时只有最有希望的几种出法有分，其他显示「不评分」；搜索没算完就显示 017 网络自己的分。
-评价固定用 danMCai 打分，和大厅「电脑模型」选的是「默认」、danMCai 还是 GuanZero 无关。
+无论电脑选用哪个模型，**出牌评价和 Top 5 都使用 danMCai `029`**，只依据你的手牌和公开信息。
+
+大厅的「出牌评价」默认关闭。开启后，轮到你出牌时，左下角会显示所选出法的合理性分数，手机上显示在顶栏右侧。
+分数用来比较这一手的所有合法出法（含「过」）。模型评价最高的出法得 100%，最低的得 0%。若各出法评价相同，均显示 100%。出牌后保留上一手的评分，直到本局结束。点 × 可在本场隐藏评价。
 
 ## 表情（引用自 guandanai）
 
@@ -245,29 +241,23 @@
   回来后打开「选级」，点里面的「继续上一把」，自动选好级并接上同一个 `matchId`、接着编号；自己在选级里设成完全一样的状态也会接上。
   整把打完（打过 A 或平局）后就不再提示。需要同一台电脑、同一个浏览器开房。
 - 断网或上传失败时先存在房主浏览器里（IndexedDB），之后自动重试，收到云端确认才删除。
-- 本项目上传的牌谱 `appVersion` 以 `c1977` 开头，可与 guandanai 自己网站的牌谱区分；电脑 ID 用 guandanai 的发布编号
-  （danMCai 记 guandanai 搜索机器人 `9001`，没搜索、按 017 出的牌也记 `9001`；GuanZero `045`），Clint 规则为 `clint-rule`、版本 `clintsun1977-…`。
+- 本项目的牌谱 `appVersion` 以 `c1977` 开头。danMCai 的模型 ID 为 `029`，GuanZero 为 `058`，Clint 规则代出时记为 `clint-rule`。
 - 网址加 `?test=1` 时上传为测试局（`kind=test`），guandanai 默认导出时不包含。
 
 代码在 `web/src/collection/`（移植自 guandanai 的 `web/src/collection/`）。
 
 ## 引用 guandanai 的机器人
 
-danMCai（含它的搜索）、GuanZero 两个神经网络机器人和出牌评价**不是本项目训练或原创的**，引用自
-[stevensun1005/guandanai](https://github.com/stevensun1005/guandanai)（Steven Sun 的掼蛋 AI 项目）：
+两个模型及出牌评价来自 [stevensun1005/guandanai](https://github.com/stevensun1005/guandanai)。模型版本与推理逻辑对照该项目的 [`a1f5348` 提交](https://github.com/stevensun1005/guandanai/tree/a1f53484a8901121bfb1620c7d772e1a011c3e2c/web/src/ai) 核对。
 
-| 引用的内容 | 来自 guandanai | 在本项目 |
+| 内容 | 来源 | 本项目路径 |
 | --- | --- | --- |
-| danMCai 权重 | Release [`web-model-017`](https://github.com/stevensun1005/guandanai/releases/tag/web-model-017)（训练任务 `mac-20261105`，版本 `v000855042`） | `bot/danmcai/danmcai-v000855042.onnx` |
-| GuanZero 权重 | Release [`web-model-045`](https://github.com/stevensun1005/guandanai/releases/tag/web-model-045)（训练任务 `guanzero-adp-io48`，步数 993002） | `bot/guanzero/guanzero-adp-io48-993002.onnx` |
-| 浏览器推理代码 | `web/src/ai/` 的 `encoding.mjs`、`history.mjs`、`candidates.js`、`observation.js`、`endgame.js`、`policy-inference.mjs`、`table-policy.mjs` | 移植为 `bot/neural/neural-bot.js` |
-| danMCai 的搜索（`9001`） | 按 [`web/docs/REASON_BOT_INTEGRATION.md`](https://github.com/stevensun1005/guandanai/blob/main/web/docs/REASON_BOT_INTEGRATION.md) 第 4.1 节打包（提交 `bbc7ed6`），推断网络来自 Release [`web-belief-v1-16d76783`](https://github.com/stevensun1005/guandanai/releases/tag/web-belief-v1-16d76783) | `bot/reason/`（原样，SHA-256 见 [bot/reason/README](bot/reason/README.md)），接入代码 `web/src/game/reason-bot.js` |
-| 出牌评价 | `web/src/coach/evaluation.mjs`、`controller.js` | `bot/neural/neural-bot.js`（017 打分）、`bot/reason/`（搜索值）、`web/src/coach/coach.js`（显示） |
+| danMCai 权重 | [`web-model-029`](https://github.com/stevensun1005/guandanai/releases/tag/web-model-029) | `bot/danmcai/danmcai-v000061013.onnx` |
+| GuanZero 权重 | [`web-model-058`](https://github.com/stevensun1005/guandanai/releases/tag/web-model-058) | `bot/guanzero/guanzero-adp-io48-1436184.onnx` |
+| 特征编码、候选出牌及推理 | `web/src/ai/` | `bot/neural/neural-bot.js` |
+| 出牌评价与 Top 5 | `web/src/coach/` | `bot/neural/neural-bot.js`、`web/src/coach/coach.js` |
 
-权重文件和 guandanai 发布的完全相同（SHA-256 记录在 `bot/models.json`，构建时核对）；代码移植自 guandanai `main`
-（提交 `fe066bc`，2026-11-07），只改成本项目单文件页面的写法，输入编码与候选出牌经逐局比对与原代码一致。
-模型的训练、评测和冠军选择都在 guandanai 完成，详见其 [模型研究报告](https://github.com/stevensun1005/guandanai/blob/main/ai/research/MODEL_STUDY.md)
-和 [网页模型说明](https://github.com/stevensun1005/guandanai/blob/main/web/docs/WEB_MODELS.md)。更新模型请从 guandanai 的新发布取，不要在这里改权重。
+构建时按 [模型清单](bot/models.json) 核对权重的 SHA-256。训练版本和模型更新步骤见 [机器人说明](bot/README.md)。
 
 ## 目录
 
@@ -279,10 +269,10 @@ web/                网页端（每个功能一个文件，见 web/README.md）
   build.py          把 web/src 和 bot/ 合成根目录的 index.html
 bot/                电脑玩家
   models.json       大厅里可选的电脑：名称、文件、SHA-256、来源
-  clint/            Clint 规则机器人与残局大脑（精确求解器）
-  neural/           神经网络电脑：特征编码、候选出牌、残局求解、ONNX 推理（移植自 guandanai）
+  clint/            Clint 规则，用于进还贡和异常、超时处理
+  neural/           特征编码、候选出牌、残局求解及 ONNX 推理
+    vendor/         随页面部署的 ONNX Runtime Web
   danmcai/          danMCai 权重（引用自 guandanai）
-  reason/           danMCai 的搜索：guandanai 打包的 Worker、客户端、onnxruntime-web 和两个网络（原样引用）
   guanzero/         GuanZero 权重（引用自 guandanai）
 ```
 
