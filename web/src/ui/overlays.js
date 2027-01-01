@@ -33,6 +33,7 @@ function showResult(){
     ${TEST?'<p class="muted">点桌上的任意一手牌，回到当时所有人的牌，可以接着写评语；写完了点“生成记录交给 Claude”。</p>':''}
     <div class="btns">${TEST?'<button class="btn" id="replayBtn">回放</button><button class="btn" id="doneBtn">生成记录交给 Claude</button>':''}${nextBtnHtml()}</div>`,true);
   $('#panel').dataset.kind='result';
+  Holidays.result();
   if(TEST){$('#replayBtn').onclick=()=>testView(TREC.rounds.length-1,0,true);$('#doneBtn').onclick=testFinish}
   const nb=$('#nextBtn');if(nb){nb.onclick=askNext;placeActionBtns();if(!nb.disabled)nb.focus()}
   AppUpdates.atBoundary();

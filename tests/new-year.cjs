@@ -22,8 +22,7 @@ function setup(storage=new Map(),reduced=false){
     run:s=>vm.runInContext(s,ctx)};
 }
 const storage=new Map(),one=setup(storage);
-assert.equal(one.run('NewYear.firstRound()'),false);
-one.setYear(2027);assert.equal(one.run('NewYear.firstRound()'),true);
+one.setYear(2028);assert.equal(one.run('NewYear.firstRound()'),true);
 assert.equal(one.nodes.filter(n=>n.className==='ny-greeting').length,1);
 assert.equal(one.nodes[0].children.filter(n=>n.className==='ny-star').length,9);
 assert.equal(one.run('NewYear.firstRound()'),false);
@@ -48,4 +47,4 @@ const children=one.ctx.banner.year.children;
 assert.equal(children.filter(n=>n.className==='ny-star').length,16);
 assert.equal(children.filter(n=>n.className==='ny-digit').length,4);
 assert.equal(new Set(children.slice(0,4).map(n=>n.style['--delay'])).size,4);
-console.log('New Year: year gate, persistent first welcome, seven-click/keyboard surprise and reduced motion passed');
+console.log('New Year: year-independent, persistent first welcome, seven-click/keyboard surprise and reduced motion passed');

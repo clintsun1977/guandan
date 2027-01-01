@@ -27,6 +27,8 @@
 //@include web/src/styles/coach.css
 //@include web/src/styles/emotes.css
 //@include web/src/styles/festive.css
+//@include web/src/styles/holidays.css
+//@include web/src/styles/holiday-fx.css
 </style>
 
 <div id="app">
@@ -70,9 +72,10 @@
     <output id="coachLast"></output>
   </aside>
   <div class="emote-panel" id="emotePanel" role="dialog" aria-label="发送表情和快捷语" hidden>
-    <div class="emote-tabs" id="emoteTabs" role="tablist"><button type="button" role="tab" data-tab="emotes" aria-selected="true" aria-controls="emoteEmotes">表情</button><button type="button" role="tab" data-tab="phrases" aria-selected="false" aria-controls="emotePhrases">快捷语</button></div>
+    <div class="emote-tabs" id="emoteTabs" role="tablist"><button type="button" role="tab" data-tab="emotes" aria-selected="true" aria-controls="emoteEmotes">表情</button><button type="button" role="tab" data-tab="phrases" aria-selected="false" aria-controls="emotePhrases">快捷语</button><button type="button" role="tab" data-tab="holidays" aria-selected="false" aria-controls="emoteHolidays" hidden>节日限定</button></div>
     <div class="emote-page" id="emoteEmotes" role="tabpanel"><div class="emote-grid" id="emoteGrid"></div><div class="emote-targets" id="emoteTargets" hidden></div></div>
     <div class="emote-page emote-phrases" id="emotePhrases" role="tabpanel" hidden></div>
+    <div class="emote-page" id="emoteHolidays" role="tabpanel" hidden></div>
     <label class="emote-mute"><input type="checkbox" id="emoteMute"><span class="emote-switch" aria-hidden="true"></span>屏蔽他人表情</label>
   </div>
   <div class="emote-live" id="emoteLive" aria-live="polite"></div>
@@ -209,6 +212,9 @@
 //@include web/src/audio/sound.js
 //@include web/src/effects/celebrations.js
 //@include web/src/effects/new-year.js
+//@include web/src/effects/holiday-dates.js
+//@include web/src/effects/holiday-fx.js
+//@include web/src/effects/holidays.js
 //@include web/src/ui/overlays.js
 //@include web/src/ui/rules.js
 //@include web/src/input/hand-input.js

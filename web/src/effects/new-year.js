@@ -29,7 +29,7 @@ const NewYear=(()=>{
     removeAfter(toast,2800);
   }
   function firstRound(){
-    if(greeted||TEST||SPEC||!G||G.round!==1||new Date().getFullYear()!==YEAR)return false;
+    if(greeted||TEST||SPEC||!G||G.round!==1)return false;
     try{if(localStorage.getItem(KEY))return false;localStorage.setItem(KEY,'1')}catch(_){}
     greeted=true;greeting();return true;
   }

@@ -6,7 +6,12 @@ const startBrowser=require('./browser-session.cjs');
     const host=await browser.page(),player=await browser.page(),watcher=await browser.page();
     async function setup(page,mode,sid){
       await page.evaluate(`
-        window.fakeNow=1000000;Date.now=()=>fakeNow;
+        // Just before Toronto midnight on the last day of the Halloween window.
+        window.fakeNow=Date.parse('2027-11-07T23:59:45-05:00');
+        window.Date=class extends Date{
+          static now(){return fakeNow}
+          constructor(...args){super(...(args.length?args:[fakeNow]))}
+        };
         myNick=${JSON.stringify(mode==='host'?'房主':sid?'观众甲':'玩家乙')};myDir='S';CO.hidden=true;
         $('#lobby').hidden=true;resetGame();
         // Keep the half-second snapshot timer from admitting the pending spectator during this routing test.
@@ -65,6 +70,22 @@ const startBrowser=require('./browser-session.cjs');
     await host.evaluate("fakeNow+=3000;hostOnData(NET.conns.get('player').conn,{t:'emote',id:'e04',sid:10,seat:0})");
     const playerRelay=await host.evaluate('sent.spec10.filter(m=>m.t===\'emote\').at(-1)');
     assert.equal(playerRelay.seat,1);assert.equal(playerRelay.sid,undefined);
+    // A seasonal emote follows the same spectator route until the holiday expires.
+    assert.equal(await watcher.evaluate("fakeNow+=3000;Emotes.sendEmote('h-halloween-0')"),true);
+    const holiday=await watcher.evaluate('sent.outgoing.at(-1)');
+    assert.deepEqual(holiday,{t:'emote',id:'h-halloween-0'});
+    const receive=`hostOnData(NET.specs.get('watch10').conn,${JSON.stringify(holiday)})`;
+    await host.evaluate(receive);
+    const relay=await host.evaluate("sent.player.filter(m=>m.t==='emote').at(-1)");
+    assert.deepEqual(relay,{...holiday,sid:10});
+    const display=`guestOnData(${JSON.stringify(relay)});!!$('.emote-bubble.h-halloween-0[data-seat="10"]')`;
+    assert.equal(await player.evaluate(display),true);
+    // Replay after midnight, with both sender and host cooldowns already over.
+    for(const tab of [host,player,watcher])await tab.evaluate("fakeNow=Date.parse('2027-11-08T00:00:00-05:00')");
+    assert.equal(await watcher.evaluate("Emotes.sendEmote('h-halloween-0')"),false);
+    await host.evaluate(receive);
+    assert.equal(await host.evaluate("sent.player.filter(m=>m.id==='h-halloween-0').length"),1);
+    assert.equal(await player.evaluate(`$('.emote-bubble.h-halloween-0')?.remove();${display}`),false);
     await host.evaluate("hostOnData(NET.specs.get('watch10').conn,{t:'act',e:{k:'play',p:0,ids:[0]}})");
     assert.equal(await host.evaluate('JSON.stringify(G)'),before);
     // Local mute still permits your own emotes while hiding other senders.
@@ -74,6 +95,6 @@ const startBrowser=require('./browser-session.cjs');
     assert.equal(await watcher.evaluate("!!document.querySelector('.emote-bubble[data-seat=\"10\"]')"),true);
     // The preset catalogue is shared by players and spectators.
     assert.deepEqual(await host.evaluate("['e03','g04','e04','p13','p14'].map(id=>Emotes.EMOTES.some(e=>e.id===id))"),[true,true,true,true,true]);
-    console.log('Spectator emotes: three browser contexts, routing, identity, cooldown, all four gift targets, mute and game isolation passed');
+    console.log('Spectator emotes: three browser contexts, routing, identity, cooldown, all four gift targets, holiday expiry, mute and game isolation passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

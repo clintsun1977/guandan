@@ -24,7 +24,7 @@ const Emotes=(()=>{
       .map(([id,text])=>entry(id,'phrase',text,text)),
   ]);
   const byId=new Map(EMOTES.map(e=>[e.id,e]));
-  const emoteById=id=>(typeof id==='string'&&byId.get(id))||null;
+  const emoteById=id=>typeof id==='string'?(byId.get(id)||Holidays.emote(id)):null;
   // gifts need another seat as the receiver; every other kind must not name one
   function validTarget(item,from,to){
     if(!item)return false;
@@ -189,19 +189,21 @@ const Emotes=(()=>{
   // Each preset uses one full-screen layer, even when several people send it together.
   const shows=new Map();
   const effects={e03:[salute,3300],e04:[clink,2150],g04:[packetRain,3500]};
-  function celebrateEmote(local,id){
-    const previous=shows.get(id);
-    if(previous&&performance.now()-previous.start<1100)return;
+  function celebrateEmote(local,id,seasonal){
+    // Keep one seasonal canvas even when many people send different holiday presets at once.
+    const key=seasonal?'holiday':id,previous=shows.get(key);
+    if(previous&&previous.id===id&&performance.now()-previous.start<1100)return;
     previous?.stop();
     const layer=document.createElement('div'),start=performance.now();
     layer.className='emote-show '+id;layer.setAttribute('aria-hidden','true');
     document.body.append(layer);
-    const [play,duration]=effects[id],cleanup=play(layer);
+    const duration=seasonal?3400:effects[id][1];
+    const cleanup=seasonal?HolidayFX.play(seasonal.theme,seasonal.variant,layer):effects[id][0](layer);
     const timer=setTimeout(stop,reducedMotion()?1150:duration);
     function stop(){
-      clearTimeout(timer);cleanup?.();layer.remove();shows.delete(id);
+      clearTimeout(timer);cleanup?.();layer.remove();shows.delete(key);
     }
-    shows.set(id,{local,start,stop});
+    shows.set(key,{id,local,start,stop});
   }
   // Three staggered waves cover the width of the table without leaving a lane empty.
   function packetRain(layer){
@@ -403,6 +405,7 @@ const Emotes=(()=>{
     timers.set(local,setTimeout(()=>bubble.remove(),SHOW_MS));
     announce(`${seatName(local)}：${e.label}`);
     if(e.kind==='phrase'){sound('pop');speak(e.text,local)}
+    else if(e.theme)celebrateEmote(local,e.id,e);
     else if(icon)celebrateEmote(local,e.id);
     else{const r=bubble.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,e.id);sound(e.id==='e02'?'sob':'whoosh')}
     return true;
@@ -520,6 +523,7 @@ const Emotes=(()=>{
     panel.style.setProperty('--arrow-x',`${Math.max(18,Math.min(width-18,center-left))}px`);
   }
   function setTab(name){
+    if(name==='holidays')drawPreviews();
     for(const tab of document.querySelectorAll('#emoteTabs [role=tab]')){
       const on=tab.dataset.tab===name;
       tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;
@@ -533,8 +537,49 @@ const Emotes=(()=>{
     panel.hidden=!open;
     $('#emoteBtn').setAttribute('aria-expanded',String(open));
     if(!open)return;
+    Holidays.refresh();
     placePanel();
     panel.querySelector('.emote-page:not([hidden]) button')?.focus();
+  }
+  // Small stills are rendered once, only when the holiday tab is actually visited.
+  let previews=[];
+  function drawPreviews(){
+    for(const [e,el] of previews)HolidayFX.play(e.theme,e.variant,el,true);
+    previews=[];
+  }
+  function holidayPanel(active){
+    const tab=$('#emoteTabs [data-tab=holidays]'),page=$('#emoteHolidays');
+    tab.hidden=!active.length;
+    $('#emoteBtn').classList.toggle('has-holidays',!tab.hidden);
+    if(tab.hidden&&!page.hidden)setTab('emotes');
+    previews=[];page.replaceChildren();
+    const show=shows.get('holiday');
+    if(show&&!active.some(h=>h.effects.some(e=>e.id===show.id)))show.stop();
+    for(const h of active){
+      const row=document.createElement('section');
+      row.style.setProperty('--fest-color',h.accent);
+      row.style.setProperty('--fest-ink',h.gold);
+      const end=new Date(h.day+'T00:00:00Z');
+      end.setUTCDate(end.getUTCDate()+7);
+      const until=(end.getUTCMonth()+1)+' 月 '+end.getUTCDate()+' 日';
+      row.innerHTML='<header><b>'+h.name+'</b><small>'+(h.delta===7?'今日截止':until+' 截止')+'</small></header>';
+      for(const e of h.effects){
+        const b=document.createElement('button');
+        b.type='button';b.className='emote-choice holiday-choice';b.dataset.id=e.id;
+        b.setAttribute('aria-label',e.label);b.title=h.phrase;
+        const preview=document.createElement('span');preview.className='holiday-preview';
+        previews.push([e,preview]);
+        b.append(preview,h.labels[e.variant]);
+        b.onclick=()=>{if(sendEmote(e.id))setPanel(false)};
+        row.append(b);
+      }
+      page.append(row);
+    }
+    if(active.length){
+      const footer=document.createElement('small');
+      footer.textContent='按多伦多日期开放 · 节日前后各 7 天';page.append(footer);
+      if(!page.hidden)drawPreviews();
+    }
   }
   function buildPanel(){
     const grid=$('#emoteGrid'),phrases=$('#emotePhrases');
@@ -568,17 +613,21 @@ const Emotes=(()=>{
   }
   // Spectators can socialize while their game controls remain unavailable.
   function sync(){
+    Holidays.refresh(false);
     const on=!!G&&G.phase!=='start'&&(!TEST||SPEC)&&$('#lobby').hidden;
     $('#emoteBtn').hidden=!on;
     if(!on&&!$('#emotePanel').hidden)setPanel(false);
   }
   try{muted=localStorage.getItem(MUTE_KEY)==='true'}catch(_){}
   buildPanel();
+  Holidays.watch(holidayPanel);
   for(const tab of document.querySelectorAll('#emoteTabs [role=tab]'))tab.onclick=()=>setTab(tab.dataset.tab);
   $('#emoteTabs').addEventListener('keydown',ev=>{
     if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;
-    const tabs=[...document.querySelectorAll('#emoteTabs [role=tab]')];
-    const next=tabs[(tabs.indexOf(document.activeElement)+1)%tabs.length]||tabs[0];
+    const tabs=[...document.querySelectorAll('#emoteTabs [role=tab]:not([hidden])')];
+    const step=ev.key==='ArrowRight'?1:-1;
+    const next=tabs[(tabs.indexOf(document.activeElement)+step+tabs.length)%tabs.length];
+    ev.preventDefault();
     setTab(next.dataset.tab);next.focus();
   });
   setTab('emotes');

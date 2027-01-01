@@ -1,0 +1,68 @@
+/* Opposite the permanent hat, outside the name's line box and below the clock. */
+.holiday-pin{
+  position:absolute;left:-5px;bottom:calc(100% - 5px);z-index:5;pointer-events:none;
+  display:grid;place-items:center;rotate:-12deg;width:23px;height:23px;
+  font:19px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  filter:drop-shadow(0 1px 1px #00190db3) drop-shadow(0 0 3px color-mix(in srgb,var(--fest-color) 45%,transparent))
+}
+.holiday-pin::before,.holiday-pin::after{
+  content:'';position:absolute;right:-3px;top:1px;width:6px;height:8px;
+  background:var(--fest-ink);clip-path:polygon(50% 0,64% 38%,100% 50%,64% 62%,50% 100%,36% 62%,0 50%,36% 38%)
+}
+.holiday-pin::after{right:auto;top:8px;left:-2px;width:4px;height:5px}
+html.phone .holiday-pin{width:20px;height:20px;font-size:17px}
+#emoteBtn.has-holidays::before{
+  content:'✦';pointer-events:none;position:absolute;right:-4px;top:-6px;
+  font:900 16px/1 system-ui;color:#fff0a3;text-shadow:0 1px 2px #522609,0 0 7px #ffc336
+}
+.emote-tabs [data-tab=holidays]:not([aria-selected=true]){color:#ffe398}
+#emoteHolidays{overscroll-behavior:contain;padding:0 3px 2px;scrollbar-width:thin}
+#emoteHolidays section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px}
+#emoteHolidays section+section{margin-top:14px}
+#emoteHolidays header{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:3px}
+#emoteHolidays b{font-size:15px;color:var(--fest-ink);letter-spacing:.04em}
+#emoteHolidays small{font-size:11px;color:#c3d5ce;white-space:nowrap}
+#emoteHolidays>small{display:block;margin:11px 0 0;text-align:center}
+.holiday-choice{
+  border-radius:13px;background:#14342f;overflow:hidden;padding:0 0 7px;
+  font-size:14px;font-weight:600;letter-spacing:.05em;border-color:#ffffff24;
+  background:linear-gradient(175deg,color-mix(in srgb,var(--fest-color) 15%,#112831),#101f24);
+}
+.holiday-choice:is(:hover,:focus-visible){border-color:var(--fest-ink)}
+.holiday-choice:active{transform:scale(.96)}
+.holiday-preview{position:relative;display:block;aspect-ratio:296/164;width:100%;margin-bottom:3px;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--fest-color) 14%,transparent),transparent 74%)}
+.holiday-preview .holiday-fx{animation:none}
+.holiday-preview .holiday-fx canvas{display:block}
+/* The result keeps the real score and the next button accessible during the entrance. */
+.panel[data-kind=result]:has(.holiday-result){
+  border-color:color-mix(in srgb,#ffde99 60%,#163829);
+  background:linear-gradient(155deg,#163d33,var(--felt-deep) 65%)
+}
+.holiday-result{
+  display:flex;position:relative;align-items:center;gap:11px;isolation:isolate;
+  padding:7px 12px;border-radius:10px;overflow:hidden;flex:none;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--fest-color) 23%,#112825),#0d2727);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fest-ink) 32%,transparent)
+}
+.holiday-result>span{font-size:31px;line-height:1.26;filter:drop-shadow(0 2px 4px #0006)}
+.holiday-result>div{display:grid;gap:2px}
+.holiday-result b{font-size:16px;letter-spacing:.08em;color:var(--fest-ink);font-family:var(--font-display)}
+.holiday-result small{color:#fff7e7;font-size:13px;line-height:1.36}
+.holiday-result .holiday-preview{
+  width:min(31%,100px);margin:-7px -10px -7px auto;pointer-events:none;flex:none;
+  mask-image:linear-gradient(90deg,transparent,#000 18%,#000 90%,transparent)
+}
+.holiday-result.enter::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent 37%,#fff3cc39 49%,transparent 61%);
+  animation:holiday-glint 1.4s .15s ease-out both}
+.holiday-result.enter:not([data-scene=quiet])>span{animation:holiday-seal .72s ease-out both}
+@keyframes holiday-glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes holiday-seal{0%{transform:scale(.3) rotate(-30deg)}60%{transform:scale(1.13) rotate(9deg)}100%{transform:none}}
+body.test .holiday-result{gap:7px;padding:5px 7px}
+body.test .holiday-result b{font-size:13px}
+body.test .holiday-result small{font-size:11px}
+@media(prefers-reduced-motion:reduce){
+  .holiday-result.enter::before{display:none}
+  .holiday-result.enter:not([data-scene=quiet])>span{animation:none}
+}

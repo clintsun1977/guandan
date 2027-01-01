@@ -1,0 +1,56 @@
+/* Anchored above the cards, with the greeting just below the illustration. */
+.holiday-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  animation: holiday-fade 3.34s both;
+}
+.holiday-fx canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.holiday-fx strong {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--holiday-y) + 1.12 * var(--holiday-r));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  color: var(--holiday-gold);
+  background: radial-gradient(ellipse, #06181dee, #06181d9c 46%, transparent 72%);
+  text-shadow: 0 1px 4px #193738, 0 2px 6px #0009;
+  font: 900 clamp(19px, 3.1vmin, 28px)/1.7 var(--font-display, serif);
+  letter-spacing: .08em;
+  text-align: center;
+  width: max-content;
+  max-width: 92%;
+  text-wrap: balance;
+  animation: holiday-words 3.34s both;
+}
+.holiday-fx strong::before,
+.holiday-fx strong::after {
+  content: "";
+  width: min(8vw, 52px);
+  height: 1.5px;
+  background: linear-gradient(to right, transparent, currentColor);
+  box-shadow: 0 1px 3px #0002;
+}
+.holiday-fx strong::after { transform: rotate(180deg) }
+.holiday-fx[data-scene="quiet"] strong { font-weight: 500; font-size: clamp(17px, 2.6vmin, 24px) }
+@keyframes holiday-fade {
+  0%,100% { opacity: 0 }
+  14%,82% { opacity: 1 }
+}
+@keyframes holiday-words {
+  0%,11% { opacity: 0; transform: translateY(10px) }
+  25%,86% { opacity: 1; transform: translateY(0) }
+  100% { opacity: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-fx, .holiday-fx strong { animation: none }
+}
