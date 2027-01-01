@@ -65,8 +65,10 @@
       <section>
         <h2>What people in the room can access</h2>
         <p>The game uses PeerJS to connect participants and WebRTC to transfer game data between devices. The host synchronizes seats, nicknames, rules, hands, moves, emotes, preset phrases and microphone status. Other players and spectators may see your nickname and game information. A four-digit room code does not verify identity. Share it only with people you trust.</p>
-        <p>Voice chat connects automatically by default once the host and a friend are seated. The first time, iOS or your browser asks for microphone permission. You can decline and still play. If you have already granted access, your microphone may turn on as soon as you take a seat. Spectators must tap <span lang="zh-Hans">连麦</span> (Join voice chat) to speak.</p>
-        <p>Other players and spectators in the room can hear you when your microphone is on. WebRTC carries live audio directly between participants. The game does not record or save this audio or include it in uploaded round records. Tap <span lang="zh-Hans">静音</span> (Mute) to stop sending your voice. You stay muted in that room through new deals and reconnections until you tap <span lang="zh-Hans">连麦</span> again. Leaving the room ends the voice connection. Please respect others’ privacy and do not record or share their voices without permission.</p>
+        <p>By default, microphones turn on automatically once the host and a friend are seated. The first time, iOS or your browser asks for microphone permission. You can decline and still play. If you have already granted access, your microphone may turn on as soon as you take a seat. Spectators must turn on the microphone manually.</p>
+        <p>Every player has a <span lang="zh-Hans">开麦</span> (Mic) button to the right of their nickname on the home screen. It stays there after you host or join a room. The button starts gold, which means automatic activation is enabled. No audio is sent while you wait in the lobby for a seat. Tap once to turn it dark and stay muted whether you host or join.</p>
+        <p>Only the status appears beside the room code. <span lang="zh-Hans">入座自动开麦</span> means the mic will turn on when seated, <span lang="zh-Hans">已开麦</span> means it is on, and <span lang="zh-Hans">已静音</span> means it is muted. During play, tap <span lang="zh-Hans">开麦</span> to the right of <span lang="zh-Hans">选项</span> (Options) to switch between gold (on) and dark (off). Once you mute, you stay muted through new deals and reconnections in that room until you tap the button again.</p>
+        <p>Other players and spectators in the room can hear you when your microphone is on. WebRTC carries live audio directly between participants. The game does not record or save this audio or include it in uploaded round records. Leaving the room ends the voice connection. Please respect others’ privacy and do not record or share their voices without permission.</p>
       </section>
       <section>
         <h2>Which rounds are uploaded</h2>
@@ -121,8 +123,10 @@
       <section>
         <h2>房间里会共享什么</h2>
         <p>联网时，游戏通过 PeerJS 建立连接，使用 WebRTC 在设备间传送牌局信息。房主负责同步座位、昵称、规则、手牌、出牌、表情、快捷语和麦克风状态。房间里的其他玩家和观众可能看到你的昵称和牌局内容。四位房间号不能验证身份，请只把它交给信任的人。</p>
-        <p>房主和朋友都入座后，默认自动连麦。首次使用时，iOS 或浏览器会请求麦克风权限，拒绝后仍可正常打牌。如果此前已授权，入座后麦克风可能立即开启。仅观战时，需要手动点「连麦」才能说话。</p>
-        <p>麦克风开启时，同桌玩家和观众都能听到你的声音。语音通过 WebRTC 在参与者之间实时直传。游戏不会录制或保存语音，也不会把语音写入上传的牌谱。点「静音」即可停止发送声音，在同一房间内重新发牌或断线重连后仍保持静音，直到你再点「连麦」。离开房间会结束语音连接。请尊重他人隐私，未经允许请勿录制或传播他人的声音。</p>
+        <p>房主和朋友都入座后，默认自动开麦。首次使用时，iOS 或浏览器会请求麦克风权限，拒绝后仍可正常打牌。如果此前已授权，入座后麦克风可能立即开启。仅观战时需手动开麦。</p>
+        <p>每位玩家都可以在首页昵称右侧点「开麦」，开房或进房后按钮仍在原位。默认金色表示已启用自动开麦，在大厅等待入座时不会发送声音。点一下变为深色，即可提前关闭，之后无论开房还是加入朋友的房间都会保持静音。</p>
+        <p>房间号旁只显示状态，包括「入座自动开麦」「已开麦」和「已静音」。开局后，「开麦」按钮在「选项」右侧，金色表示开，深色表示关，点一下即可切换。手动静音后，在同一房间内重新发牌或断线重连都不会自动开麦。再点一次「开麦」即可恢复。</p>
+        <p>麦克风开启时，同桌玩家和观众都能听到你的声音。语音通过 WebRTC 在参与者之间实时直传。游戏不会录制或保存语音，也不会把语音写入上传的牌谱。离开房间会结束语音连接。请尊重他人隐私，未经允许请勿录制或传播他人的声音。</p>
       </section>
       <section>
         <h2>哪些牌局会上传</h2>

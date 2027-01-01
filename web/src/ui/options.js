@@ -41,7 +41,7 @@ document.addEventListener('visibilitychange',()=>{
   for(const v of NET.conns.values())v.seen=Date.now();
 });
 $('#quitBtn').onclick=askQuit;
-$('#micBtn').onclick=$('#optionMic').onclick=$('#lobbyMic').onclick=()=>VC.toggle();
+$('#micBtn').onclick=$('#lobbyMic').onclick=()=>VC.toggle();
 $('#pauseBtn').onclick=()=>{if(G&&G.phase!=='start'&&!(G.paused&&G.pausedBy!==0))act({k:'pause',on:!G.paused,p:toAbs(0)})};
 function clearPicked(){if(sel.size){sel=new Set();hintIdx=0;sfIdx=0;renderHand()}}
 $('#table').addEventListener('click',e=>{if(e.target.closest('.who,.btn'))return;clearPicked()});

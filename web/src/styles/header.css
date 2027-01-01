@@ -29,10 +29,10 @@
 /* while it is open the header rises above the play buttons, which on a short screen reach up beside it */
 .bar:has(.optmenu:not([hidden])){z-index:30}
 #pauseBtn.on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700}
-/* voice (online only): 静音 lit gold while your microphone is on; beside each person's name a bouncing speaker while
+/* voice (online only): 开麦 lit gold while your microphone is on; beside each person's name a bouncing speaker while
    they talk, or a grey 闭麦 while their microphone is off */
-:is(#micBtn,#optionMic,#lobbyMic).on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700;opacity:1}
-:is(#micBtn,#optionMic,#lobbyMic).on::before{background:var(--on-gold)}
+:is(#micBtn,#lobbyMic).on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700;opacity:1}
+:is(#micBtn,#lobbyMic).on::before{background:var(--on-gold)}
 .vc{display:none;align-items:center;flex:none}
 .vc.talk{display:inline-flex}
 .vc svg{width:1.05em;height:1.05em;fill:var(--gold);display:none}
@@ -91,7 +91,10 @@ body.spec #mebar .meinfo{padding-right:34px}
 @media(max-height:500px){#lobbyMic{font-size:14px;padding:2px 9px}}
 
 #micState{align-self:center;color:var(--ink);font-size:15px;white-space:nowrap}
-:is(#lobbyMic,#optionMic,#micBtn)[aria-pressed="false"]{opacity:1;color:var(--gold);border-color:var(--gold)}
+#micBtn{justify-content:center}
+:is(#lobbyMic,#micBtn)[aria-pressed="false"]{opacity:1;color:var(--ink);background:var(--felt-deep);border-color:var(--line-strong)}
+:is(#lobbyMic,#micBtn)[aria-pressed="false"]::before{background:linear-gradient(45deg,transparent 40%,currentColor 42% 58%,transparent 60%);box-shadow:inset 0 0 0 1px currentColor}
+body.test #micBtn::before{display:none}
 @media(max-width:450px),(max-height:500px){
   #roomInfo{gap:5px}
   #roomInfo b{letter-spacing:.06em}

@@ -93,10 +93,10 @@ body{background:radial-gradient(ellipse at 50% 40%,var(--felt) 0%,var(--felt-dee
 /* while it is open the header rises above the play buttons, which on a short screen reach up beside it */
 .bar:has(.optmenu:not([hidden])){z-index:30}
 #pauseBtn.on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700}
-/* voice (online only): 静音 lit gold while your microphone is on; beside each person's name a bouncing speaker while
+/* voice (online only): 开麦 lit gold while your microphone is on; beside each person's name a bouncing speaker while
    they talk, or a grey 闭麦 while their microphone is off */
-:is(#micBtn,#optionMic,#lobbyMic).on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700;opacity:1}
-:is(#micBtn,#optionMic,#lobbyMic).on::before{background:var(--on-gold)}
+:is(#micBtn,#lobbyMic).on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700;opacity:1}
+:is(#micBtn,#lobbyMic).on::before{background:var(--on-gold)}
 .vc{display:none;align-items:center;flex:none}
 .vc.talk{display:inline-flex}
 .vc svg{width:1.05em;height:1.05em;fill:var(--gold);display:none}
@@ -155,7 +155,10 @@ body.spec #mebar .meinfo{padding-right:34px}
 @media(max-height:500px){#lobbyMic{font-size:14px;padding:2px 9px}}
 
 #micState{align-self:center;color:var(--ink);font-size:15px;white-space:nowrap}
-:is(#lobbyMic,#optionMic,#micBtn)[aria-pressed="false"]{opacity:1;color:var(--gold);border-color:var(--gold)}
+#micBtn{justify-content:center}
+:is(#lobbyMic,#micBtn)[aria-pressed="false"]{opacity:1;color:var(--ink);background:var(--felt-deep);border-color:var(--line-strong)}
+:is(#lobbyMic,#micBtn)[aria-pressed="false"]::before{background:linear-gradient(45deg,transparent 40%,currentColor 42% 58%,transparent 60%);box-shadow:inset 0 0 0 1px currentColor}
+body.test #micBtn::before{display:none}
 @media(max-width:450px),(max-height:500px){
   #roomInfo{gap:5px}
   #roomInfo b{letter-spacing:.06em}
@@ -490,9 +493,6 @@ html body.test #seat1 .stat{top:auto;bottom:calc(100% + 35px);right:0;left:auto;
 #hand .card.arrive{animation:arrive .5s ease-in-out 8 alternate}
 @keyframes arrive{from{translate:0 0;box-shadow:0 0 0 3px var(--gold),0 0 8px var(--gold)}
   to{translate:0 -16%;box-shadow:0 0 0 4px #fff,0 0 26px var(--latest);filter:brightness(1.12)}}
-/* a computer: 闭麦 as big as 表情 (a round 34px), and 手持 / 两排 / 复原 squares */
-#micBtn[data-side]{width:34px;height:34px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;white-space:nowrap;box-sizing:border-box}
-#micBtn[data-side]::before{display:none}
 .handtools.sidetools{justify-content:flex-start;gap:6px}
 .handtools.sidetools .toolgap{display:none}
 .handtools.sidetools #fanBtn,.handtools.sidetools #rowsBtn,.handtools.sidetools #sortBtn{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1;box-sizing:border-box;border-radius:8px;white-space:nowrap}
@@ -2792,6 +2792,12 @@ body{position:fixed;inset:0}
 @media(max-width:560px){
   html.phone.side body:not(.test) #btns{position:absolute;right:0;bottom:40px;width:max-content;z-index:6;margin:0}
 }
+
+/* The player's own microphone preference is available before choosing a room. */
+.nick-controls{min-width:0;flex:1;display:flex;align-items:center;gap:6px}
+#lobby .nick-controls #nick{width:0;min-width:0;flex:1}
+#lobbyMic{flex:none;min-height:34px;justify-content:center}
+@media(max-height:500px){#lobbyMic{min-height:25px;padding-block:2px}}
 </style>
 </head>
 <body>
@@ -2800,7 +2806,7 @@ body{position:fixed;inset:0}
     <span class="brand" role="button" tabindex="0" aria-label="掼蛋">掼蛋</span>
     <span class="score"><span class="ours" id="team0" title=""><span class="tn" id="tn0">我方</span><b id="lv0">2</b><small class="lvx" id="lvx0"></small></span><span id="team1" title=""><span class="tn" id="tn1">对方</span><b id="lv1">2</b><small class="lvx" id="lvx1"></small></span></span>
     <div class="tribinfo" id="tribInfo"></div>
-    <span class="acts"><span class="optwrap"><button class="link" id="optBtn" aria-expanded="false">选项</button><span class="optmenu" id="optMenu" hidden><span class="optinfo" id="roomOpt" hidden>房间号 <b id="roomOptNum"></b></span><button class="link tog" id="optionMic" hidden aria-pressed="false">连麦</button><span class="optspec" id="specVoice" hidden></span><span class="optinfo" id="collectStatus" hidden></span><button class="link" id="privacyOptions">隐私</button><button class="link tog" id="sfxBtn" aria-pressed="true">音效</button><button class="link tog" id="speechBtn" aria-pressed="true" title="朗读开局祝福和快捷语，跟随音效总开关">中文朗读</button><button class="link" id="cardBackBtn" title="点一下换牌背：大雁、枫叶、花纹、无（无：一轮打完，牌直接消失，不收牌）">牌背：<span id="backName">大雁</span></button><button class="link tog" id="watchBtn" aria-pressed="false" title="自己打完这一局后，能看到其他人手里的牌">观战</button><button class="link tog" id="confirmBtn" aria-pressed="false" title="选好牌点出牌后，牌先放大，再点确认才出">出牌需确认</button><button class="link tog" id="fsOptBtn" aria-pressed="false" hidden title="让游戏占满整个屏幕，再点一下退出">全屏</button></span></span><button class="link tog" id="micBtn" aria-pressed="false" hidden title="开麦后同桌的人能听到你说话">连麦</button><button class="link" id="rulesBtn">规则</button><button class="link" id="pauseBtn">暂停</button><button class="link" id="tsBtn">出牌记录</button><button class="link" id="fsBtn">全屏</button><button class="link" id="wantBtn" hidden title="请玩家让出一个位子，下一局你上场">请战</button><button class="link" id="quitBtn">退出</button></span>
+    <span class="acts"><span class="optwrap"><button class="link" id="optBtn" aria-expanded="false">选项</button><span class="optmenu" id="optMenu" hidden><span class="optinfo" id="roomOpt" hidden>房间号 <b id="roomOptNum"></b></span><span class="optspec" id="specVoice" hidden></span><span class="optinfo" id="collectStatus" hidden></span><button class="link" id="privacyOptions">隐私</button><button class="link tog" id="sfxBtn" aria-pressed="true">音效</button><button class="link tog" id="speechBtn" aria-pressed="true" title="朗读开局祝福和快捷语，跟随音效总开关">中文朗读</button><button class="link" id="cardBackBtn" title="点一下换牌背：大雁、枫叶、花纹、无（无：一轮打完，牌直接消失，不收牌）">牌背：<span id="backName">大雁</span></button><button class="link tog" id="watchBtn" aria-pressed="false" title="自己打完这一局后，能看到其他人手里的牌">观战</button><button class="link tog" id="confirmBtn" aria-pressed="false" title="选好牌点出牌后，牌先放大，再点确认才出">出牌需确认</button><button class="link tog" id="fsOptBtn" aria-pressed="false" hidden title="让游戏占满整个屏幕，再点一下退出">全屏</button></span></span><button class="link tog" id="micBtn" aria-pressed="false" hidden title="开麦后同桌的人能听到你说话">开麦</button><button class="link" id="rulesBtn">规则</button><button class="link" id="pauseBtn">暂停</button><button class="link" id="tsBtn">出牌记录</button><button class="link" id="fsBtn">全屏</button><button class="link" id="wantBtn" hidden title="请玩家让出一个位子，下一局你上场">请战</button><button class="link" id="quitBtn">退出</button></span>
   </header>
 
   <div class="specbar" id="specBar" hidden></div>
@@ -2887,7 +2893,7 @@ body{position:fixed;inset:0}
     <div class="lobby-ver" id="verTag"></div>
       </div>
       <div class="lobby-right">
-      <div class="lobby-name"><label class="lobby-label" for="nick">玩家昵称</label><input class="lobby-nick" id="nick" maxlength="8" autocomplete="off" placeholder="输入你的昵称"></div>
+      <div class="lobby-name"><label class="lobby-label" for="nick">玩家昵称</label><span class="nick-controls"><input class="lobby-nick" id="nick" maxlength="8" autocomplete="off" placeholder="输入你的昵称"><button class="link tog" id="lobbyMic" aria-pressed="true">开麦</button></span></div>
       <div class="lobby-moderow">
         <span class="lobby-label lobby-modek">游戏模式</span>
       <div class="lobby-modes">
@@ -2916,7 +2922,7 @@ body{position:fixed;inset:0}
     </div>
       </div>
     </div>
-    <div class="lobby-room" id="roomInfo" hidden><span>房间号</span><b id="roomCodeShow">----</b><span id="micState" role="status">入座自动开麦</span><button class="link tog" id="lobbyMic" aria-pressed="false">静音</button></div>
+    <div class="lobby-room" id="roomInfo" hidden><span>房间号</span><b id="roomCodeShow">----</b><span id="micState" role="status">入座自动开麦</span></div>
     <div class="lobby-status" id="lobbyStatus"></div>
     <div class="lobby-photo" role="img" aria-label="一只大鹅和一只白头鹰在冰面上对峙，@Clint"><span class="photo-credit">@Clint</span></div>
   </div>
@@ -2940,7 +2946,7 @@ body{position:fixed;inset:0}
   <h2 id="privacyTitle" tabindex="-1" autofocus>隐私说明</h2>
   <p><strong>联机对局会自动上传牌谱。</strong>发牌和开打时都至少有两名真人入座的完整小局，由房主在结算后自动发送至 guandanai 的 Cloudflare 服务，用于分析打法、研究和训练电脑玩家。</p>
   <p>牌谱包含房间号、真人昵称、随机对局和座位编号、时间、规则、手牌、进还贡、出牌和用时、是否显示过出牌评价及名次。不含语音、表情或 IP 地址。未传成功的牌谱会在房主设备暂存，联机时自动补传。</p>
-  <p><strong>房主和朋友都入座后默认自动开麦。</strong>同房玩家和观众能看到昵称与牌局，听到你说话。可在房号旁提前点「静音」，也可拒绝麦克风权限，照常打牌。PeerJS 和 WebRTC 用于建立连接，对方可能获知你的网络地址。请用化名，只把房间号告诉熟人。</p>
+  <p><strong>房主和朋友都入座后默认自动开麦。</strong>同房玩家和观众能看到昵称与牌局，听到你说话。可在昵称旁提前关闭「开麦」，也可拒绝麦克风权限，照常打牌。PeerJS 和 WebRTC 用于建立连接，对方可能获知你的网络地址。请用化名，只把房间号告诉熟人。</p>
   <p>单人、仅一名真人的房间、训练或仅观战不会上传你的新牌谱。开打后中途退出，房主继续完成本局时仍会上传本局记录。已上传的牌谱未设自动过期时间，可申请删除。</p>
   <p><a href="https://clintsun1977.github.io/guandan/privacy.html" target="_blank" rel="noopener noreferrer">查看完整隐私政策</a><br>如需咨询或申请删除，请联系 sunlinyi1005@gmail.com。</p>
   <p id="privacyChoice"></p>
@@ -7073,32 +7079,30 @@ function placeActionBtns(){
   }
 }
 
-// on a computer 表情 stands right of 重选 and 闭麦 right of 过, beside the play column, both within reach of the mouse (a phone and the test
-// version keep them where they were: 闭麦 in the header, 表情 among the hand's buttons), and 手持 / 两排 / 复原 are squares under the column,
-// 手持 centred on the same vertical line as 重选. They float at the spot worked out from the column, which moves with the hand: checked a few times
-// a second. Before the column is shown (the shuffle, the cut, the deal) the spot is worked out from where the column will stand
+// Only emotes move next to the hand. Keep the microphone in the header
+// beside 选项 at every width, including while dealing and rotating.
 function placeSideTools(){
-  const mic=$('#micBtn'),em=$('#emoteBtn'),bt=$('#btns'),ht=document.querySelector('.handwrap .handtools');
-  if(!mic||!em||!bt||!ht)return;
+  const em=$('#emoteBtn'),bt=$('#btns'),ht=document.querySelector('.handwrap .handtools');
+  if(!em||!bt||!ht)return;
   const off=isPhone()||TEST||SPEC||window.innerWidth<561;
   if(off){
-    for(const e of [mic,em])if(e.dataset.side){e.style.position=e.style.left=e.style.top=e.style.zIndex='';delete e.dataset.side}
+    if(em.dataset.side){em.style.position=em.style.left=em.style.top=em.style.zIndex='';delete em.dataset.side}
     if(ht.classList.contains('sidetools')){ht.classList.remove('sidetools');ht.style.paddingLeft=''}
     return;
   }
   const vis=id=>{const e=$(id);return e&&!e.hidden&&e.offsetHeight?e:null};
   // the rows of the column: 过 and 重选 (where 过 is not there, while a payment is made, the first button standing), or when the column is
   // not shown yet the places they will have (68px buttons, 8px apart, the column's left and top as the layout has set them)
-  let rowMic,rowEm;
+  let rowEm;
   if(!bt.hidden&&bt.offsetHeight){
     const a=vis('#passBtn')||vis('#returnBtn')||vis('#hintBtn'),c=vis('#clearBtn')||a;
     if(!a)return;
-    const ra=a.getBoundingClientRect(),rc=c.getBoundingClientRect();
-    rowMic={right:ra.right,top:ra.top,height:ra.height};rowEm={right:rc.right,top:rc.top,height:rc.height,cx:rc.left+rc.width/2};
+    const rc=c.getBoundingClientRect();
+    rowEm={right:rc.right,top:rc.top,height:rc.height,cx:rc.left+rc.width/2};
   }else{
     // (the hint button's spot is SPOT_UP above the bottom of the hand area, the column's middle actionInset in from its right edge)
     const h=$('#hand').getBoundingClientRect(),d=68,cx=h.right-actionInset(h.width),hintTop=h.bottom-SPOT_UP-d/2;
-    rowMic={right:cx+d/2,top:hintTop+(d+8),height:d};rowEm={right:cx+d/2,top:hintTop+2*(d+8),height:d,cx};
+    rowEm={right:cx+d/2,top:hintTop+2*(d+8),height:d,cx};
   }
   const put=(e,row)=>{
     const h=e.offsetHeight||34;
@@ -7107,7 +7111,7 @@ function placeSideTools(){
     if(e.style.left!==left)e.style.left=left;
     if(e.style.top!==top)e.style.top=top;
   };
-  put(mic,rowMic);put(em,rowEm);
+  put(em,rowEm);
   // 手持 centred under 重选: the row's padding puts its first square's middle on 重选's vertical line
   ht.classList.add('sidetools');
   const pad=Math.round(rowEm.cx-ht.getBoundingClientRect().left-20)+'px';
@@ -9260,7 +9264,8 @@ function setPaused(on,by){
 function syncPauseMic(){
   const b=$('#pauseMic');if(!b)return;
   const i=VC.info();
-  b.textContent=i.locked?'语音已关':i.on?'静音':'连麦';
+  b.textContent=i.locked?'语音已关':'开麦';
+  b.setAttribute('aria-pressed',i.on);
   b.disabled=!!i.locked;
   b.classList.toggle('primary',!!i.on&&!i.locked);
 }
@@ -9827,7 +9832,7 @@ document.addEventListener('visibilitychange',()=>{
   for(const v of NET.conns.values())v.seen=Date.now();
 });
 $('#quitBtn').onclick=askQuit;
-$('#micBtn').onclick=$('#optionMic').onclick=$('#lobbyMic').onclick=()=>VC.toggle();
+$('#micBtn').onclick=$('#lobbyMic').onclick=()=>VC.toggle();
 $('#pauseBtn').onclick=()=>{if(G&&G.phase!=='start'&&!(G.paused&&G.pausedBy!==0))act({k:'pause',on:!G.paused,p:toAbs(0)})};
 function clearPicked(){if(sel.size){sel=new Set();hintIdx=0;sfIdx=0;renderHand()}}
 $('#table').addEventListener('click',e=>{if(e.target.closest('.who,.btn'))return;clearPicked()});
@@ -11228,7 +11233,7 @@ function setMode(m){
   document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   $('#joinRow').hidden=m!=='join';$('#joinPad').hidden=m!=='join';
   $('#roomCode').classList.toggle('call',m==='join');$('#joinBtn').disabled=false;
-  $('#roomInfo').hidden=true;
+  $('#roomInfo').hidden=true;VC.paint();
   lobbyStatus('');
   if(m==='host')openRoom();
   if(m==='join')$('#roomCode').focus();
@@ -12538,9 +12543,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='0101-1035';
+const VERSION='0101-1042';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c19774dea4';
+const APP_HASH='c197706f97';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';
@@ -12574,12 +12579,16 @@ const VC=(()=>{
   // Remember a deliberate mute for this room, including a page replacement
   // during an update. Never store permission grants or a microphone stream.
   const muteKey='guandan-quiet-room';
-  let quietRoom='';
+  let quietRoom='',homeMuted=false;
   try{quietRoom=sessionStorage.getItem(muteKey)||''}catch(_){}
-  const room=()=>SPEC?NET.specCode:lobbyMode==='host'?NET.code:NET.lastCode;
-  const isQuiet=()=>!!room()&&quietRoom===room();
+  const room=()=>SPEC?NET.specCode:lobbyMode==='host'?(NET.peerOpen?NET.code:null):NET.lastCode;
+  const isQuiet=()=>homeMuted||!!room()&&quietRoom===room();
   function quiet(value){
-    if(SPEC||!room())return;
+    if(SPEC)return;
+    // Before joining, changing the switch is a preference only. It must
+    // neither request a stream nor affect anyone else's microphone.
+    if(!room()){homeMuted=value;if(value)return}
+    else homeMuted=false;
     quietRoom=value?room():'';
     try{if(quietRoom)sessionStorage.setItem(muteKey,quietRoom);else sessionStorage.removeItem(muteKey)}catch(_){}
   }
@@ -12663,6 +12672,7 @@ const VC=(()=>{
       if(active)stop();
       return;
     }
+    if(homeMuted&&room())quiet(true);
     const own=meters.get(me());
     peers=p;lobbySeat=seat;active=true;
     // Remap connections by peer id when seats are swapped or randomly drawn.
@@ -12750,11 +12760,11 @@ const VC=(()=>{
     quiet(true);on=false;mic=null;meters.delete(me());Sound.duck(false);audioMode('playback');
     const silent=track();
     for(const ln of lines.values())swap(ln,silent);
-    announce();paint();notice('麦克风已中断，点「连麦」重新连接');
+    announce();paint();notice('麦克风已中断，点「开麦」重新连接');
   }
   async function toggle(automatic=false){
     if(!active){
-      if(!$('#lobby').hidden&&room()){quiet(!isQuiet());paint()}
+      if(!$('#lobby').hidden){quiet(!isQuiet());paint()}
       return;
     }
     if(locked){notice('房主关闭了你的语音');return}
@@ -12780,7 +12790,7 @@ const VC=(()=>{
         if(request!==token)return;
         quiet(true);
         if(!automatic)document.dispatchEvent(new Event('guandan:mic-denied'));
-        notice(automatic?'未开麦，可继续打牌或点「连麦」重试':error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点「连麦」':'麦克风暂不可用，请检查设备后重新连麦');
+        notice(automatic?'未开麦，可继续打牌或点「开麦」重试':error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点「开麦」':'麦克风暂不可用，请检查设备后重新连麦');
         return;
       }finally{
         if(request===token)request=null;
@@ -12806,14 +12816,13 @@ const VC=(()=>{
   function paint(){
     const ready=!active&&!isQuiet();
     $('#micState').textContent=request?'连接中':on?'已开麦':ready?'入座自动开麦':'已静音';
-    for(const id of ['micBtn','optionMic','lobbyMic']){
+    for(const id of ['micBtn','lobbyMic']){
       const b=$('#'+id);
       if(id!=='lobbyMic')b.hidden=!active||lobbySeat!==null;
-      b.classList.toggle('on',on);b.classList.toggle('off',locked);
-      const action=on||request||ready?'静音':'连麦';
-      b.textContent=locked?'禁麦':id==='optionMic'&&on?'已开麦 · 静音':action;
-      b.setAttribute('aria-pressed',on);
-      b.title=locked?'房主已关闭你的语音':on?'麦克风已开启，点此静音':action==='静音'?'关闭自动开麦':'点此连麦，房间里的人都能听到你';
+      const enabled=!!(on||request||(ready&&id==='lobbyMic'));
+      b.classList.toggle('on',enabled);b.classList.toggle('off',locked);
+      b.setAttribute('aria-pressed',String(enabled));
+      b.title=locked?'房主已关闭你的语音':on?'麦克风已开启，点此静音':enabled?'入座时自动开麦，点此关闭':active?'点此开麦，房间里的人都能听到你':'入座时保持静音，点此开启自动开麦';
     }
     if(typeof syncPauseMic==='function')syncPauseMic();
     paintSpecs();

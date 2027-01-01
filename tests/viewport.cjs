@@ -35,6 +35,7 @@ const sizes=[[320,568],[375,667],[390,844],[430,932],[500,280],[560,315],[568,32
       await resize(...size);
       for(const mode of ['solo','host','join']){
         await evaluate(`setMode('${mode}');if($('#privacyDialog').open)$('#privacyAccept').click();if(lobbyMode!=='join'){myDir='S';renderLobby()}`);
+        assert(await evaluate("(()=>{const b=$('#lobbyMic'),m=b.getBoundingClientRect(),n=$('#nick').getBoundingClientRect();return m.width>0&&n.width>50&&m.left>=n.right-1&&document.elementFromPoint(m.x+m.width/2,m.y+m.height/2)===b})()"),size+' '+mode+' home mic next to nickname');
         await check(size+' '+mode,'.lobby-box,.seat-btn,.mode-btn,#sitBtn,.lobby-testbox,#nick,#roomInfo,#lobbyMic,#joinPad,.rule-btn,#privacyLobby,.lobby-status');
       }
       await evaluate("$('#privacyLobby').click()");
@@ -48,17 +49,18 @@ const sizes=[[320,568],[375,667],[390,844],[430,932],[500,280],[560,315],[568,32
     }
     await evaluate("setMode('solo');myDir='S';renderLobby();$('#sitBtn').click();finishDeal()");
     assert.equal(await evaluate("G.hands[0].length"),27);
-    // Include both in-game controls in the narrowest layout, without any microphone access.
-    await evaluate("$('#micBtn').hidden=$('#optionMic').hidden=false");
+    // Include the in-game microphone in the narrowest layout, without any microphone access.
+    await evaluate("$('#micBtn').hidden=false");
 
     for(const size of sizes){
       await resize(...size);
       await evaluate("placeSideTools()");
       await check(size+' table','#app,.bar .link,.meinfo,#myName,#mebar .link,.seat .who,#hand .card,#btns .btn,#readyBtn');
       assert(await evaluate("(()=>{const b=$('#micBtn'),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b})()"),size+' mic must be tappable');
-      await evaluate("$('#optBtn').click()");
-      await check(size+' mic in options','#optionMic');
-      await evaluate("$('#optBtn').click()");
+      assert(await evaluate(`(()=>{
+        const b=$('#micBtn'),a=$('#optBtn').getBoundingClientRect(),r=b.getBoundingClientRect();
+        return b.textContent==='开麦'&&r.left>=a.right-1&&r.left-a.right<=10&&Math.abs(a.top-r.top)<2;
+      })()`),size+' mic next to options');
     }
     assert.equal(await evaluate("localStorage.getItem('guandan-lastError')"),null);
     console.log('Viewport checks passed');

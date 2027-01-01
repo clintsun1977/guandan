@@ -7,7 +7,7 @@ function setMode(m){
   document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   $('#joinRow').hidden=m!=='join';$('#joinPad').hidden=m!=='join';
   $('#roomCode').classList.toggle('call',m==='join');$('#joinBtn').disabled=false;
-  $('#roomInfo').hidden=true;
+  $('#roomInfo').hidden=true;VC.paint();
   lobbyStatus('');
   if(m==='host')openRoom();
   if(m==='join')$('#roomCode').focus();

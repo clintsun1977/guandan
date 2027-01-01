@@ -85,7 +85,8 @@ function setPaused(on,by){
 function syncPauseMic(){
   const b=$('#pauseMic');if(!b)return;
   const i=VC.info();
-  b.textContent=i.locked?'语音已关':i.on?'静音':'连麦';
+  b.textContent=i.locked?'语音已关':'开麦';
+  b.setAttribute('aria-pressed',i.on);
   b.disabled=!!i.locked;
   b.classList.toggle('primary',!!i.on&&!i.locked);
 }

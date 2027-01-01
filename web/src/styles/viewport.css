@@ -90,3 +90,9 @@ body{position:fixed;inset:0}
 @media(max-width:560px){
   html.phone.side body:not(.test) #btns{position:absolute;right:0;bottom:40px;width:max-content;z-index:6;margin:0}
 }
+
+/* The player's own microphone preference is available before choosing a room. */
+.nick-controls{min-width:0;flex:1;display:flex;align-items:center;gap:6px}
+#lobby .nick-controls #nick{width:0;min-width:0;flex:1}
+#lobbyMic{flex:none;min-height:34px;justify-content:center}
+@media(max-height:500px){#lobbyMic{min-height:25px;padding-block:2px}}
