@@ -4,7 +4,7 @@
   display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .lobby-testbox .lobby-join{width:auto}
 .lobby-testbox .lobby-nick{width:150px;flex:none}
-/* 观战: the test version's picture with nothing to press (the game is the host's; a spectator only watches) */
+/* 观战: the test version's picture with game controls hidden; spectators may still send emotes. */
 body.spec #btns,body.spec #fixBtn,body.spec #splitBtn,body.spec #sortBtn,body.spec #undoBtn,body.spec #goBtn,body.spec #sfBtn,
 body.spec #pauseBtn,body.spec #tsBtn,body.spec #tside,body.spec #tview,body.spec .tcb,body.spec .tcount,
 body.spec .tgrp,body.spec .tnbox,body.spec #readyBtn,body.spec #deckBtn,body.spec #prep,body.spec #prepBig,body.spec .clock,

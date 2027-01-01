@@ -87,6 +87,8 @@ function watchRoom(code){
 function specOnData(d){
   if(!d)return;
   NET.hostSeen=Date.now();
+  if(d.t==='update-pending'||d.t==='update-reload'){AppUpdates.receive(d);return}
+  if(d.t==='emote'){if(d.sid!=null)Emotes.guestSpecEmote(d.sid,d.id,d.to);else Emotes.guestEmote(d.seat,d.id,d.to);return}
   if(d.t==='specs'){NET.specList=d.list||[];NET.swapInfo=d.swap||null;renderSpecBar();return}
   if(d.t==='toPlayer'){autoGo({act:'join',code:NET.specCode,dir:d.dir});return}
   if(d.t==='ping'){NET.hostConn&&NET.hostConn.open&&NET.hostConn.send({t:'pong'});return}
@@ -142,6 +144,7 @@ function autoGo(o){try{sessionStorage.setItem('guandan-auto',JSON.stringify({...
 function guestOnData(d){
   if(!d)return;
   NET.hostSeen=Date.now();
+  if(d.t==='update-pending'||d.t==='update-reload'){AppUpdates.receive(d);return}
   if(d.t==='specs'){NET.specList=d.list||[];NET.swapInfo=d.swap||null;renderSpecBar();return}
   if(d.t==='toSpec'){autoGo({act:'watch',code:NET.lastCode});return}
   if(d.t==='ping'){NET.hostConn&&NET.hostConn.open&&NET.hostConn.send({t:'pong'});return}
@@ -150,7 +153,7 @@ function guestOnData(d){
   if(d.t==='vpeers'){VC.update(d.peers);return}
   if(d.t==='vmuted'){VC.setMuted(d.ids||[]);return}
   // the host turned a move down: stop waiting for it and let the player try again
-  if(d.t==='emote'){Emotes.guestEmote(d.seat,d.id,d.to);return}
+  if(d.t==='emote'){if(d.sid!=null)Emotes.guestSpecEmote(d.sid,d.id,d.to);else Emotes.guestEmote(d.seat,d.id,d.to);return}
   if(d.t==='nope'){NET.pending=false;if(['play','pass','return','tribute'].includes(d.k))setMsg('这一步没有成功，请再试一次',true);render();return}
   if(d.t==='lobby'){
     NET.lobby=d.seats;myDir=d.you||'';

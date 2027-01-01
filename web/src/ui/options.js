@@ -74,7 +74,7 @@ function renderSpecBar(){
   const bar=$('#specBar'),list=NET.specList||[];
   if(bar){
     bar.hidden=!list.length;
-    bar.innerHTML=list.map(s=>`<div class="stag"><span class="sn">${String(s.name).replace(/[<>&"']/g,'')}</span><span class="vc" data-sid="${s.sid}">${VC.spk}</span></div>`).join('');
+    bar.innerHTML=list.map(s=>`<div class="stag" data-sid="${s.sid}"><span class="sn">${String(s.name).replace(/[<>&"']/g,'')}</span><span class="vc" data-sid="${s.sid}">${VC.spk}</span></div>`).join('');
     VC.paint();placeSpecBar();
   }
   const ban=$('#wantBanner'),w=list.filter(s=>s.want),sw=NET.swapInfo;

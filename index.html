@@ -1070,7 +1070,7 @@ html.phone .rule-btn .fl{display:none}
   display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .lobby-testbox .lobby-join{width:auto}
 .lobby-testbox .lobby-nick{width:150px;flex:none}
-/* 观战: the test version's picture with nothing to press (the game is the host's; a spectator only watches) */
+/* 观战: the test version's picture with game controls hidden; spectators may still send emotes. */
 body.spec #btns,body.spec #fixBtn,body.spec #splitBtn,body.spec #sortBtn,body.spec #undoBtn,body.spec #goBtn,body.spec #sfBtn,
 body.spec #pauseBtn,body.spec #tsBtn,body.spec #tside,body.spec #tview,body.spec .tcb,body.spec .tcount,
 body.spec .tgrp,body.spec .tnbox,body.spec #readyBtn,body.spec #deckBtn,body.spec #prep,body.spec #prepBig,body.spec .clock,
@@ -1481,8 +1481,7 @@ body.test .tside:not(.open){display:none}
     --cool: 100%;
   }
 }
-body.test #emoteBtn,
-body.spec #emoteBtn,
+body.test:not(.spec) #emoteBtn,
 #emoteBtn[hidden] {
   display: none;
 }
@@ -1494,6 +1493,11 @@ body.spec #emoteBtn,
   font-size: 19px;
   pointer-events: auto;
 }
+body.spec #emoteBtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));
+  bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:95;width:38px;height:38px;font-size:21px}
+.emote-choice[data-id="e03"]{background:linear-gradient(145deg,#453875,#212a50);border-color:#bfa1ef66}
+.emote-choice[data-id="g04"]{background:linear-gradient(145deg,#d54a3c,#9e2535);border-color:#ffe09288}
+.emote-choice[data-id="e04"]{background:linear-gradient(145deg,#776039,#3b4939);border-color:#ffe09266}
 html.phone .handtools .emote-fab {
   width: 30px;
   height: 30px;
@@ -1995,12 +1999,34 @@ html:not(.phone) body:not(.test) #seat1 .whorow:has(>.clock:not(:empty)) .actlbl
 html.phone body:not(.test) #seat3 .stat,
 html.phone body:not(.test) #seat1 .stat{bottom:calc(100% + 24px)}
 html:not(.phone) body:not(.test) #mebar .meinfo .vc{bottom:calc(100% + 22px)}
+.brand[role="button"]{cursor:pointer;user-select:none}
+.app-update-note{position:fixed;z-index:110;bottom:24px;left:50%;translate:-50% 0;
+  width:max-content;max-width:calc(100vw - 24px);padding:12px 18px;border-radius:12px;
+  background:var(--felt-deep);border:1px solid var(--gold);color:var(--ink);font-size:16px;text-align:center}
+.brand[role="button"]:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:4px}
+.ny-greeting{position:fixed;z-index:94;top:20%;left:50%;translate:-50% 0;pointer-events:none;
+  max-width:calc(100vw - 28px);white-space:nowrap;padding:10px 18px;border-radius:18px;
+  border:1px solid #e8c87880;background:#143b30ed;color:#ffe5a0;font-size:clamp(20px,4.5vw,28px);font-weight:800;
+  box-shadow:0 8px 30px #0003,0 0 24px #e8c87820;animation:ny-greeting 2.8s ease both}
+.ny-star{position:fixed;z-index:95;pointer-events:none;color:#ffe196;font-size:19px;line-height:1;
+  text-shadow:0 0 9px #ffc552;animation:ny-star 1.25s var(--delay,0ms) ease-out both}
+.ny-victory-year{color:#ffe5a0;font-weight:900;font-size:clamp(28px,6vw,58px);letter-spacing:.2em;padding-left:.2em;
+  text-shadow:0 0 18px #ffce65,0 2px 6px #0008;animation:ny-year 2.4s ease both}
+body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{animation:ny-hat .8s ease-in-out}
+@keyframes ny-greeting{0%{opacity:0;transform:translateY(8px)}12%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px)}}
+@keyframes ny-star{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}16%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(110deg)}}
+@keyframes ny-year{0%{opacity:0;scale:.7}20%,80%{opacity:1;scale:1}100%{opacity:.85;scale:1}}
+@keyframes ny-hat{0%,100%{rotate:12deg}25%{rotate:-12deg}55%{rotate:24deg}80%{rotate:3deg}}
+@media(prefers-reduced-motion:reduce){
+  body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after,.ny-victory-year{animation:none}
+  .ny-greeting{animation:none}
+}
 </style>
 </head>
 <body>
 <div id="app">
   <header class="bar">
-    <span class="brand">掼蛋</span>
+    <span class="brand" role="button" tabindex="0" aria-label="掼蛋">掼蛋</span>
     <span class="score"><span class="ours" id="team0" title=""><span class="tn" id="tn0">我方</span><b id="lv0">2</b><small class="lvx" id="lvx0"></small></span><span id="team1" title=""><span class="tn" id="tn1">对方</span><b id="lv1">2</b><small class="lvx" id="lvx1"></small></span></span>
     <div class="tribinfo" id="tribInfo"></div>
     <span class="acts"><span class="optwrap"><button class="link" id="optBtn" aria-expanded="false">选项</button><span class="optmenu" id="optMenu" hidden><span class="optinfo" id="roomOpt" hidden>房间号 <b id="roomOptNum"></b></span><span class="optspec" id="specVoice" hidden></span><span class="optinfo" id="collectStatus" hidden></span><button class="link tog" id="sfxBtn" aria-pressed="true">音效</button><button class="link" id="cardBackBtn" title="点一下换牌背：大雁、枫叶、花纹、无（无：一轮打完，牌直接消失，不收牌）">牌背：<span id="backName">大雁</span></button><button class="link tog" id="watchBtn" aria-pressed="false" title="自己打完这一局后，能看到其他人手里的牌">观战</button><button class="link tog" id="confirmBtn" aria-pressed="false" title="选好牌点出牌后，牌先放大，再点确认才出">出牌需确认</button><button class="link tog" id="fsOptBtn" aria-pressed="false" hidden title="让游戏占满整个屏幕，再点一下退出">全屏</button></span></span><button class="link tog" id="micBtn" aria-pressed="false" hidden title="开麦后同桌的人能听到你说话">闭麦</button><button class="link" id="rulesBtn">规则</button><button class="link" id="pauseBtn">暂停</button><button class="link" id="tsBtn">出牌记录</button><button class="link" id="fsBtn">全屏</button><button class="link" id="wantBtn" hidden title="请玩家让出一个位子，下一局你上场">请战</button><button class="link" id="quitBtn">退出</button></span>
@@ -4088,6 +4114,7 @@ function startRound(e){
   sel=new Set();
   hideOverlay();
   removeDeck();
+  NewYear.firstRound();
   startShuffle();
 }
 // the deck travels to whoever is handling it: it is shuffled right in front of the shuffler, slid across to
@@ -6812,6 +6839,7 @@ function victory(team,done){
   let over=false;
   const at=(ms,fn)=>setTimeout(()=>{if(!over)fn()},ms);
   if(won){
+    NewYear.champion(b);
     Sound.play('victory');at(4000,()=>Sound.play('fanfare'));at(7500,()=>Sound.play('victory'));
     const W=innerWidth,H=innerHeight;
     fireworks([...[team,team+2].map(seatPoint),{x:W*.2,y:H*.3},{x:W*.5,y:H*.2},{x:W*.8,y:H*.3}],VICTORY_MS-1500,150);
@@ -6999,6 +7027,60 @@ function celebrate(p,place,dbl){
   }
 }
 
+/* Quiet New Year details: local decorations only, never a game event or an AI input. */
+const NewYear=(()=>{
+  const YEAR=2027,KEY='guandan-newyear-welcome-2027';
+  const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let greeted=false,clicks=0,lastClick=0,hatTimer=0;
+  function removeAfter(el,ms){setTimeout(()=>el.remove(),ms)}
+  function stars(x,y,n=9,drop=false){
+    if(still())return;
+    for(let i=0;i<n;i++){
+      const star=document.createElement('span');star.className='ny-star';star.textContent='✦';
+      star.setAttribute('aria-hidden','true');
+      star.style.left=x+'px';star.style.top=y+'px';
+      const angle=i/n*Math.PI*2;
+      star.style.setProperty('--dx',(drop?(Math.random()-.5)*36:Math.cos(angle)*(36+Math.random()*55))+'px');
+      star.style.setProperty('--dy',(drop?65+Math.random()*35:Math.sin(angle)*60-25)+'px');
+      star.style.setProperty('--delay',i*35+'ms');
+      document.body.appendChild(star);removeAfter(star,1700);
+    }
+  }
+  function greeting(){
+    const toast=document.createElement('div');toast.className='ny-greeting';toast.setAttribute('role','status');
+    toast.textContent=YEAR+'，好牌常来';document.body.appendChild(toast);
+    const r=toast.getBoundingClientRect();stars(r.left+r.width/2,r.top+r.height/2);
+    removeAfter(toast,2800);
+  }
+  function firstRound(){
+    if(greeted||TEST||SPEC||!G||G.round!==1||new Date().getFullYear()!==YEAR)return false;
+    try{if(localStorage.getItem(KEY))return false;localStorage.setItem(KEY,'1')}catch(_){}
+    greeted=true;greeting();return true;
+  }
+  function hats(){
+    const now=Date.now();
+    if(!G||G.phase==='start'||!$('#lobby').hidden)return false;
+    clicks=now-lastClick<=1200?clicks+1:1;lastClick=now;
+    if(clicks<7)return false;
+    clicks=0;
+    clearTimeout(hatTimer);document.body.classList.remove('ny-hats');void document.body.offsetWidth;
+    document.body.classList.add('ny-hats');
+    for(const plate of document.querySelectorAll('.seat .who,#mebar .meinfo')){
+      const r=plate.getBoundingClientRect();stars(r.right-9,r.top-5,1,true);
+    }
+    hatTimer=setTimeout(()=>document.body.classList.remove('ny-hats'),900);
+    return true;
+  }
+  function champion(banner){
+    const year=document.createElement('span');year.className='ny-victory-year';year.textContent=YEAR;
+    banner.insertBefore(year,banner.firstChild);
+    const r=banner.getBoundingClientRect();stars(r.left+r.width/2,r.top,16);
+  }
+  const brand=$('.brand');
+  brand.addEventListener('click',hats);
+  brand.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();brand.click()}});
+  return{firstRound,champion};
+})();
 /* ---------- overlays ---------- */
 // dock: the round result sits low and see-through around the edges, so the last cards on the table stay in view
 function showPanel(html,dock){$('#panel').innerHTML=html;$('#panel').dataset.kind='';$('#overlay').classList.toggle('dock',!!dock);$('#overlay').hidden=false}
@@ -7036,6 +7118,7 @@ function showResult(){
   $('#panel').dataset.kind='result';
   if(TEST){$('#replayBtn').onclick=()=>testView(TREC.rounds.length-1,0,true);$('#doneBtn').onclick=testFinish}
   const nb=$('#nextBtn');if(nb){nb.onclick=askNext;placeActionBtns();if(!nb.disabled)nb.focus()}
+  AppUpdates.atBoundary();
 }
 // with friends at the table: who has pressed the button and who everyone is waiting for
 const nextDone=p=>(G.nextReady||[]).includes(p);
@@ -7560,8 +7643,9 @@ syncBack();
 $('#readyBtn').onclick=()=>act({k:'ready',p:toAbs(0)});
 $('#deckBtn').onclick=()=>act({k:G.phase==='cut'?'cut':'shuffle'});
 // next round / another match: each player at the table presses the button, and once all have, the host deals
-function askNext(){act({k:'next',p:toAbs(0)})}
+function askNext(){if(!AppUpdates.beforeNext())act({k:'next',p:toAbs(0)})}
 function startNextIfReady(){
+  if(AppUpdates.beforeNext())return;
   if(!isHost()||!G||![...NET.humans].every(h=>(G.nextReady||[]).includes(h)))return;
   if(G.phase==='roundEnd')act(roundEvt(false));
   else if(G.phase==='over')newGame();
@@ -7682,7 +7766,7 @@ function renderSpecBar(){
   const bar=$('#specBar'),list=NET.specList||[];
   if(bar){
     bar.hidden=!list.length;
-    bar.innerHTML=list.map(s=>`<div class="stag"><span class="sn">${String(s.name).replace(/[<>&"']/g,'')}</span><span class="vc" data-sid="${s.sid}">${VC.spk}</span></div>`).join('');
+    bar.innerHTML=list.map(s=>`<div class="stag" data-sid="${s.sid}"><span class="sn">${String(s.name).replace(/[<>&"']/g,'')}</span><span class="vc" data-sid="${s.sid}">${VC.spk}</span></div>`).join('');
     VC.paint();placeSpecBar();
   }
   const ban=$('#wantBanner'),w=list.filter(s=>s.want),sw=NET.swapInfo;
@@ -7981,8 +8065,8 @@ addEventListener('resize',()=>{if(G&&!$('#coach').hidden&&coachTop5()&&top5Wide(
 // Taken from stevensun1005/guandanai (web/src/social/emotes.mjs and controller.js, https://github.com/stevensun1005/guandanai).
 // Players pick a preset: a gift thrown at another seat (卡布奇诺, 鲜花, 炸弹), an emoji with an effect beside their own seat
 // (墨镜, 哭) or a quick phrase that pops up and is read aloud. Only preset ids (plus the receiving seat for gifts) travel over
-// the room connection; the host checks the id, the receiver and a per-seat rate limit, then passes it on with the sender's
-// seat, so nobody can post free text or speak for another seat. A computer seat that gets a gift from a person answers with
+// the room connection; the host checks the id, the receiver and a per-sender rate limit, then assigns the sender's seat
+// or spectator id, so nobody can post free text or speak for someone else. A computer seat that gets a gift from a player answers with
 // an emote of its own. Emotes are not game actions: they are not logged, replayed or uploaded, and never change how a bot plays.
 // Everything lives inside one closure, so its helper names (later, place, ...) cannot clash with the page's own
 const Emotes=(()=>{
@@ -7993,9 +8077,13 @@ const Emotes=(()=>{
     entry('g03','gift','💣','炸弹'),
     entry('e01','emoji','😎','墨镜'),
     entry('e02','emoji','😭','哭'),
-    // small talk only: nothing that tells a partner how to play (no "bomb now", "hold it"); ids as guandanai published them
+    entry('e03','emoji','🎆','新年烟花'),
+    entry('g04','gift','🧧','新年红包'),
+    entry('e04','emoji','🥂','举杯庆祝'),
+    // Preset small talk; p13 and p14 are this page's seasonal greetings.
     ...[['p01','快点吧，我等的花儿都谢了'],['p02','给阿姨倒一杯卡布奇诺'],['p03','你的牌打得也太好了'],['p04','和你合作真是太愉快了'],
-      ['p05','不要走，决战到天亮'],['p06','大家好，很高兴见到各位'],['p07','不好意思，刚才网络卡了'],['p12','再来一局！']]
+      ['p05','不要走，决战到天亮'],['p06','大家好，很高兴见到各位'],['p07','不好意思，刚才网络卡了'],['p12','再来一局！'],
+      ['p13','新年快乐'],['p14','这把一定过 A']]
       .map(([id,text])=>entry(id,'phrase',text,text)),
   ]);
   const byId=new Map(EMOTES.map(e=>[e.id,e]));
@@ -8012,7 +8100,7 @@ const Emotes=(()=>{
     return seat=>{const t=Date.now();if(last.has(seat)&&t-last.get(seat)<cooldown)return false;last.set(seat,t);return true};
   }
   // a computer that gets a gift answers: 卡布奇诺 / 鲜花 come back or it puts on sunglasses, a bomb comes back or it cries
-  const BOT_REPLIES={g01:['g01','e01'],g02:['g02','e01'],g03:['g03','e02']};
+  const BOT_REPLIES={g01:['g01','e01'],g02:['g02','e01'],g03:['g03','e02'],g04:['g04','e04']};
   const botReply=id=>{const o=BOT_REPLIES[id];return o?o[Math.floor(Math.random()*o.length)%o.length]:null};
 
   const SHOW_MS=3500,FLIGHT_MS=750,LAND_MS=2600,BOT_COOLDOWN_MS=6000,MUTE_KEY='guandan-emote-muted-v1';
@@ -8021,21 +8109,25 @@ const Emotes=(()=>{
   const hostLimiter=limiter(COOLDOWN_MS),botLimiter=limiter(BOT_COOLDOWN_MS),timers=new Map();
   let muted=false,coolingUntil=0,pendingGift=null;
   const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const spectator=sid=>(NET.specList||[]).find(s=>s.sid===sid)||[...NET.specs.values()].find(s=>s.sid===sid&&s.ready);
+  const ownSender=()=>SPEC?NET.sid:0;
 
   function seatName(local){
+    if(local>=10)return(SPEC&&local===NET.sid?'你（观战）':spectator(local)?.name)||'观众';
+    if(SPEC)return NET.pn?.[local]||NAMES[local]||SEAT_NAMES[local];
     if(local===0)return'你';
     const name=$(`#seat${local} .name`)?.textContent?.trim();
     return name||SEAT_NAMES[local];
   }
   // the name plate a seat's emotes point at, in this page's own numbering (0 = you)
-  const plateOf=local=>local===0?$('#mebar .meinfo'):$(`#seat${local} .who`);
+  const plateOf=local=>local>=10?$(`#specBar .stag[data-sid="${local}"]`):local===0?$('#mebar .meinfo'):$(`#seat${local} .who`);
   function centerOf(local){const r=plateOf(local)?.getBoundingClientRect();return r?{x:r.left+r.width/2,y:r.top+r.height/2}:null}
   // beside the plate: below the far seat, inward for the sides, above your own; kept inside the window
   function place(bubble,local){
     const plate=plateOf(local);
     if(!plate)return;
     const r=plate.getBoundingClientRect(),gap=8;
-    const [left,top,translate]=local===2?[r.left+r.width/2,r.bottom+gap,'-50% 0']:local===3?[r.right+gap,r.top+r.height/2,'0 -50%']
+    const [left,top,translate]=local>=10?[r.left-gap,r.top+r.height/2,'-100% -50%']:local===2?[r.left+r.width/2,r.bottom+gap,'-50% 0']:local===3?[r.right+gap,r.top+r.height/2,'0 -50%']
       :local===1?[r.left-gap,r.top+r.height/2,'-100% -50%']:[r.left+r.width/2,r.top-gap,'-50% -100%'];
     Object.assign(bubble.style,{left:`${left}px`,top:`${top}px`,translate});
     const box=bubble.getBoundingClientRect(),margin=6;
@@ -8066,6 +8158,9 @@ const Emotes=(()=>{
       g03:{text:['💥','🔥','✨','🔥','💥','✨','🔥','💥'],spread:110,rise:0,ms:900},
       e01:{text:['✨','⭐','✨','✨'],spread:45,rise:-10,ms:1100},
       e02:{text:['💧','💧','💧','💧','💧','💧'],spread:28,rise:60,ms:1200},
+      e03:{text:['✨','✦','⭐','✦','✨','✦','⭐','✦'],spread:100,rise:-20,ms:1400},
+      g04:{text:['🧧','✨','✦','✨','🧧','✦'],spread:65,rise:45,ms:1300},
+      e04:{text:['✨','🥂','✨','✦','✨'],spread:45,rise:-45,ms:1200},
     }[kind];
     if(!pieces)return;
     pieces.text.forEach((text,i)=>{
@@ -8149,12 +8244,12 @@ const Emotes=(()=>{
   // show an emote from a seat in this page's own numbering (0 = you); gifts name the receiver in the same numbering
   function showEmote(local,id,to){
     const e=emoteById(id);
-    if(!e||!Number.isInteger(local)||local<0||local>3||!validTarget(e,local,to))return false;
-    if(muted&&local!==0)return false;
+    if(!e||!Number.isInteger(local)||local<0||(local>3&&(local<10||!spectator(local)))||!validTarget(e,local,to))return false;
+    if(muted&&local!==ownSender())return false;
     return e.kind==='gift'?throwGift(local,to,e):popBubble(local,e);
   }
-  // to the friends at the table (the host's own connections; spectators do not get them)
-  function relay(msg){for(const v of NET.conns.values())if(v.conn&&v.conn.open)v.conn.send(msg)}
+  // Players and ready spectators see the same host-authorized emotes.
+  function relay(msg){broadcast(msg)}
   // on the host (or alone): show an emote from an absolute seat, tell the friends, let a computer answer a gift
   function publish(seat,id,to){
     const gift=Number.isInteger(to);
@@ -8177,26 +8272,40 @@ const Emotes=(()=>{
   // the host got an emote from a friend's seat (absolute numbering)
   function hostEmote(seat,id,to){
     const e=emoteById(id);
-    if(!e||!Number.isInteger(seat)||!validTarget(e,seat,to)||!hostLimiter(seat))return false;
+    if(!e||!Number.isInteger(seat)||seat<0||seat>3||!validTarget(e,seat,to)||!hostLimiter(seat))return false;
     publish(seat,id,e.kind==='gift'?to:undefined);
     return true;
   }
   // a friend's page got the host's relay (absolute numbering); its own emote already showed when it was sent
   function guestEmote(seat,id,to){
     const e=emoteById(id);
-    if(!e||!Number.isInteger(seat)||seat<0||seat>3||!validTarget(e,seat,to)||seat===toAbs(0))return false;
+    if(!e||!Number.isInteger(seat)||seat<0||seat>3||!validTarget(e,seat,to)||(!SPEC&&seat===toAbs(0)))return false;
     return showEmote(toLocal(seat),id,e.kind==='gift'?toLocal(to):undefined);
+  }
+  // Spectators have their own host-assigned ids (10+), never a player's seat.
+  function hostSpecEmote(sid,id,to){
+    const e=emoteById(id);
+    if(!Number.isInteger(sid)||sid<10||!spectator(sid)||!e||!validTarget(e,sid,to)||!hostLimiter('spec:'+sid))return false;
+    showEmote(sid,id,e.kind==='gift'?toLocal(to):undefined);
+    relay(e.kind==='gift'?{t:'emote',sid,id,to}:{t:'emote',sid,id});
+    return true;
+  }
+  function guestSpecEmote(sid,id,to){
+    const e=emoteById(id);
+    if(!Number.isInteger(sid)||sid<10||!spectator(sid)||!e||!validTarget(e,sid,to)||(SPEC&&sid===NET.sid))return false;
+    return showEmote(sid,id,e.kind==='gift'?toLocal(to):undefined);
   }
   // send one of the presets from this page's own seat; a gift names its receiver in this page's numbering
   function sendEmote(id,toSeat){
     const e=emoteById(id);
-    if(!e||!G||!validTarget(e,0,toSeat))return false;
+    const from=ownSender();
+    if(!e||!G||!validTarget(e,from,toSeat)||(SPEC&&(!NET.hostConn?.open||!spectator(from))))return false;
     const now=Date.now();
     if(now<coolingUntil)return false;
     coolingUntil=now+COOLDOWN_MS;
     const to=e.kind==='gift'?toAbs(toSeat):undefined;
     if(NET.mode==='guest'){
-      showEmote(0,id,toSeat);
+      showEmote(from,id,toSeat);
       if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send(e.kind==='gift'?{t:'emote',id,to}:{t:'emote',id});
     }else{hostLimiter(toAbs(0));publish(toAbs(0),id,to)}
     paintCooldown();
@@ -8217,11 +8326,11 @@ const Emotes=(()=>{
     const title=document.createElement('div');
     title.className='emote-targets-title';title.textContent=`把${e.label}送给`;
     box.append(title);
-    for(const local of [3,2,1]){
+    for(const local of SPEC?[0,3,2,1]:[3,2,1]){
       const b=document.createElement('button');
       b.type='button';b.className='emote-target';b.dataset.to=String(local);
       const name=seatName(local);
-      b.textContent=name===SEAT_NAMES[local]?name:`${SEAT_NAMES[local]} · ${name}`;
+      b.textContent=SPEC||name===SEAT_NAMES[local]?name:`${SEAT_NAMES[local]} · ${name}`;
       b.onclick=()=>{if(sendEmote(pendingGift.id,local))setPanel(false)};
       box.append(b);
     }
@@ -8283,14 +8392,14 @@ const Emotes=(()=>{
       muted=mute.checked;
       try{localStorage.setItem(MUTE_KEY,String(muted))}catch(_){}
       if(muted){
-        for(const n of document.querySelectorAll('.emote-bubble:not([data-seat="0"]), .emote-gift:not([data-from="0"])'))n.remove();
+        for(const n of document.querySelectorAll('.emote-bubble, .emote-gift'))if(Number(n.dataset.seat??n.dataset.from)!==ownSender())n.remove();
         try{window.speechSynthesis?.cancel()}catch(_){}
       }
     };
   }
-  // the 😊 button is there while a game is on the table: not in the lobby, the training version, a 残局 or for a spectator
+  // Spectators can socialize while their game controls remain unavailable.
   function sync(){
-    const on=!!G&&G.phase!=='start'&&!TEST&&!SPEC&&$('#lobby').hidden;
+    const on=!!G&&G.phase!=='start'&&(!TEST||SPEC)&&$('#lobby').hidden;
     $('#emoteBtn').hidden=!on;
     if(!on&&!$('#emotePanel').hidden)setPanel(false);
   }
@@ -8313,7 +8422,7 @@ const Emotes=(()=>{
     if(pendingGift){const id=pendingGift.id;hideTargets();$(`#emoteGrid .emote-choice[data-id="${id}"]`)?.focus();return}
     setPanel(false);$('#emoteBtn').focus();
   });
-  return{sendEmote,hostEmote,guestEmote,showEmote,sync,EMOTES};
+  return{sendEmote,hostEmote,guestEmote,hostSpecEmote,guestSpecEmote,showEmote,sync,EMOTES};
 })();
 /* ---------- 牌谱上传: the outbox that sends finished rounds to guandanai's collector ---------- */
 // Ported from stevensun1005/guandanai web/src/collection/outbox.mjs and client.js. A finished round is kept in this browser
@@ -9983,9 +10092,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='1231-2238';
+const VERSION='1231-2253';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c19771711e';
+const APP_HASH='c197760796';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';
@@ -10226,13 +10335,15 @@ function hostListen(peer){
 function broadcast(msg){
   for(const v of NET.conns.values())if(v.conn.open)v.conn.send(msg);
   // spectators get the moves (once they have been sent the table) and the goodbye
-  if(['evt','bye','mics','vpeers','vmuted','specs'].includes(msg.t))for(const v of NET.specs.values())if(v.conn.open&&(v.ready||msg.t==='bye'))v.conn.send(msg);
+  if(['evt','bye','mics','vpeers','vmuted','specs','emote','update-pending','update-reload'].includes(msg.t))for(const v of NET.specs.values())if(v.conn.open&&(v.ready||msg.t==='bye'))v.conn.send(msg);
 }
 function broadcastLobby(){for(const v of NET.conns.values())if(v.conn.open)v.conn.send({t:'lobby',seats:NET.lobby,you:v.dir,rules:RULES,ver:VERSION})}
 function hostOnData(conn,d){
   const sp=NET.specs.get(conn.peer);
   if(sp&&sp.conn===conn){
     sp.seen=Date.now();
+    if(d&&d.t==='update-check')AppUpdates.check();
+    if(d&&d.t==='emote'&&NET.started&&sp.ready)Emotes.hostSpecEmote(sp.sid,d.id,d.to);
     // a spectator's microphone: on only if the host has not turned the spectator's voice off
     if(d&&d.t==='mic'){NET.mics[sp.sid]=!!d.on&&!sp.muted;broadcast({t:'mics',m:NET.mics});VC.paint()}
     // 请战: the spectator asks to play the next round
@@ -10241,6 +10352,7 @@ function hostOnData(conn,d){
   }
   const info=NET.conns.get(conn.peer);if(!info||!d)return;
   info.seen=Date.now();
+  if(d.t==='update-check'){AppUpdates.check();return}
   if(d.t==='bye'){hostOnClose(conn,'quit');try{conn.close()}catch(_){}return}
   if(d.t==='watch'){hostWatch(conn,info,d);return}
   // 我要休息: a player gives up the seat to the spectator who asked
@@ -10562,6 +10674,8 @@ function watchRoom(code){
 function specOnData(d){
   if(!d)return;
   NET.hostSeen=Date.now();
+  if(d.t==='update-pending'||d.t==='update-reload'){AppUpdates.receive(d);return}
+  if(d.t==='emote'){if(d.sid!=null)Emotes.guestSpecEmote(d.sid,d.id,d.to);else Emotes.guestEmote(d.seat,d.id,d.to);return}
   if(d.t==='specs'){NET.specList=d.list||[];NET.swapInfo=d.swap||null;renderSpecBar();return}
   if(d.t==='toPlayer'){autoGo({act:'join',code:NET.specCode,dir:d.dir});return}
   if(d.t==='ping'){NET.hostConn&&NET.hostConn.open&&NET.hostConn.send({t:'pong'});return}
@@ -10617,6 +10731,7 @@ function autoGo(o){try{sessionStorage.setItem('guandan-auto',JSON.stringify({...
 function guestOnData(d){
   if(!d)return;
   NET.hostSeen=Date.now();
+  if(d.t==='update-pending'||d.t==='update-reload'){AppUpdates.receive(d);return}
   if(d.t==='specs'){NET.specList=d.list||[];NET.swapInfo=d.swap||null;renderSpecBar();return}
   if(d.t==='toSpec'){autoGo({act:'watch',code:NET.lastCode});return}
   if(d.t==='ping'){NET.hostConn&&NET.hostConn.open&&NET.hostConn.send({t:'pong'});return}
@@ -10625,7 +10740,7 @@ function guestOnData(d){
   if(d.t==='vpeers'){VC.update(d.peers);return}
   if(d.t==='vmuted'){VC.setMuted(d.ids||[]);return}
   // the host turned a move down: stop waiting for it and let the player try again
-  if(d.t==='emote'){Emotes.guestEmote(d.seat,d.id,d.to);return}
+  if(d.t==='emote'){if(d.sid!=null)Emotes.guestSpecEmote(d.sid,d.id,d.to);else Emotes.guestEmote(d.seat,d.id,d.to);return}
   if(d.t==='nope'){NET.pending=false;if(['play','pass','return','tribute'].includes(d.k))setMsg('这一步没有成功，请再试一次',true);render();return}
   if(d.t==='lobby'){
     NET.lobby=d.seats;myDir=d.you||'';
@@ -10752,6 +10867,56 @@ setInterval(()=>{
     const c=NET.hostConn;NET.hostSeen=0;try{c.close()}catch(_){}hostGone(true);
   }
 },2000);
+/* A release waits for the whole match (2 through A), never interrupting a round or its result animation. */
+const AppUpdates=(()=>{
+  const valid=hash=>typeof hash==='string'&&/^c1977[0-9a-f]{5}$/.test(hash);
+  const supported=()=>/^https?:$/.test(location.protocol)&&APP_HASH!=='dev';
+  let pending=null,checking=false,reloadRequested=false,reloading=false;
+  const isSafe=()=>!G||G.phase==='start'||G.phase==='over'&&(reloadRequested||$('#panel')?.dataset.kind==='result');
+  function alreadyTried(hash){
+    try{const a=JSON.parse(sessionStorage.getItem('guandan-update-attempt')||'null');return a?.hash===hash&&Date.now()-a.at<120000}catch(_){return false}
+  }
+  function accept(value){
+    if(!valid(value?.hash)||value.hash===APP_HASH||alreadyTried(value.hash))return false;
+    pending={hash:value.hash,version:String(value.version||'').slice(0,24)};return true;
+  }
+  function atBoundary(){
+    if(!pending||reloading||!isSafe()||TEST&&!SPEC||NET.mode==='guest'&&!reloadRequested)return false;
+    reloading=true;
+    const note=document.createElement('div');note.className='app-update-note';note.setAttribute('role','status');
+    note.textContent=G?.phase==='over'?'这一把已结束，正在更新到最新版…':'正在更新到最新版…';document.body.appendChild(note);
+    if(NET.mode==='host')broadcast({t:'update-reload',...pending});
+    setTimeout(()=>{
+      try{sessionStorage.setItem('guandan-update-attempt',JSON.stringify({hash:pending.hash,at:Date.now()}))}catch(_){}
+      const url=new URL(location.href);url.searchParams.set('v',pending.hash);location.replace(url.href);
+    },3000);
+    return true;
+  }
+  async function check(){
+    if(!supported()||checking||reloading)return;
+    checking=true;
+    try{
+      const url=new URL('version.json',location.href);url.searchParams.set('_',Date.now());
+      const response=await fetch(url,{cache:'no-store'});
+      if(!response.ok)return;
+      if(!accept(await response.json()))return;
+      if(NET.mode==='host')broadcast({t:'update-pending',...pending});
+      else if(NET.mode==='guest'&&NET.hostConn?.open)NET.hostConn.send({t:'update-check'});
+      atBoundary();
+    }catch(_){}finally{checking=false}
+  }
+  function receive(message){
+    if(!['update-pending','update-reload'].includes(message?.t)||!accept(message))return;
+    if(message.t==='update-reload')reloadRequested=true;
+    atBoundary();
+  }
+  // The next match cannot begin while the host has already scheduled the completed match's update.
+  function beforeNext(){if(pending&&isSafe()&&(!TEST||SPEC)&&(NET.mode!=='guest'||reloadRequested)){atBoundary();return true}return false}
+  setTimeout(check,15000);setInterval(check,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+  addEventListener('online',check);
+  return{check,receive,atBoundary,beforeNext};
+})();
 window.claude?.hot?.snapshot?.(()=>({G}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 

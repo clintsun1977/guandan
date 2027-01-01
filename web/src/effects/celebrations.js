@@ -114,6 +114,7 @@ function victory(team,done){
   let over=false;
   const at=(ms,fn)=>setTimeout(()=>{if(!over)fn()},ms);
   if(won){
+    NewYear.champion(b);
     Sound.play('victory');at(4000,()=>Sound.play('fanfare'));at(7500,()=>Sound.play('victory'));
     const W=innerWidth,H=innerHeight;
     fireworks([...[team,team+2].map(seatPoint),{x:W*.2,y:H*.3},{x:W*.5,y:H*.2},{x:W*.8,y:H*.3}],VICTORY_MS-1500,150);

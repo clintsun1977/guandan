@@ -12,3 +12,25 @@ html:not(.phone) body:not(.test) #seat1 .whorow:has(>.clock:not(:empty)) .actlbl
 html.phone body:not(.test) #seat3 .stat,
 html.phone body:not(.test) #seat1 .stat{bottom:calc(100% + 24px)}
 html:not(.phone) body:not(.test) #mebar .meinfo .vc{bottom:calc(100% + 22px)}
+.brand[role="button"]{cursor:pointer;user-select:none}
+.app-update-note{position:fixed;z-index:110;bottom:24px;left:50%;translate:-50% 0;
+  width:max-content;max-width:calc(100vw - 24px);padding:12px 18px;border-radius:12px;
+  background:var(--felt-deep);border:1px solid var(--gold);color:var(--ink);font-size:16px;text-align:center}
+.brand[role="button"]:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:4px}
+.ny-greeting{position:fixed;z-index:94;top:20%;left:50%;translate:-50% 0;pointer-events:none;
+  max-width:calc(100vw - 28px);white-space:nowrap;padding:10px 18px;border-radius:18px;
+  border:1px solid #e8c87880;background:#143b30ed;color:#ffe5a0;font-size:clamp(20px,4.5vw,28px);font-weight:800;
+  box-shadow:0 8px 30px #0003,0 0 24px #e8c87820;animation:ny-greeting 2.8s ease both}
+.ny-star{position:fixed;z-index:95;pointer-events:none;color:#ffe196;font-size:19px;line-height:1;
+  text-shadow:0 0 9px #ffc552;animation:ny-star 1.25s var(--delay,0ms) ease-out both}
+.ny-victory-year{color:#ffe5a0;font-weight:900;font-size:clamp(28px,6vw,58px);letter-spacing:.2em;padding-left:.2em;
+  text-shadow:0 0 18px #ffce65,0 2px 6px #0008;animation:ny-year 2.4s ease both}
+body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{animation:ny-hat .8s ease-in-out}
+@keyframes ny-greeting{0%{opacity:0;transform:translateY(8px)}12%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px)}}
+@keyframes ny-star{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}16%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(110deg)}}
+@keyframes ny-year{0%{opacity:0;scale:.7}20%,80%{opacity:1;scale:1}100%{opacity:.85;scale:1}}
+@keyframes ny-hat{0%,100%{rotate:12deg}25%{rotate:-12deg}55%{rotate:24deg}80%{rotate:3deg}}
+@media(prefers-reduced-motion:reduce){
+  body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after,.ny-victory-year{animation:none}
+  .ny-greeting{animation:none}
+}

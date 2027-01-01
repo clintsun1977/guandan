@@ -35,6 +35,7 @@ function showResult(){
   $('#panel').dataset.kind='result';
   if(TEST){$('#replayBtn').onclick=()=>testView(TREC.rounds.length-1,0,true);$('#doneBtn').onclick=testFinish}
   const nb=$('#nextBtn');if(nb){nb.onclick=askNext;placeActionBtns();if(!nb.disabled)nb.focus()}
+  AppUpdates.atBoundary();
 }
 // with friends at the table: who has pressed the button and who everyone is waiting for
 const nextDone=p=>(G.nextReady||[]).includes(p);

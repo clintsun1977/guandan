@@ -58,13 +58,15 @@ function hostListen(peer){
 function broadcast(msg){
   for(const v of NET.conns.values())if(v.conn.open)v.conn.send(msg);
   // spectators get the moves (once they have been sent the table) and the goodbye
-  if(['evt','bye','mics','vpeers','vmuted','specs'].includes(msg.t))for(const v of NET.specs.values())if(v.conn.open&&(v.ready||msg.t==='bye'))v.conn.send(msg);
+  if(['evt','bye','mics','vpeers','vmuted','specs','emote','update-pending','update-reload'].includes(msg.t))for(const v of NET.specs.values())if(v.conn.open&&(v.ready||msg.t==='bye'))v.conn.send(msg);
 }
 function broadcastLobby(){for(const v of NET.conns.values())if(v.conn.open)v.conn.send({t:'lobby',seats:NET.lobby,you:v.dir,rules:RULES,ver:VERSION})}
 function hostOnData(conn,d){
   const sp=NET.specs.get(conn.peer);
   if(sp&&sp.conn===conn){
     sp.seen=Date.now();
+    if(d&&d.t==='update-check')AppUpdates.check();
+    if(d&&d.t==='emote'&&NET.started&&sp.ready)Emotes.hostSpecEmote(sp.sid,d.id,d.to);
     // a spectator's microphone: on only if the host has not turned the spectator's voice off
     if(d&&d.t==='mic'){NET.mics[sp.sid]=!!d.on&&!sp.muted;broadcast({t:'mics',m:NET.mics});VC.paint()}
     // 请战: the spectator asks to play the next round
@@ -73,6 +75,7 @@ function hostOnData(conn,d){
   }
   const info=NET.conns.get(conn.peer);if(!info||!d)return;
   info.seen=Date.now();
+  if(d.t==='update-check'){AppUpdates.check();return}
   if(d.t==='bye'){hostOnClose(conn,'quit');try{conn.close()}catch(_){}return}
   if(d.t==='watch'){hostWatch(conn,info,d);return}
   // 我要休息: a player gives up the seat to the spectator who asked

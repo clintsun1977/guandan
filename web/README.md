@@ -26,4 +26,8 @@
 | `social/` | 表情：送礼物、表情、快捷语，联机经房主转发，电脑回礼（`emotes.js`，引用 guandanai） |
 | `app/` | 启动：恢复热更新状态（`boot.js`）、主入口（`main.js`） |
 
+节日装饰在 `styles/festive.css` 和 `effects/new-year.js`：2027 年每个浏览器首次开局显示一次祝福；对局中连续点“掼蛋”七次，四顶帽子晃动并掉落金星；打 A 通关时显示金色 2027。新年表情在 `social/emotes.js`，观众也可发送，房主按实际连接分配发送者身份并限流。
+
+`app/updates.js` 每分钟检查构建生成的 `version.json`。检测到更新后，一整把（从 2 到 A）结束且结算动画完成时，由房主通知玩家和观众刷新；普通单局结束、正在出牌和训练模式不会触发。刷新后回到大厅。首次安装该机制前已经打开的旧页面没有检测入口，需要手动刷新一次。
+
 电脑玩家（Clint 规则；以及引用自 [guandanai](https://github.com/stevensun1005/guandanai) 的 danMCai、GuanZero）在仓库的 [bot/](../bot/README.md) 目录，同样由 `index.html` 按顺序引入。

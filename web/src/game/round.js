@@ -35,5 +35,6 @@ function startRound(e){
   sel=new Set();
   hideOverlay();
   removeDeck();
+  NewYear.firstRound();
   startShuffle();
 }

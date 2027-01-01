@@ -102,4 +102,6 @@ if __name__ == "__main__":
     check_models()
     check_reason()
     (root / "index.html").write_text(page, encoding="utf-8")
+    app_hash = re.search(r"const APP_HASH='([^']+)';", page).group(1)
+    (root / "version.json").write_text(json.dumps({"version": version, "hash": app_hash}) + "\n", encoding="utf-8")
     print("wrote index.html", len(page), "chars, version", version)
