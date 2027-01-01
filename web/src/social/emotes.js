@@ -120,14 +120,39 @@ const Emotes=(()=>{
     seat.classList.remove('emote-shake');void seat.offsetWidth;seat.classList.add('emote-shake');
     setTimeout(()=>seat.classList.remove('emote-shake'),600);
   }
+  // One illustration shared by the picker, the gift and all the falling envelopes.
+  const packetArt='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 94">
+    <defs>
+      <linearGradient id="paper" x2=".45" y2="1">
+        <stop stop-color="#ff7345"/><stop offset=".45" stop-color="#f63829"/><stop offset="1" stop-color="#bc0925"/>
+      </linearGradient>
+      <linearGradient id="gold" x2=".3" y2="1">
+        <stop stop-color="#fff7ae"/><stop offset=".6" stop-color="#ffc546"/><stop offset="1" stop-color="#ff9d26"/>
+      </linearGradient>
+    </defs>
+    <rect x="2" y="2" width="64" height="90" rx="8" fill="url(#paper)" stroke="#ffb541" stroke-width="2.4"/>
+    <path d="M4 14Q34 48 64 14V24Q34 59 4 24Z" fill="#b50823"/>
+    <path d="M3 19V10Q3 3 10 3H58Q65 3 65 10V19Q34 48 3 19Z" fill="#ff5541" stroke="url(#gold)" stroke-width="2.4"/>
+    <path d="M10 8H54" stroke="#ffae7b" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="34" cy="33" r="10" fill="url(#gold)" stroke="#bd4611" stroke-width="1.4"/>
+    <path d="M31 30H37V36H31Z" fill="#d55018"/>
+    <text x="34" y="73" text-anchor="middle" font-family="serif" font-weight="bold" font-size="30" fill="#ffe78c">福</text>
+    <path d="M8 70V80H15V86H53V80H60V70" fill="none" stroke="url(#gold)" stroke-width="2"/>
+  </svg>`);
+  const packetImage=`<img class="packet-art" src="${packetArt}" alt="">`;
+  function giftArt(el,e){
+    if(e.id==='g04')el.innerHTML=packetImage;
+    else el.textContent=e.text;
+  }
   // the gift lands on the receiver's plate with its own effect and sound
   function land(from,to,e){
+    if(muted&&from!==ownSender())return;
     const at=centerOf(to);
     if(!at)return;
     document.querySelector(`.emote-gift[data-to="${to}"]`)?.remove();
     const gift=document.createElement('div');
     gift.className=`emote-gift ${e.id}`;gift.dataset.from=String(from);gift.dataset.to=String(to);
-    gift.textContent=e.text;gift.title=`${seatName(from)} → ${seatName(to)}：${e.label}`;
+    giftArt(gift,e);gift.title=`${seatName(from)} → ${seatName(to)}：${e.label}`;
     gift.style.left=`${at.x}px`;gift.style.top=`${at.y}px`;
     document.body.append(gift);
     removeLater(gift,LAND_MS);
@@ -144,9 +169,10 @@ const Emotes=(()=>{
     const start=centerOf(from),end=centerOf(to);
     if(!start||!end)return false;
     announce(`${seatName(from)}送给${seatName(to)}：${e.label}`);
+    if(e.id==='g04'&&!reducedMotion())celebrateEmote(from,e.id);
     if(reducedMotion()||typeof document.body.animate!=='function'){land(from,to,e);return true}
     const flight=document.createElement('div');
-    flight.className=`emote-flight ${e.id}`;flight.textContent=e.text;
+    flight.className=`emote-flight ${e.id}`;giftArt(flight,e);
     flight.style.left=`${start.x}px`;flight.style.top=`${start.y}px`;
     document.body.append(flight);
     const dx=end.x-start.x,dy=end.y-start.y,lift=Math.min(140,40+Math.hypot(dx,dy)*.25);
@@ -160,9 +186,9 @@ const Emotes=(()=>{
     setTimeout(()=>{flight.remove();land(from,to,e)},FLIGHT_MS);
     return true;
   }
-  // These two presets play on the whole table. Each kind uses a single layer, even when
-  // several people send it together. The little badge on each plate still identifies them.
+  // Each preset uses one full-screen layer, even when several people send it together.
   const shows=new Map();
+  const effects={e03:[salute,3300],e04:[clink,2150],g04:[packetRain,3500]};
   function celebrateEmote(local,id){
     const previous=shows.get(id);
     if(previous&&performance.now()-previous.start<1100)return;
@@ -170,12 +196,29 @@ const Emotes=(()=>{
     const layer=document.createElement('div'),start=performance.now();
     layer.className='emote-show '+id;layer.setAttribute('aria-hidden','true');
     document.body.append(layer);
-    const cleanup=id==='e03'?salute(layer):clink(layer);
-    const timer=setTimeout(stop,reducedMotion()?1150:id==='e03'?3300:2150);
+    const [play,duration]=effects[id],cleanup=play(layer);
+    const timer=setTimeout(stop,reducedMotion()?1150:duration);
     function stop(){
       clearTimeout(timer);cleanup?.();layer.remove();shows.delete(id);
     }
     shows.set(id,{local,start,stop});
+  }
+  // Three staggered waves cover the width of the table without leaving a lane empty.
+  function packetRain(layer){
+    const lanes=Math.min(20,Math.max(6,Math.round(innerWidth/88)));
+    const art=document.createElement('span');
+    art.className='red-packet';art.innerHTML=packetImage;
+    for(let i=0;i<lanes*3;i++){
+      const item=art.cloneNode(true),lane=i%lanes,wave=Math.floor(i/lanes);
+      const size=.62+Math.random()*.42,dir=Math.random()<.5?-1:1;
+      item.style.left=((lane+.2+Math.random()*.6)/lanes*100)+'%';
+      item.style.width='calc(var(--packet-width) * '+size+')';
+      item.style.setProperty('--drift',dir*(.6+Math.random())+'em');
+      item.style.setProperty('--tilt',dir*(12+Math.random()*24)+'deg');
+      item.style.animationDelay=(wave*505+Math.random()*430)+'ms';
+      item.style.animationDuration=(2350-size*650+Math.random()*120)+'ms';
+      layer.append(item);
+    }
   }
   // Positions are functions of elapsed time, not of the number of frames. A spark slows
   // under drag while falling, with a short trail sampled along that same trajectory.
@@ -328,6 +371,7 @@ const Emotes=(()=>{
   }
   // Compact versions for the picker and the badge by the player who sent the effect.
   function specialIcon(id){
+    if(id==='g04')return packetImage;
     if(id==='e04')return `<svg viewBox="0 0 40 36">
       ${[1,-1].map(s=>`<g transform="translate(20 8) scale(${s} 1) rotate(23)" stroke="#fff" stroke-width="1.6" stroke-linecap="round">
         <path d="M-10 0H0Q1 16 -5 16Q-11 16 -10 0Z" fill="#b0e1f2"/>

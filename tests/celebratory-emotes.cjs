@@ -12,11 +12,29 @@ const startBrowser=require('./browser-session.cjs');
     await evaluate("Emotes.showEmote(2,'e03');Emotes.showEmote(1,'e04')");
     assert.equal(await evaluate("$('.emote-show.e04').getAnimations({subtree:true}).length"),0);
     assert.equal(await evaluate("$('.emote-show.e03 canvas').width>0"),true);
+    assert.equal(await evaluate("Emotes.guestEmote(2,'g04',0)"),true);
+    assert.equal(await evaluate("!!$('.emote-gift.g04[data-to=\"0\"]')&&!$('.emote-show.g04')"),true);
     await evaluate("$('#emoteMute').click()");
     assert.equal(await evaluate("document.querySelectorAll('.emote-show').length"),0);
     assert.equal(await evaluate("Emotes.showEmote(3,'e03')"),false);
     await evaluate("$('#emoteMute').click()");
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+    // Only an unmuted, correctly addressed red envelope starts the full-table shower.
+    assert.equal(await evaluate("Emotes.guestEmote(2,'g01',1)"),true);
+    assert.equal(await evaluate("Emotes.guestEmote(2,'g04',2)"),false);
+    assert.equal(await evaluate("!!$('.emote-show.g04')"),false);
+    assert.equal(await evaluate("Emotes.guestEmote(2,'g04',0)"),true);
+    assert.equal(await evaluate(`(()=>{
+      const rain=$('.emote-show.g04'),r=rain.getBoundingClientRect();
+      return r.left===0&&r.top===0&&r.width===innerWidth&&r.height===innerHeight&&
+        rain.querySelectorAll('.red-packet').length>1&&rain.getAnimations({subtree:true}).length>0;
+    })()`),true);
+    await evaluate("$('#emoteMute').click()");
+    assert.equal(await evaluate("Emotes.guestEmote(3,'g04',0)"),false);
+    assert.equal(await evaluate("!!$('.emote-show.g04')"),false);
+    await evaluate("$('#emoteMute').click()");
+    assert.equal(await evaluate("Emotes.showEmote(0,'g04',3)"),true);
+    assert.equal(await evaluate("!!$('.emote-show.g04 .red-packet')"),true);
     await evaluate("Emotes.showEmote(3,'e03');Emotes.showEmote(1,'e03');Emotes.showEmote(0,'e04')");
     await b.delay(200);
     assert.equal(await evaluate("document.querySelectorAll('.emote-show.e03 canvas').length"),1);
@@ -34,10 +52,10 @@ const startBrowser=require('./browser-session.cjs');
       if(r.width!==innerWidth||r.height!==innerHeight)return false;
       return [0,1,2].every(i=>ctx.getImageData(c.width*i/3,0,c.width/3,c.height).data.some((v,j)=>j%4===3&&v>96));
     })()`),true);
-    await b.delay(2450);
-    assert.equal(await evaluate("document.querySelectorAll('.emote-show,.emote-bubble').length"),0);
+    await b.delay(2900);
+    assert.equal(await evaluate("document.querySelectorAll('.emote-show,.emote-bubble,.red-packet,.emote-gift').length"),0);
     assert.equal(await evaluate('JSON.stringify(G)'),before);
     assert.equal(await evaluate("localStorage.getItem('guandan-lastError')"),null);
-    console.log('Emotes: full-screen fireworks, clink position, sender badges, reduced motion, mute and cleanup passed');
+    console.log('Emotes: fireworks, clink position, red envelope rain, sender badges, reduced motion, mute and cleanup passed');
   }finally{await b.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

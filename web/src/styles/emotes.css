@@ -81,7 +81,7 @@ body.test:not(.spec) #emoteBtn,
 body.spec #emoteBtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));
   bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:95;width:38px;height:38px;font-size:21px}
 .emote-choice[data-id="e03"]{--tile:linear-gradient(145deg,#453875,#212a50);border-color:#bfa1ef66}
-.emote-choice[data-id="g04"]{background:linear-gradient(145deg,#d54a3c,#9e2535);border-color:#ffe09288}
+.emote-choice[data-id="g04"]{--tile:linear-gradient(145deg,#ce3a36,#88112d);border-color:#ffe09288}
 .emote-choice[data-id="e04"]{--tile:linear-gradient(145deg,#776039,#3b4939);border-color:#ffe09266}
 html.phone .handtools .emote-fab {
   width: 30px;
@@ -590,6 +590,57 @@ html.phone .handtools .emote-fab {
   width: 100%;
   height: 100%;
 }
+.packet-art {
+  display: block;
+  height: 1.3em;
+  width: auto;
+  pointer-events: none;
+}
+.emote-icon .packet-art {
+  height: 34px;
+  rotate: 12deg;
+  filter: drop-shadow(0 2px 2px #59081188);
+}
+.emote-show.g04 {
+  --packet-width: clamp(28px, 4vw, 54px);
+  background: linear-gradient(180deg, #ff9d342e, transparent 32%);
+  animation: emote-sky 3.5s both;
+}
+.red-packet {
+  position: absolute;
+  top: 0;
+  font-size: var(--packet-width);
+  animation: packet-fall linear both;
+  filter: drop-shadow(0 4px 4px #4d0a154d);
+}
+.red-packet .packet-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 68 / 94;
+}
+.red-packet:nth-child(odd)::after {
+  content: "";
+  position: absolute;
+  right: -20%;
+  top: -15%;
+  width: .4em;
+  height: .4em;
+  background: #fff3ab;
+  clip-path: polygon(50% 0,60% 38%,100% 50%,60% 62%,50% 100%,40% 62%,0 50%,40% 38%);
+  animation: packet-glint .67s ease-in-out alternate infinite;
+  animation-delay: inherit;
+}
+@keyframes packet-fall {
+  0% { opacity: 1; transform: translate(-50%, -180%) rotate(var(--tilt)) }
+  33% { transform: translate(calc(-50% + var(--drift) * .55), 23vh) rotate(calc(var(--tilt) * -.65)) }
+  69% { opacity: 1; transform: translate(calc(-50% - var(--drift) * .28), 63vh) rotate(var(--tilt)) }
+  80% { opacity: .4 }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--drift) * .4), 110vh) rotate(calc(var(--tilt) * -1.2)) }
+}
+@keyframes packet-glint {
+  from { opacity: .2; transform: scale(.3) rotate(-30deg) }
+  to { opacity: 1; transform: scale(1.2) rotate(70deg) }
+}
 .emote-show.e04 {
   z-index: 93;
 }
@@ -660,6 +711,7 @@ html.phone .handtools .emote-fab {
   border: 1px solid #ffe490aa;
 }
 @media (prefers-reduced-motion: reduce) {
+  .emote-show.g04 {display: none}
   .emote-show.e03,
   .emote-show.e04 > svg,
   .cheers-cup, .cheers-rays, .cheers-flash, .cheers-bubbles {
