@@ -154,6 +154,7 @@ function guestOnData(d){
   if(d.t==='nope'){NET.pending=false;if(['play','pass','return','tribute'].includes(d.k))setMsg('这一步没有成功，请再试一次',true);render();return}
   if(d.t==='lobby'){
     NET.lobby=d.seats;myDir=d.you||'';
+    if(!d.started)VC.lobby(d.voice);
     if(myDir){NET.rejoinDir=null;NET.rejoinTries=0}
     // back in after a broken line: the seat held before is taken again if it is still free
     else if(NET.rejoinDir&&!d.seats[NET.rejoinDir]){const r=NET.rejoinDir;NET.rejoinDir=null;sendSit(r)}

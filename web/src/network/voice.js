@@ -8,12 +8,22 @@ const VC=(()=>{
   document.querySelectorAll('.vc').forEach(e=>e.innerHTML=SPK);
   let active=false,peers={},ac=null,blank=null,mic=null,on=false,timer=0;
   const lines=new Map(),meters=new Map(),heard=new Map(),talking=new Set(),waiting=[],buf=new Uint8Array(512);
-  const me=()=>SPEC?NET.sid:toAbs(0);
+  let lobbySeat=null,session=0,request=null;
+  const me=()=>lobbySeat??(SPEC?NET.sid:toAbs(0));
+  const seatOf=id=>+Object.keys(peers).find(a=>peers[a]===id);
+  const notice=t=>$('#lobby').hidden?setMsg(t,true):lobbyStatus(t,true);
+  const audioMode=type=>{try{if(navigator.audioSession)navigator.audioSession.type=type}catch(_){}};
   // numbers from 10 up are spectators; muted: spectators the host has switched off (their line is not played); locked: this page's own voice is off
   let muted=new Set(),locked=false;
   const ctx=()=>{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC()}return ac};
-  const track=()=>mic||blank||(blank=ctx()?ac.createMediaStreamDestination().stream.getAudioTracks()[0]:null);
-  const here=a=>active&&!!peers[a]&&(a>=10||isHumanSeat(toLocal(a)));
+  function track(){
+    if(mic)return mic;
+    try{
+      if(!blank||blank.readyState==='ended')blank=ctx()?.createMediaStreamDestination().stream.getAudioTracks()[0];
+      return blank;
+    }catch(_){return null}
+  }
+  const here=a=>active&&!!peers[a]&&a!==me()&&(lobbySeat!==null||a>=10||isHumanSeat(toLocal(a)));
   function meter(a,stream){
     try{const c=ctx(),an=c.createAnalyser();an.fftSize=512;c.createMediaStreamSource(stream).connect(an);meters.set(a,an)}catch(_){}
   }
@@ -25,49 +35,95 @@ const VC=(()=>{
   }
   function wire(call,a){
     if(lines.has(a))drop(a);
-    const ln={call,audio:null,got:false};lines.set(a,ln);
+    const ln={call,audio:null,got:false,seat:a};lines.set(a,ln);
     call.on('stream',st=>{
+      const a=ln.seat;
       if(lines.get(a)!==ln)return;
       ln.got=true;
       if(!ln.audio){ln.audio=document.createElement('audio');ln.audio.autoplay=true;ln.audio.setAttribute('playsinline','');ln.audio.hidden=true;document.body.appendChild(ln.audio)}
       ln.audio.srcObject=st;ln.audio.muted=muted.has(a);ln.audio.play().catch(()=>{});
       meter(a,st);
     });
-    // the line broke while both are still at the table: the caller calls again
-    const broke=()=>{if(lines.get(a)!==ln)return;drop(a);if(me()<a)setTimeout(()=>{if(here(a)&&!lines.has(a))dial(a)},3000)};
+    const broke=()=>{const a=ln.seat;if(lines.get(a)!==ln)return;drop(a);retry(a)};
     call.on('close',broke);call.on('error',broke);
+    setTimeout(()=>{if(!ln.got)broke()},10000);
+  }
+  // A suspended audio context or failed media connection must never block dealing.
+  function retry(a){
+    const epoch=session,id=peers[a];
+    if(me()<a)setTimeout(()=>{
+      const seat=seatOf(id);
+      if(epoch===session&&here(seat)&&me()<seat&&!lines.has(seat))dial(seat);
+    },3000);
   }
   function dial(a){
-    const t=track();if(!t||!NET.peer||!here(a))return;
-    const call=NET.peer.call(peers[a],new MediaStream([t]),{metadata:{seat:me()}});
-    if(!call)return;
-    wire(call,a);
-    // no answer in ten seconds (the other page may not have been ready): try again
-    setTimeout(()=>{const ln=lines.get(a);if(ln&&ln.call===call&&!ln.got){drop(a);dial(a)}},10000);
+    if(!NET.peer||!here(a)||lines.has(a))return;
+    try{
+      const t=track();
+      if(t){
+        const call=NET.peer.call(peers[a],new MediaStream([t]),{metadata:{seat:me()}});
+        if(call){wire(call,a);return}
+      }
+    }catch(_){}
+    retry(a);
   }
   function answer(call){
-    const a=call.metadata&&call.metadata.seat,t=track();
-    if(typeof a!=='number'||peers[a]!==call.peer||!here(a)||!t){try{call.close()}catch(_){}return}
-    call.answer(new MediaStream([t]));wire(call,a);
+    const a=seatOf(call.peer),t=track();
+    if(here(a)&&t){
+      try{call.answer(new MediaStream([t]));wire(call,a);return}catch(_){}
+    }
+    try{call.close()}catch(_){}
   }
-  // a call can arrive before this page has learnt who sits where: it waits until then
-  function incoming(call){if(active)answer(call);else waiting.push(call)}
-  function start(p){
-    if(window.claude||!window.Peer||!NET.peer||!p)return;
-    peers=p;active=Object.keys(peers).length>1;
-    if(!active)return;
-    for(const [a,ln] of [...lines])if(ln.call.peer!==peers[a])drop(a);
+  // A call can beat the roster message on a different WebRTC channel.
+  function incoming(call){
+    if(here(seatOf(call.peer))){answer(call);return}
+    waiting.push(call);
+    setTimeout(()=>{
+      const i=waiting.indexOf(call);
+      if(i>=0){waiting.splice(i,1);try{call.close()}catch(_){}}
+    },8000);
+  }
+  function connect(p,seat){
+    const self=seat??(SPEC?NET.sid:toAbs(0));
+    if(window.claude||!window.Peer||!NET.peer||!p||p[self]!==NET.peer.id||Object.keys(p).length<2){
+      if(active)stop();
+      return;
+    }
+    const own=meters.get(me());
+    peers=p;lobbySeat=seat;active=true;
+    // Remap connections by peer id when seats are swapped or randomly drawn.
+    // No interrupted call or second microphone prompt on the first deal.
+    const kept=[];
+    for(const [a,ln] of [...lines]){
+      const dest=seatOf(ln.call.peer);
+      if(!here(dest)){drop(a);continue}
+      kept.push([dest,ln,meters.get(a)]);
+    }
+    lines.clear();meters.clear();heard.clear();talking.clear();
+    for(const [dest,ln,m] of kept){
+      ln.seat=dest;lines.set(dest,ln);if(m)meters.set(dest,m);
+    }
+    if(mic&&own)meters.set(me(),own);
+    paint();
     for(const c of waiting.splice(0))answer(c);
     for(const a in peers)if(+a>me()&&!lines.has(+a))dial(+a);
     if(!timer)timer=setInterval(listen,150);
-    paint();
+  }
+  function lobby(p){
+    if($('#lobby').hidden)return;
+    const seat=Object.keys(p||{}).find(a=>p[a]===NET.peer?.id);
+    connect(seat===undefined?null:p,+seat);
+  }
+  function start(p){
+    connect(p,null);
+    if(active&&on)announce();
   }
   function stop(){
-    if(!active&&!mic)return;
-    active=false;waiting.length=0;
+    session++;request=null;active=false;peers={};lobbySeat=null;
+    for(const c of waiting.splice(0)){try{c.close()}catch(_){}}
     for(const a of [...lines.keys()])drop(a);
-    if(mic){mic.stop();mic=null}
-    on=false;meters.clear();talking.clear();clearInterval(timer);timer=0;
+    if(mic){mic.stop();mic=null;audioMode('playback')}
+    on=false;meters.clear();heard.clear();talking.clear();clearInterval(timer);timer=0;
     Sound.duck(false);paint();
   }
   // someone left the table: their line goes; once nobody else is left, voice ends
@@ -77,14 +133,7 @@ const VC=(()=>{
     if(Object.keys(peers).filter(a=>+a===me()||here(+a)).length<2)stop();else paint();
   }
   // who can be called changed (a spectator came or went): lines to those gone drop, new ones are called (the lower number calls)
-  function update(p){
-    if(!active){start(p);return}
-    peers=p;
-    // a line to a connection that is gone (the person dropped and came back under a new name) goes, a new one is made
-    for(const [a,ln] of [...lines])if(!here(a)||ln.call.peer!==peers[a])drop(a);
-    for(const a in peers)if(+a>me()&&!lines.has(+a))dial(+a);
-    paint();
-  }
+  function update(p){connect(p,null)}
   function setMuted(ids){
     muted=new Set(ids);
     for(const [a,ln] of lines)if(ln.audio)ln.audio.muted=muted.has(a);
@@ -92,32 +141,66 @@ const VC=(()=>{
   }
   // the host switched this spectator's voice off (or on again): the microphone goes quiet and stays so
   function lock(off){
-    locked=off;
+    locked=off;if(off)request=null;
     if(off&&mic){on=false;mic.enabled=false;Sound.duck(false)}
     paint();
     if(off)setMsg('房主关闭了你的语音',true);
   }
-  function swap(call,t){try{const sd=call.peerConnection&&call.peerConnection.getSenders().find(x=>!x.track||x.track.kind==='audio');if(sd)sd.replaceTrack(t)}catch(_){}}
+  async function swap(ln,t){
+    try{
+      const sender=ln.call.peerConnection?.getSenders().find(x=>!x.track||x.track.kind==='audio');
+      if(!sender)throw Error('No sender');
+      await sender.replaceTrack(t);
+    }catch(_){
+      // Force a fresh negotiation with the new track instead of showing
+      // a working microphone while the remote side still hears silence.
+      const a=ln.seat;
+      if(lines.get(a)===ln){drop(a);retry(a)}
+    }
+  }
+  function announce(){
+    if(lobbySeat!==null)return;
+    if(isHost()){NET.mics[me()]=on;broadcast({t:'mics',m:NET.mics})}
+    else if(NET.hostConn?.open)NET.hostConn.send({t:'mic',on});
+  }
+  function ended(t){
+    if(mic!==t)return;
+    on=false;mic=null;meters.delete(me());Sound.duck(false);audioMode('playback');
+    const silent=track();
+    for(const ln of lines.values())swap(ln,silent);
+    announce();paint();notice('麦克风已中断，点「连麦」重新连接');
+  }
   async function toggle(){
-    if(!active)return;
-    if(locked){setMsg('房主关闭了你的语音',true);return}
+    if(!active){notice('房主和朋友都入座后就能连麦');return}
+    if(locked){notice('房主关闭了你的语音');return}
+    if(request)return;
+    wake();
     if(!mic){
+      const token=request={};paint();
       try{
-        // an iPad plays the page like a media app; to listen to the microphone it has to switch to a call
-        try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(_){}
+        audioMode('play-and-record');
         const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-        if(!active){st.getTracks().forEach(t=>t.stop());return}
-        mic=st.getAudioTracks()[0];
-        for(const ln of lines.values())swap(ln.call,mic);
+        if(request!==token||!active||locked){st.getTracks().forEach(t=>t.stop());return}
+        const t=st.getAudioTracks()[0];
+        if(!t||t.readyState==='ended')throw Error('No live microphone');
+        mic=t;on=true;
+        t.addEventListener('ended',()=>ended(t),{once:true});
         meter(me(),st);
-      }catch(_){setMsg('麦克风没有打开，请在浏览器设置里允许这个网页使用麦克风',true);return}
-      on=true;
+        for(const ln of lines.values())swap(ln,t);
+        for(const a in peers)if(+a>me()&&!lines.has(+a))dial(+a);
+      }catch(error){
+        if(request!==token)return;
+        document.dispatchEvent(new Event('guandan:mic-denied'));
+        notice(error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点「连麦」':'麦克风暂不可用，请检查设备后重新连麦');
+        return;
+      }finally{
+        if(request===token)request=null;
+        if(!mic&&!request)audioMode('playback');
+        paint();
+      }
     }else on=!on;
     mic.enabled=on;
-    Sound.duck(on);
-    if(isHost()){NET.mics[me()]=on;broadcast({t:'mics',m:NET.mics})}
-    else if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send({t:'mic',on});
-    paint();
+    Sound.duck(on);announce();paint();wake();
   }
   // a speaker shows while the sound on someone's line (or your own microphone) is loud enough, and for a moment after
   function listen(){
@@ -132,8 +215,14 @@ const VC=(()=>{
     if(changed)paint();
   }
   function paint(){
-    const b=$('#micBtn');
-    b.hidden=!active;b.classList.toggle('on',on);b.textContent=locked?'语音已关':on?'开麦':'闭麦';b.setAttribute('aria-pressed',on);b.classList.toggle('off',locked);
+    for(const id of ['micBtn','optionMic','lobbyMic']){
+      const b=$('#'+id);
+      if(id!=='lobbyMic')b.hidden=!active||lobbySeat!==null;
+      b.classList.toggle('on',on);b.classList.toggle('off',locked);
+      b.textContent=locked?'禁麦':request?'稍候':on?'静音':'连麦';
+      b.setAttribute('aria-pressed',on);b.disabled=!!request;
+      b.title=locked?'房主已关闭你的语音':on?'麦克风已开启，点此静音':'点此连麦，房间里的人都能听到你';
+    }
     if(typeof syncPauseMic==='function')syncPauseMic();
     paintSpecs();
     for(let q=0;q<4;q++){
@@ -157,5 +246,5 @@ const VC=(()=>{
     if(ac&&ac.state!=='running')try{ac.resume().catch(()=>{})}catch(_){}
     for(const ln of lines.values())if(ln.audio&&ln.audio.paused)ln.audio.play().catch(()=>{});
   }
-  return {spk:SPK,start,update,stop,prune,incoming,toggle,wake,paint,setMuted,lock,info:()=>({active,me:me(),peers,lines:[...lines.keys()],muted:[...muted],locked,on})};
+  return {spk:SPK,lobby,start,update,stop,prune,incoming,toggle,wake,paint,setMuted,lock,info:()=>({active,me:me(),peers,lines:[...lines.keys()],muted:[...muted],locked,on})};
 })();

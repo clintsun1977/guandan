@@ -29,10 +29,10 @@
 /* while it is open the header rises above the play buttons, which on a short screen reach up beside it */
 .bar:has(.optmenu:not([hidden])){z-index:30}
 #pauseBtn.on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700}
-/* voice (online only): 开麦 lit gold while your microphone is on; beside each person's name a bouncing speaker while
+/* voice (online only): 静音 lit gold while your microphone is on; beside each person's name a bouncing speaker while
    they talk, or a grey 闭麦 while their microphone is off */
-#micBtn.on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700;opacity:1}
-#micBtn.on::before{background:var(--on-gold)}
+:is(#micBtn,#optionMic,#lobbyMic).on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700;opacity:1}
+:is(#micBtn,#optionMic,#lobbyMic).on::before{background:var(--on-gold)}
 .vc{display:none;align-items:center;flex:none}
 .vc.talk{display:inline-flex}
 .vc svg{width:1.05em;height:1.05em;fill:var(--gold);display:none}
@@ -86,3 +86,6 @@ html.phone .tribpop{left:auto;right:0}
 /* a watcher's screen: the players' plates are wider, the microphone mark has its own room at the right end and does not meet the name */
 body.spec .seat .who{padding-right:32px}
 body.spec #mebar .meinfo{padding-right:34px}
+
+#lobbyMic{align-self:center;white-space:nowrap;font-size:16px;padding:5px 12px;border-color:var(--gold)}
+@media(max-height:500px){#lobbyMic{font-size:14px;padding:2px 9px}}

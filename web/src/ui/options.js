@@ -32,7 +32,7 @@ document.addEventListener('click',()=>{
 // coming back to the page (after switching apps or unlocking the iPad) wakes the sound up again where allowed
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)return;
-  Sound.wake();
+  Sound.wake();VC.wake();
   // and its line to the matching server, if it dropped meanwhile, is put back now (connection.js)
   signalBack(NET.peer);
   // a page that was out of sight may not have heard the others' hellos meanwhile: it gives them a fresh 20 seconds
@@ -41,7 +41,7 @@ document.addEventListener('visibilitychange',()=>{
   for(const v of NET.conns.values())v.seen=Date.now();
 });
 $('#quitBtn').onclick=askQuit;
-$('#micBtn').onclick=()=>VC.toggle();
+$('#micBtn').onclick=$('#optionMic').onclick=$('#lobbyMic').onclick=()=>VC.toggle();
 $('#pauseBtn').onclick=()=>{if(G&&G.phase!=='start'&&!(G.paused&&G.pausedBy!==0))act({k:'pause',on:!G.paused,p:toAbs(0)})};
 function clearPicked(){if(sel.size){sel=new Set();hintIdx=0;sfIdx=0;renderHand()}}
 $('#table').addEventListener('click',e=>{if(e.target.closest('.who,.btn'))return;clearPicked()});

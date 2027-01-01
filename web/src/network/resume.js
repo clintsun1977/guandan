@@ -158,7 +158,7 @@ function hostOnClose(conn,how='drop'){
     NET.specs.delete(conn.peer);delete NET.mics[sp.sid];
     if(NET.swap&&NET.swap.sid===sp.sid&&!NET.swapIn)NET.swap=null;
     if(NET.started)setMsg(`${sp.name} 离开了观战`);
-    broadcastPeers();broadcast({t:'mics',m:NET.mics});syncRoomOpt();
+    if(NET.started){broadcastPeers();broadcast({t:'mics',m:NET.mics})}syncRoomOpt();
     return;
   }
   const info=NET.conns.get(conn.peer);if(!info)return;

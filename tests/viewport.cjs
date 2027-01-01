@@ -35,7 +35,7 @@ const sizes=[[320,568],[375,667],[390,844],[430,932],[500,280],[560,315],[568,32
       await resize(...size);
       for(const mode of ['solo','host','join']){
         await evaluate(`setMode('${mode}');if($('#privacyDialog').open)$('#privacyAccept').click();if(lobbyMode!=='join'){myDir='S';renderLobby()}`);
-        await check(size+' '+mode,'.lobby-box,.seat-btn,.mode-btn,#sitBtn,.lobby-testbox,#nick,#roomInfo,#joinPad,.rule-btn,#privacyLobby,.lobby-status');
+        await check(size+' '+mode,'.lobby-box,.seat-btn,.mode-btn,#sitBtn,.lobby-testbox,#nick,#roomInfo,#lobbyMic,#joinPad,.rule-btn,#privacyLobby,.lobby-status');
       }
       await evaluate("$('#privacyLobby').click()");
       await check(size+' privacy','#privacyDialog');
@@ -48,9 +48,17 @@ const sizes=[[320,568],[375,667],[390,844],[430,932],[500,280],[560,315],[568,32
     }
     await evaluate("setMode('solo');myDir='S';renderLobby();$('#sitBtn').click();finishDeal()");
     assert.equal(await evaluate("G.hands[0].length"),27);
+    // Include both in-game controls in the narrowest layout, without any microphone access.
+    await evaluate("$('#micBtn').hidden=$('#optionMic').hidden=false");
+
     for(const size of sizes){
       await resize(...size);
+      await evaluate("placeSideTools()");
       await check(size+' table','#app,.bar .link,.meinfo,#myName,#mebar .link,.seat .who,#hand .card,#btns .btn,#readyBtn');
+      assert(await evaluate("(()=>{const b=$('#micBtn'),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b})()"),size+' mic must be tappable');
+      await evaluate("$('#optBtn').click()");
+      await check(size+' mic in options','#optionMic');
+      await evaluate("$('#optBtn').click()");
     }
     assert.equal(await evaluate("localStorage.getItem('guandan-lastError')"),null);
     console.log('Viewport checks passed');

@@ -7,3 +7,4 @@
 #privacyDialog a,#privacyDialog strong{color:var(--gold)}
 #privacyDialog .privacy-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 #privacyDialog .btn{font-size:16px;padding:10px 14px}
+#privacyMemory{font-size:15px;color:var(--muted)}

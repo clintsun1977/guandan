@@ -101,19 +101,27 @@ function localPeers(){
       await tab.evaluate("$('#nick').value='"+name+"'");
     }
     const [host,north,west,spec,solo]=tabs,room=tabs.slice(0,4);
+    const consent="localStorage.getItem('guandan-online-consent')";
+    await host.evaluate("$('#privacyLobby').click();$('#privacyCancel').click()");
+    assert.equal(await host.evaluate(consent),null);
     await host.evaluate("setMode('host')");
     assert.equal(await host.evaluate("$('#privacyDialog').open&&!NET.peer"),true);
     await host.evaluate("$('#privacyCancel').click()");
     assert.equal(await host.evaluate("!$('#privacyDialog').open&&!NET.peer&&lobbyMode==='solo'"),true);
+    assert.equal(await host.evaluate(consent),null);
+    await north.evaluate("setMode('join');$('#roomCode').value='1234';$('#joinBtn').click()");
+    assert.equal(await north.evaluate("$('#privacyDialog').open&&$('#joinPad').hidden&&!NET.peer"),true);
+    await north.evaluate("$('#privacyCancel').click()");
+    assert.equal(await north.evaluate("!$('#joinPad').hidden&&!NET.peer"),true);
+    assert.equal(await north.evaluate(consent),null);
     await host.evaluate("setMode('host');$('#privacyAccept').click()");
+    assert.equal(await host.evaluate(consent),'rounds-nick-room-v1');
     await wait(host,'NET.peerOpen');
     const code=await host.evaluate("Object.assign(RULES,{aFail:'once',bot:'danmcai-reason',prepSec:30,playMode:'20+60'});$('.seat-btn[data-seat=E]').click();NET.code");
     for(const [i,tab] of [[1,north],[2,west]]){
       await tab.evaluate("setMode('join');$('#roomCode').value='"+code+"';$('#joinBtn').click()");
-      assert.equal(await tab.evaluate("$('#privacyDialog').open&&$('#joinPad').hidden&&!NET.peer"),true);
-      await tab.evaluate("$('#privacyCancel').click()");
-      assert.equal(await tab.evaluate("!$('#joinPad').hidden&&!NET.peer"),true);
-      await tab.evaluate("$('#joinBtn').click();$('#privacyAccept').click()");
+      // These tabs share the same browser profile and origin.
+      assert.equal(await tab.evaluate("!$('#privacyDialog').open&&Privacy.accepted()"),true);
       await wait(tab,'NET.lobby.E && NET.hostConn.open');
       await tab.evaluate("$('.seat-btn[data-seat="+dirs[i]+"]').click()");
       await wait(tab,"myDir==='"+dirs[i]+"'");
@@ -170,6 +178,20 @@ function localPeers(){
     }
     await wait(spec,'VC.info().locked');
     assert.equal(await spec.evaluate("!Privacy.accepted()&&!$('#privacyDialog').open"),true);
+    // A new tab, no return ticket, and a new build. Simply opening the game
+    // must not flush old records. The first online action uses the saved choice.
+    const reopened=await browser.page();
+    await reopened.send('Page.navigate',{url});
+    await wait(reopened,"location.protocol==='http:' && APP_HASH==='"+current.hash+"' && G.phase==='start'");
+    assert.equal(await reopened.evaluate("!Privacy.accepted()&&!$('#privacyDialog').open"),true);
+    await reopened.evaluate("openRoom=()=>{};setMode('host')");
+    assert.equal(await reopened.evaluate("Privacy.accepted()&&!$('#privacyDialog').open&&lobbyMode==='host'"),true);
+    await reopened.evaluate("setMode('solo');$('#privacyLobby').click()");
+    assert.equal(await reopened.evaluate("!$('#privacyForget').hidden"),true);
+    await reopened.evaluate("$('#privacyForget').click();$('#privacyCancel').click();setMode('host')");
+    assert.equal(await reopened.evaluate(consent),null);
+    assert.equal(await reopened.evaluate("!Privacy.accepted()&&$('#privacyDialog').open"),true);
+    await reopened.evaluate("$('#privacyCancel').click()");
     await spec.evaluate("$('#wantBtn').click()");
     assert.equal(await spec.evaluate("$('#privacyDialog').open&&!$('#wantBtn').disabled"),true);
     await spec.evaluate("$('#privacyCancel').click()");

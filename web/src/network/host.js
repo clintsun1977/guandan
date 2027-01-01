@@ -1,5 +1,5 @@
 function leaveNet(){
-  VC.stop();
+  VC.stop();NET.mics={};
   try{NET.peer&&NET.peer.destroy()}catch(_){}
   NET.peer=null;NET.peerOpen=false;NET.hostConn=null;NET.refused=false;NET.specList=[];NET.swap=null;NET.swapIn=null;NET.swapInfo=null;NET.conns=new Map();NET.specs=new Map();NET.watching=false;NET.inbox=[];
 }
@@ -60,7 +60,19 @@ function broadcast(msg){
   // spectators get the moves (once they have been sent the table) and the goodbye
   if(['evt','bye','mics','vpeers','vmuted','specs','emote'].includes(msg.t))for(const v of NET.specs.values())if(v.conn.open&&(v.ready||msg.t==='bye'))v.conn.send(msg);
 }
-function broadcastLobby(){for(const v of NET.conns.values())if(v.conn.open)v.conn.send({t:'lobby',seats:NET.lobby,you:v.dir,rules:RULES,ver:VERSION})}
+function broadcastLobby(){
+  // Only seated players share voice before the deal. The seat numbers can
+  // still change, so VC keeps existing audio lines by connection identity.
+  const peers={};
+  if(myDir&&NET.peer){
+    peers[0]=NET.peer.id;
+    for(const v of NET.conns.values())if(v.dir&&v.conn.open)peers[absOf(v.dir,myDir)]=v.conn.peer;
+  }
+  for(const v of NET.conns.values())if(v.conn.open)v.conn.send({
+    t:'lobby',seats:NET.lobby,you:v.dir,rules:RULES,ver:VERSION,voice:v.dir?peers:null
+  });
+  VC.lobby(peers);
+}
 function hostOnData(conn,d){
   if(d&&d.t==='update-ready'){AppUpdates.reply(conn,d);return}
   const sp=NET.specs.get(conn.peer);
