@@ -1,4 +1,4 @@
-/* Opposite the permanent hat, outside the name's line box and below the clock. */
+/* Left of the seasonal hat, outside the name's line box and below the clock. */
 .holiday-pin{
   position:absolute;left:-5px;bottom:calc(100% - 5px);z-index:5;pointer-events:none;
   display:grid;place-items:center;rotate:-12deg;width:23px;height:23px;

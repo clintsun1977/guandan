@@ -5,32 +5,39 @@ const HolidayFX=(()=>{
   const ease=x=>1-(1-clamp(x))**3;
   const paths=new Map();
   // Reuse just the fixed illustrations. Particle positions and text never enter this cache.
-  function play(item,variant,owner,preview=false){
+  function play(item,variant,owner,mode='emote'){
+    const preview=mode==='preview',ambient=mode==='ambient',badge=mode==='badge',compact=preview||badge;
     const {scene,accent,gold,icon,phrase}=item,quiet=scene==='quiet';
     const root=document.createElement('div'),canvas=document.createElement('canvas'),c=canvas.getContext('2d');
     root.className='holiday-fx';root.dataset.scene=scene;root.setAttribute('aria-hidden','true');
     root.style.setProperty('--holiday-gold',gold);
     root.append(canvas);
-    if(phrase&&!preview){
+    if(phrase&&mode==='emote'){
       const text=document.createElement('strong');
       text.textContent=phrase;root.append(text);
     }
     owner.append(root);
-    if(!c)return()=>root.remove();
+    if(!c){root.remove();return()=>{}}
     const still=preview||matchMedia('(prefers-reduced-motion: reduce)').matches;
     const light=navigator.hardwareConcurrency<=4;
     // Keep previews consistent and independent of the deck shuffle.
     let seed=preview?2027:Math.floor(performance.now()*1000);
     const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     const dots=Array.from({length:light?34:56},()=>({u:random(),v:random(),a:random()*tau}));
-    let w,h,X,Y,R,t,frameId,floor,last=-100;
+    let w,h,X,Y,R,t,frameId,floor,last=-100,clearZones;
     function size(){
-      w=preview?296:Math.max(1,innerWidth);h=preview?164:Math.max(1,innerHeight);
-      const dpr=preview?1:Math.min(devicePixelRatio,2,Math.sqrt((light?850000:1600000)/(w*h)));
+      w=compact?296:Math.max(1,innerWidth);h=compact?164:Math.max(1,innerHeight);
+      const dpr=compact?1:Math.min(devicePixelRatio,2,Math.sqrt((light?850000:1600000)/(w*h)));
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
       c.scale(dpr,dpr);c.lineCap=c.lineJoin='round';
       X=w/2;
-      if(preview){Y=h/2;R=53;return}
+      if(compact){Y=h/2;R=53;return}
+      if(ambient){
+        // Cache once per viewport size. Keep the falling decorations off names and controls.
+        clearZones=Array.from(document.querySelectorAll('.seat .who,#mebar .meinfo,#deckBtn,.bar .acts'),
+          el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+        return;
+      }
       // Leave room for the player's name, the two decorations and the hand below them.
       const plate=document.querySelector('#mebar .meinfo').getBoundingClientRect();
       floor=plate.top>h*.34?Math.min(plate.top-26,h*.78):h*.74;
@@ -41,7 +48,15 @@ const HolidayFX=(()=>{
       root.style.setProperty('--holiday-r',R+'px');
     }
     function coverage(x,y){
-      if(preview)return 1;
+      if(compact)return 1;
+      if(ambient){
+        let alpha=(.12+.73*clamp((Math.abs(x-X)/w-.17)*5))*clamp(y/110)*clamp((h-y)/132);
+        for(const r of clearZones){
+          const distance=Math.max(r.left-x,x-r.right,r.top-y,y-r.bottom);
+          alpha*=clamp((distance-8)/33);
+        }
+        return alpha;
+      }
       const edges=clamp(Math.hypot(x-X,y-Y)/R-.5);
       return (.18+.82*edges)*(1-.8*clamp((y-floor+28)/75));
     }
@@ -186,9 +201,9 @@ const HolidayFX=(()=>{
     }
     // A moving field behind the greeting. Slow white flowers are used for days of remembrance.
     function shower(){
-      const spooky=scene==='halloween',up=scene==='lantern'||spooky,snow=scene==='snow',gift=scene==='gift';
+      const spooky=scene==='halloween',up=scene==='lantern'||spooky||(ambient&&scene==='moon'),snow=scene==='snow',gift=scene==='gift';
       const count=quiet?13:up?17:gift?23:snow?dots.length:32;
-      const unit=Math.min(1.28,Math.max(.68,w/950));
+      const unit=Math.min(1.28,Math.max(.68,w/950))*(ambient?.77:1);
       for(let i=0;i<count;i++){
         const p=dots[i],q=(p.v+t*(quiet ? .12 : .31+p.u*.16))%1;
         const x=w*((i+.5)/count)+sin(3*t+p.a)*unit*(spooky?66:32),y=(up?1-q:q)*(h+110)-55;
@@ -202,11 +217,13 @@ const HolidayFX=(()=>{
           else if(snow)crystal(i%2?accent:'#fff');
           else if(gift)parcel(i%2?accent:'#e93750');
           else if(scene==='maple')leaf(i%3?accent:'#fc5b28');
+          else if(scene==='river')flower(i%2?'#ff96aa':'#fff6d7');
           else flower(quiet?'#e4efef':i%2?accent:gold);
         });
         if(gift)star(x+20*s,y-22*s,6*s,gold);
       }
       c.globalAlpha=1;
+      if(ambient)return;
       if(!quiet)orbit(13,R*.72);
       emblem(X,Y,R*(quiet ? .46 : .75));
     }
@@ -330,14 +347,16 @@ const HolidayFX=(()=>{
       snow:[shower,reveal],gift:[shower,reveal],moon:[night,night],river:[river,river],
       halloween:[shower,pumpkin],easter:[shower,hatch],quiet:[shower,candle]
     };
-    const render=scenes[scene]?.[variant]||shower;
+    const render=ambient?shower:scenes[scene]?.[variant]||shower;
     const start=performance.now();
     function frame(now){
-      if((!preview&&!root.isConnected)||now-start>3350)return;
+      if(!preview&&!root.isConnected)return;
+      if(!ambient&&now-start>(badge?1550:3350))return;
       if(!still)frameId=requestAnimationFrame(frame);
-      if(now-last<(light?32:15))return;
+      if(now-last<(light||ambient?32:15))return;
       last=now;t=still?1.68:Math.max(0,(now-start)/1000);
-      if(w!==innerWidth||h!==innerHeight)size();
+      if(badge)t=Math.min(t+.4,1.9);
+      if(!w||(!compact&&(w!==innerWidth||h!==innerHeight)))size();
       c.clearRect(0,0,w,h);
       render();
     }

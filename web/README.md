@@ -26,9 +26,9 @@
 | `social/` | 表情：送礼物、表情、快捷语，联机经房主转发，电脑回礼（`emotes.js`，引用 guandanai） |
 | `app/` | 启动：恢复热更新状态（`boot.js`）、主入口（`main.js`） |
 
-节日装饰在 `styles/festive.css` 和 `effects/new-year.js`。2027 彩蛋常驻，每个浏览器首次正式开局显示一次带金色流光的祝福。对局中连续点“掼蛋”七次，四顶帽子一起弹跳并掉落带光尾的金星。打 A 通关时，金色 2027 在烟花里逐字亮起。新年表情在 `social/emotes.js`，包括全屏烟花、送红包时的全屏红包雨和画面中央的双杯碰杯动画。观众也可发送，房主按实际连接分配发送者身份并限流。
+节日装饰在 `styles/festive.css` 和 `effects/new-year.js`。每场第一局在洗牌时显示当期节日祝福，结局动画和结算卡也使用当期主题。无活动时，开局回到「2027，好牌常来」，打 A 通关时金色 2027 在烟花里逐字亮起。对局中连续点“掼蛋”七次，四家挂件或名牌一起弹跳并掉落金星。圣诞帽只在圣诞节的 15 天活动期内出现。新年表情在 `social/emotes.js`，包括全屏烟花、送红包时的全屏红包雨和画面中央的双杯碰杯动画。观众也可发送，房主按实际连接分配发送者身份并限流。
 
-[节日限定](../docs/holidays.md)按多伦多日期切换。`effects/holiday-dates.js` 计算节日和生效窗口，`effects/holidays.js` 定义昵称装饰、两款限定表情与结算卡片，`effects/holiday-fx.js` 绘制预览和全屏动画。样式在 `styles/holidays.css` 和 `styles/holiday-fx.css`。新增主题时同步更新日期规则、主题表和 `tests/holiday-dates.cjs` 的基准日期。浏览器回归见 `tests/holidays.cjs` 和 `tests/spectator-emotes.cjs`。
+[节日限定](../docs/holidays.md)按多伦多日期切换。`effects/holiday-dates.js` 计算节日和生效窗口，`effects/holidays.js` 定义开局祝福、昵称装饰、两款限定表情与结算寄语，`effects/holiday-fx.js` 绘制预览和全屏动画。样式在 `styles/holidays.css`、`styles/holiday-fx.css` 和 `styles/holiday-frames.css`。同日多节时，房主在开场事件中附带轮换序号 `holidayOffset`，快照保留该序号，确保重连或观战时四家主题一致。新增主题时同步更新日期规则、主题表和 `tests/holiday-dates.cjs` 的基准日期。浏览器回归见 `tests/holidays.cjs` 和 `tests/spectator-emotes.cjs`。
 
 `app/updates.js` 每分钟检查构建生成的 `version.json`。检测到更新后，等当前局结算动画完成，房主收到所有在座玩家和观众已保存的确认后才通知刷新。有人无法保存或 20 秒内没确认时推迟更新。单人模式同样等结算，训练模式不自动刷新。
 

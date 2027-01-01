@@ -544,7 +544,7 @@ const Emotes=(()=>{
   // Small stills are rendered once, only when the holiday tab is actually visited.
   let previews=[];
   function drawPreviews(){
-    for(const [e,el] of previews)HolidayFX.play(e.theme,e.variant,el,true);
+    for(const [e,el] of previews)HolidayFX.play(e.theme,e.variant,el,'preview');
     previews=[];
   }
   function holidayPanel(active){

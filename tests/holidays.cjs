@@ -5,6 +5,8 @@ const startBrowser=require('./browser-session.cjs');
 function clock(){
   const NativeDate=Date;
   let offset=0;
+  // Players who saw the old one-time welcome should still be greeted in every match.
+  localStorage.setItem('guandan-newyear-welcome-2027','1');
   window.setGameDate=iso=>{
     offset=NativeDate.parse(iso)-NativeDate.now();
     document.dispatchEvent(new Event('visibilitychange'));
@@ -27,10 +29,9 @@ function clock(){
       if(await evaluate("typeof setGameDate==='function'&&typeof Emotes==='object'&&G?.phase==='start'").catch(()=>false))break;
       await b.delay(100);
     }
-    await evaluate(`
-      myNick='小西';myDir='S';$('#lobby').hidden=true;
-      resetGame();Object.assign(G,{phase:'prep',round:1});render()
-    `);
+    const startMatch=()=>evaluate("resetGame();Object.assign(G,{phase:'prep',round:1});render()");
+    await evaluate("myNick='小西';myDir='S';$('#lobby').hidden=true");
+    await startMatch();
     const before=await evaluate('JSON.stringify(G)');
     const date=iso=>evaluate(`setGameDate('${iso}')`);
     const count=selector=>evaluate(`document.querySelectorAll('${selector}').length`);
@@ -40,17 +41,21 @@ function clock(){
       const hat=getComputedStyle(el,'::after');
       return hat.content!=='none' && hat.backgroundImage!=='none';
     }).length`);
-    const pins=()=>evaluate(`['#mebar','#seat1','#seat2','#seat3'].map(selector=>{
-      const el=$(selector);
-      const pin=el.querySelector('.holiday-pin');
-      return pin?.offsetWidth>0&&getComputedStyle(pin).pointerEvents==='none'?pin.dataset.holiday:null;
-    })`);
+    async function checkTheme(id=null,scene=null){
+      const plates=await evaluate(`[...document.querySelectorAll('.seat .who,#mebar .meinfo')].map(plate=>{
+        const pin=plate.querySelector('.holiday-pin');
+        return [plate.dataset.holiday,plate.dataset.scene,pin?.dataset.holiday,pin?.dataset.scene,
+          pin?.offsetWidth>0&&getComputedStyle(pin).pointerEvents==='none'];
+      })`);
+      assert.deepEqual(plates,Array(4).fill([id,scene,id,scene,!!id]));
+      assert.equal(await count('.holiday-pin'),id?4:0);
+    }
     const openTab=()=>evaluate(`$('#emoteBtn').click();$('${tab}').click();
       !$('#emotePanel').hidden && !$('#emoteHolidays').hidden && $('${tab}').getAttribute('aria-selected')==='true'`);
     assert.equal(await evaluate('new Date().getDate()'),1); // Shanghai has already entered November.
     assert.equal(await evaluate("HolidayDates.active(new Date()).find(h=>h.id==='halloween').delta"),0);
-    assert.equal(await hats(),4);
-    assert.deepEqual(await pins(),Array(4).fill('halloween'));
+    assert.equal(await hats(),0);
+    await checkTheme('halloween','halloween');
     assert.equal(await openTab(),true);
     for(const id of [first,second])assert.equal(await count(choice(id)),1);
     await evaluate("document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
@@ -82,26 +87,32 @@ function clock(){
     assert.equal(await evaluate(`Emotes.hostEmote(1,'${first}')`),false);
     await date('2027-07-20T12:00:00-04:00');
     assert.equal(await evaluate('HolidayDates.active().length'),0);
-    assert.equal(await count('.holiday-pin'),0);
+    await checkTheme();
     assert.equal(await evaluate(`$('${tab}').hidden && $('#emoteHolidays').hidden`),true);
-    assert.equal(await hats(),4);
+    assert.equal(await hats(),0);
     for(const id of ['e03','e04','g04','p13','p14'])assert.equal(await count('#emotePanel [data-id='+id+']'),1);
     await evaluate("if(!$('#emotePanel').hidden)$('#emoteBtn').click()");
-    await date('2028-07-20T12:00:00-04:00');
-    assert.equal(await evaluate("NewYear.firstRound()"),true);
-    assert.equal(await evaluate("$('.ny-greeting').textContent"),'2027，好牌常来');
-    assert.equal(await evaluate("NewYear.firstRound()"),false);
     await evaluate("for(let i=0;i<7;i++)$('.brand').click()");
     assert.equal(await count('.ny-star[data-drop]'),4);
-    assert.equal(await evaluate("(()=>{const b=document.createElement('div');NewYear.champion(b);return b.querySelector('.ny-victory-year').textContent})()"),'2027');
 
+    // The hat has its own inclusive Christmas window, even while other themes are active.
+    for(const [iso,total] of [['2027-12-17T23:59:30',0],['2027-12-18T00:00:30',4],
+      ['2028-01-01T23:59:30',4],['2028-01-02T00:00:30',0]]){
+      await date(iso+'-05:00');
+      assert.equal(await hats(),total,iso);
+    }
+    await checkTheme('newyear','gift');
+    await date('2027-12-27T12:00:00-05:00');
+    await evaluate('G.round=2;render()');
+    await checkTheme('boxing','gift'); // No exact match today. Boxing Day is closest.
+    await evaluate('G.round=1;render()');
     await date('2027-12-25T12:00:00-05:00');
     const active=await evaluate("HolidayDates.active(new Date()).map(h=>h.id)");
     for(const id of ['christmas','christmaseve','boxing','newyear'])assert.ok(active.includes(id));
-    const decorations=await pins();
-    assert.ok(decorations.every(id=>active.includes(id)));
+    assert.equal(await hats(),4);
+    await checkTheme('christmas','snow');
     await evaluate('NET.off=1;render()');
-    assert.deepEqual(await pins(),decorations.slice(1).concat(decorations[0]));
+    await checkTheme('christmas','snow');
     await evaluate('NET.off=0;render()');
     assert.equal(await openTab(),true);
     for(const id of active)assert.equal(await count(choices+'[data-id^="h-'+id+'-"]'),2);
@@ -153,12 +164,98 @@ function clock(){
     assert.equal(await count('#panel .holiday-result canvas'),1);
     await date('2027-07-01T12:00:00-04:00');
     assert.equal(await count('#panel .holiday-result[data-holiday=party]'),1);
-    await evaluate('G.round++;showResult()');
+    await checkTheme('party','lantern');
+    await evaluate('G.round++;render();showResult()');
     assert.equal(await count('#panel .holiday-result[data-holiday=canada]'),1);
+    await checkTheme('canada','maple');
     assert.equal(await count('.emote-show.'+first),0);
     await date('2027-07-20T12:00:00-04:00');
     assert.equal(await count('#panel .holiday-result'),0);
+    await checkTheme();
+
+    // Only the first round of a regular match has a welcome. Re-rendering cannot repeat it.
+    await evaluate('hideOverlay()');
+    await startMatch();
+    await date('2028-07-20T12:00:00-04:00');
+    assert.equal(await evaluate("G.round=2;NewYear.firstRound()"),false);
+    assert.equal(await evaluate("G.round=1;TEST=true;NewYear.firstRound()"),false);
+    assert.equal(await evaluate("TEST=false;SPEC=true;NewYear.firstRound()"),false);
+    assert.equal(await evaluate("SPEC=false;NewYear.firstRound()"),true);
+    assert.equal(await evaluate("render();NewYear.firstRound()"),false);
+    assert.equal(await count('.ny-greeting'),1);
+    assert.equal(await evaluate("$('.ny-greeting').textContent"),'2027，好牌常来');
+    assert.equal(await evaluate(`(()=>{
+      const b=document.createElement('div');NewYear.champion(b);
+      return b.querySelector('.ny-victory-year').textContent;
+    })()`),'2027');
+
+    // A different date in the same game and a new game on the same date both qualify.
+    await evaluate("$('.ny-greeting').remove()");
+    await date('2027-02-06T12:00:00-05:00');
+    await checkTheme('spring','lantern');
+    for(let match=0;match<2;match++){
+      if(match)await startMatch();
+      assert.equal(await evaluate('NewYear.firstRound()'),true);
+      assert.equal(await evaluate('NewYear.firstRound()'),false);
+      assert.equal(await count('.holiday-greeting'),1);
+      assert.equal(await count('.ny-greeting:not(.holiday-greeting)'),0);
+      const greeting=await evaluate("$('.holiday-greeting[data-holiday=spring]').textContent");
+      const champion=await evaluate(`(()=>{
+        const b=document.createElement('div');NewYear.champion(b);
+        return b.querySelector('.holiday-champion[data-holiday=spring]')&&b.textContent;
+      })()`);
+      assert.match(greeting,/新春开好局，福气满牌桌/);
+      assert.match(champion,/新春大吉，好牌连连/);
+      for(const message of [greeting,champion]){
+        assert.match(message,/春节/);
+        assert.doesNotMatch(message,/2027/);
+      }
+      await evaluate("$('.holiday-greeting').remove()");
+    }
+    // Exercise every real opening, including all five events on the same February Monday.
+    // Each host event must pick one theme that survives seat rotation and a snapshot.
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    await send('Emulation.setDeviceMetricsOverride',{width:320,height:568,deviceScaleFactor:1,mobile:false});
+    const openings=await evaluate(`(()=>{
+      NET.mode='guest';NET.humans=new Set([0,1,2,3]);phoneSwitch();
+      const seen=new Set(),lines=new Set();
+      sessionStorage.removeItem('guandan-holiday-opening');
+      for(let t=Date.UTC(2027,0,1,16);t<Date.UTC(2028,0,1);t+=86400000){
+        const day=new Date(t),today=HolidayDates.active(day).filter(h=>!h.delta);
+        if(!today.length)continue;
+        setGameDate(day.toISOString());
+        for(let i=0;i<today.length;i++){
+          const event=roundEvt(true);event.cutter=1;
+          startRound(event);
+          const id=today[i].id,el=$('.holiday-greeting'),line=el?.querySelector('span')?.textContent;
+          if(el?.dataset.holiday!==id||!line||!el.querySelector('canvas')||el.textContent.includes('2027'))
+            throw Error('Missing holiday opening '+id);
+          const r=el.getBoundingClientRect();
+          if(r.left<0||r.right>innerWidth||el.scrollWidth>el.clientWidth+1)throw Error('Opening overflow '+id);
+          const b=document.createElement('div');NewYear.champion(b);
+          if(b.querySelector('.holiday-champion')?.dataset.holiday!==id||b.querySelector('span')?.textContent===line)
+            throw Error('Mismatched end greeting '+id);
+          if($('#mebar .meinfo').dataset.holiday!==id||getComputedStyle($('#mebar .meinfo')).backgroundImage==='none')
+            throw Error('Missing name frame '+id);
+          if(today.length>1&&(loadSnap(snapG(),1).holidayOffset||0)!==i)throw Error('Lost shared theme '+id);
+          lines.add(line);seen.add(id);
+        }
+      }
+      return [seen.size,lines.size];
+    })()`);
+    assert.deepEqual(openings,[60,60]);
+    // The live victory, loss and draw overlays all switch themes and release the effect on skip.
+    await evaluate("$('.holiday-intro')?.remove();Sound.prefs.sfx=false;window.finished=0");
+    for(const end of ['victory(0,done)','victory(1,done)','tieGame(done)']){
+      await evaluate(`{const done=()=>finished++;${end}}`);
+      assert.equal(await count('.fx-champ .holiday-champion[data-holiday=nye]'),1);
+      assert.equal(await count('.ny-victory-year'),0);
+      await b.delay(860);
+      await evaluate("window.dispatchEvent(new PointerEvent('pointerdown'))");
+      assert.equal(await count('.holiday-backdrop,.fx-champ'),0);
+    }
+    assert.equal(await evaluate('finished'),3);
     assert.equal(await evaluate("localStorage.getItem('guandan-lastError')"),null);
-    console.log('Holidays: Toronto dates, four seats, 120 previews, cooldown and mute, overlap, rollover, results and permanent New Year effects passed');
+    console.log('Holidays: Toronto dates, seasonal hats, shared themes, 120 previews, emotes, results, per-match greetings and victory effects passed');
   }finally{await b.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

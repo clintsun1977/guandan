@@ -113,16 +113,20 @@ function victory(team,done){
   b.style.left=m.left+m.width/2+'px';b.style.top=m.top+m.height*.42+'px';document.body.appendChild(b);
   let over=false;
   const at=(ms,fn)=>setTimeout(()=>{if(!over)fn()},ms);
+  const h=Holidays.spotlight();
+  if(h)Holidays.backdrop(h,bg);
+  if(h||won)NewYear.champion(b,h);
   if(won){
-    NewYear.champion(b);
     Sound.play('victory');at(4000,()=>Sound.play('fanfare'));at(7500,()=>Sound.play('victory'));
-    const W=innerWidth,H=innerHeight;
-    fireworks([...[team,team+2].map(seatPoint),{x:W*.2,y:H*.3},{x:W*.5,y:H*.2},{x:W*.8,y:H*.3}],VICTORY_MS-1500,150);
-    confettiRain(VICTORY_MS-2000);
+    if(!h){
+      const W=innerWidth,H=innerHeight;
+      fireworks([...[team,team+2].map(seatPoint),{x:W*.2,y:H*.3},{x:W*.5,y:H*.2},{x:W*.8,y:H*.3}],VICTORY_MS-1500,150);
+      confettiRain(VICTORY_MS-2000);
+    }
   }else{
     Sound.play('sad');at(4500,()=>Sound.play('lose'));at(8000,()=>Sound.play('sad'));
     $('#app').classList.add('gloom');
-    rain(VICTORY_MS-1500);
+    if(!h)rain(VICTORY_MS-1500);
     at(700,()=>cryAt(0));at(1500,()=>cryAt(2));at(6000,()=>{cryAt(0);cryAt(2)});
   }
   const end=()=>{
@@ -146,11 +150,13 @@ function tieGame(done){
   const b=document.createElement('div');b.className='fx fx-champ tie';
   b.innerHTML='<b>平局</b><span class="hs">🤝</span><small>双方握手言和</small><i>点任意处看结果</i>';
   b.style.left=m.left+m.width/2+'px';b.style.top=m.top+m.height*.42+'px';document.body.appendChild(b);
+  const h=Holidays.spotlight();
+  if(h){Holidays.backdrop(h,bg);Holidays.ribbon(h,b)}
   let over=false;
   const at=(ms,fn)=>setTimeout(()=>{if(!over)fn()},ms);
   Sound.play('ding');at(1800,()=>Sound.play('ding'));at(4200,()=>Sound.play('fanfare'));
   const css=getComputedStyle(document.documentElement),red=css.getPropertyValue('--red-team').trim()||'#d64545',blue=css.getPropertyValue('--blue-team').trim()||'#3a78d8';
-  particles((ps,age)=>{
+  if(!h)particles((ps,age)=>{
     if(age>TIE_MS-2500)return;
     for(const side of [-1,1]){
       for(let i=0;i<2;i++)ps.push({x:side<0?-10:innerWidth+10,y:innerHeight*(.55+Math.random()*.3),vx:-side*(5+Math.random()*6)*innerWidth/900,vy:-(7+Math.random()*7),

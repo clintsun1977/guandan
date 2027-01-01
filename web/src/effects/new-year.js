@@ -1,8 +1,8 @@
 /* Local decorations only. The winner's stars live on the banner so tapping to skip clears them too. */
 const NewYear=(()=>{
-  const YEAR=2027,KEY='guandan-newyear-welcome-2027';
+  const YEAR=2027,greeted=new WeakMap();
   const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let greeted=false,clicks=0,lastClick=0,hatTimer=0;
+  let clicks=0,lastClick=0,hatTimer=0,welcome;
   function removeAfter(el,ms){setTimeout(()=>el.remove(),ms)}
   function sparkle(parent,x,y,dx,dy,delay,drop=false){
     const star=document.createElement('span');star.className='ny-star';
@@ -22,16 +22,26 @@ const NewYear=(()=>{
       sparkle(parent,50+c*46+'%',50+s*45+'%',c*(26+Math.random()*30),s*44-8,delay+(i%5)*95);
     }
   }
-  function greeting(){
-    const toast=document.createElement('div');toast.className='ny-greeting';toast.setAttribute('role','status');
-    toast.textContent=YEAR+'，好牌常来';document.body.appendChild(toast);
-    halo(toast,9,160);
-    removeAfter(toast,2800);
-  }
   function firstRound(){
-    if(greeted||TEST||SPEC||!G||G.round!==1)return false;
-    try{if(localStorage.getItem(KEY))return false;localStorage.setItem(KEY,'1')}catch(_){}
-    greeted=true;greeting();return true;
+    if(TEST||SPEC||!G||G.round!==1)return false;
+    const h=Holidays.spotlight(),key=h?.id||'default';
+    if(greeted.get(G)===key)return false;
+    greeted.set(G,key);
+    welcome?.remove();
+    const toast=document.createElement('div');
+    welcome=toast;
+    toast.className=(h?'holiday-intro':'ny-greeting')+(G.shuffler===2?' across':'');
+    toast.setAttribute('role','status');
+    document.body.appendChild(toast);
+    if(h){
+      Holidays.backdrop(h,toast);
+      Holidays.ribbon(h,toast,true);
+    }else{
+      toast.textContent=YEAR+'，好牌常来';
+      halo(toast,9,160);
+    }
+    setTimeout(()=>{toast.remove();if(welcome===toast)welcome=null},h?3400:2800);
+    return true;
   }
   function hats(){
     const now=Date.now();
@@ -42,14 +52,15 @@ const NewYear=(()=>{
     clearTimeout(hatTimer);document.body.classList.remove('ny-hats');void document.body.offsetWidth;
     document.body.classList.add('ny-hats');
     if(!still())for(const plate of document.querySelectorAll('.seat .who,#mebar .meinfo')){
-      const r=plate.getBoundingClientRect(),x=r.right-9;
+      const r=plate.getBoundingClientRect(),x=plate.querySelector('.holiday-pin')?r.left+7:r.right-9;
       const drift=(x>innerWidth/2?-1:1)*(18+Math.random()*22);
       sparkle(document.body,x+'px',r.top-5+'px',drift,74+Math.random()*28,190,true);
     }
     hatTimer=setTimeout(()=>document.body.classList.remove('ny-hats'),1100);
     return true;
   }
-  function champion(banner){
+  function champion(banner,h=Holidays.spotlight()){
+    if(h){Holidays.ribbon(h,banner);return}
     const year=document.createElement('span');year.className='ny-victory-year';
     for(const [i,digit] of [...String(YEAR)].entries()){
       const num=document.createElement('span');num.className='ny-digit';num.textContent=digit;

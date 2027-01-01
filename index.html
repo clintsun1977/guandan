@@ -2140,7 +2140,7 @@ html.phone .handtools .emote-fab {
   }
 }
 /* Small decorative hats stay attached to the name plates without changing their width. */
-.seat .who::after,#mebar .meinfo::after{content:"";position:absolute;z-index:5;pointer-events:none;
+body.christmas-hats .seat .who::after,body.christmas-hats #mebar .meinfo::after{content:"";position:absolute;z-index:5;pointer-events:none;
   width:29px;height:25px;right:-3px;bottom:calc(100% - 7px);rotate:12deg;
   background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2034'%3E%3Cpath%20d%3D'M6%2027C7%2017%2012%205%2023%205c6%200%2010%207%2011%2015l-7-1c-1-5-3-7-5-7%202%206%203%2011%204%2015Z'%20fill%3D'%23e63e49'%20stroke%3D'%23b62639'%20stroke-width%3D'1.2'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M11%2023c1-7%204-12%208-14'%20fill%3D'none'%20stroke%3D'%23ff8790'%20stroke-width%3D'2.2'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M5%2025c6-2%2015-2%2023%200l-1%206c-7-1-15-1-22%200Z'%20fill%3D'%23fff8ed'%20stroke%3D'%23e0d7cd'%20stroke-width%3D'1.1'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M8%2027h16'%20stroke%3D'white'%20stroke-width%3D'2.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'm32%2015%202%201%203%201v3l1%203-3%201-2%202-2-2-3-1%201-3v-3Z'%20fill%3D'%23fff8ed'%20stroke%3D'%23e0d7cd'%20stroke-width%3D'.8'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
   filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
@@ -2186,7 +2186,10 @@ html:not(.phone) body:not(.test) #mebar .meinfo .vc{bottom:calc(100% + 22px)}
 .ny-victory-year::before,.ny-victory-year::after{content:"✦";position:absolute;top:25%;right:110%;font-size:.48em;
   color:#fff6b4;animation:ny-twinkle 1.65s 1s ease-in-out infinite both}
 .ny-victory-year::after{right:auto;left:110%;animation-delay:1.5s}
-body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{transform-origin:50% 85%;animation:ny-hat 1s ease-in-out}
+body.ny-hats .holiday-pin,body.ny-hats.christmas-hats .seat .who::after,body.ny-hats.christmas-hats #mebar .meinfo::after{
+  transform-origin:50% 85%;animation:ny-hat 1s ease-in-out}
+body.ny-hats :is(.seat .who,#mebar .meinfo):not([data-holiday]){animation:ny-bounce .85s ease-out}
+@keyframes ny-bounce{0%,100%{translate:0 0}24%{translate:0 -5px;rotate:-3deg}55%{translate:0 1px;rotate:2deg}76%{translate:0 -2px}}
 @keyframes ny-greeting{0%{opacity:0;transform:translateY(16px) scale(.76)}13%{transform:translateY(-3px) scale(1.06)}
   21%,79%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-13px) scale(.97)}}
 @keyframes ny-shine{to{background-position:-10% 0}}
@@ -2205,11 +2208,12 @@ body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{transform-orig
 @keyframes ny-hat{0%,100%{rotate:12deg;translate:0 0}22%{rotate:-18deg;translate:0 -5px;scale:1.22}
   48%{rotate:30deg;translate:0 1px;scale:.96}70%{rotate:-6deg;translate:0 -3px;scale:1.1}86%{rotate:17deg}}
 @media(prefers-reduced-motion:reduce){
-  body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{animation:none;filter:drop-shadow(0 0 6px gold)}
+  body.ny-hats .holiday-pin,body.ny-hats.christmas-hats .seat .who::after,body.ny-hats.christmas-hats #mebar .meinfo::after,
+  body.ny-hats :is(.seat .who,#mebar .meinfo):not([data-holiday]){animation:none;filter:drop-shadow(0 0 6px gold)}
   .ny-greeting,.ny-greeting::before,.ny-digit,.ny-victory-year::before,.ny-victory-year::after{animation:none}
   .ny-star{display:none}
 }
-/* Opposite the permanent hat, outside the name's line box and below the clock. */
+/* Left of the seasonal hat, outside the name's line box and below the clock. */
 .holiday-pin{
   position:absolute;left:-5px;bottom:calc(100% - 5px);z-index:5;pointer-events:none;
   display:grid;place-items:center;rotate:-12deg;width:23px;height:23px;
@@ -2332,6 +2336,243 @@ body.test .holiday-result small{font-size:11px}
 }
 @media (prefers-reduced-motion: reduce) {
   .holiday-fx, .holiday-fx strong { animation: none }
+}
+
+/* Opening and match-end scenes use the same artwork as the limited emotes. */
+.holiday-intro {
+  position:fixed; inset:0; z-index:94; pointer-events:none;
+  animation:holiday-fade 3.4s ease both;
+}
+.holiday-backdrop > .holiday-fx,
+.holiday-crest > .holiday-fx { animation:none }
+.holiday-backdrop:not(.holiday-intro) > .holiday-fx { opacity:.92 }
+.holiday-greeting,.holiday-champion {
+  --ribbon: color-mix(in srgb,var(--fest-color) 39%,#061923);
+  --edge: color-mix(in srgb,var(--fest-ink) 76%,var(--fest-color));
+  --art:clamp(88px,14vw,122px);
+  display:grid; align-items:center; gap:3px 0; text-align:left;
+  grid-template-columns:var(--art) auto;
+  padding:10px 26px 10px 2px;
+  position:relative; width:max-content; max-width:calc(100vw - 34px);
+  color:var(--fest-ink); text-shadow:0 2px 3px #0009;
+  border-radius:36px 13px; border:1px solid var(--edge);
+  background:
+    radial-gradient(ellipse at 0 40%,var(--ribbon),transparent 60%),
+    linear-gradient(115deg,#0b2325 10%,#0c2027 73%,var(--ribbon));
+  box-shadow:inset 0 0 0 3px #06131f88,inset 0 0 0 4px color-mix(in srgb,var(--edge) 50%,transparent),
+    0 6px 23px #001b19a8,0 0 28px color-mix(in srgb,var(--fest-color) 26%,transparent);
+  animation:holiday-arrive .64s cubic-bezier(.2,.9,.25,1.15) both;
+}
+.holiday-greeting {
+  position:absolute; z-index:1; left:50%; translate:-50% 0;
+}
+.holiday-crest {
+  position:relative; grid-row:1/3; width:122%; margin-left:-10%;
+  aspect-ratio:296/164; pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent,#000 17%,#000 78%,transparent 90%);
+}
+:is(.holiday-greeting,.holiday-champion)>strong {
+  display:flex; align-items:center; gap:9px; align-self:end;
+  font:700 clamp(14px,2vw,19px)/1.25 var(--font-display); letter-spacing:.12em;
+  white-space:normal; text-wrap:balance;
+}
+:is(.holiday-greeting,.holiday-champion)>strong::after {
+  content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--edge),transparent);
+}
+:is(.holiday-greeting,.holiday-champion)>span {
+  align-self:start; font:900 clamp(18px,2.65vw,28px)/1.35 var(--font-display);
+  letter-spacing:.04em; color:#fff8de; white-space:normal; text-wrap:balance;
+}
+:is(.holiday-greeting,.holiday-champion)[data-scene=lantern] {
+  --ribbon:#be2b20; border-radius:14px;
+  background:linear-gradient(135deg,var(--ribbon),#851321 72%,#b52d25);
+}
+:is(.holiday-greeting,.holiday-champion)[data-scene=moon] { --ribbon:#424a89 }
+:is(.holiday-greeting,.holiday-champion)[data-scene=halloween] { --ribbon:#652b81 }
+:is(.holiday-greeting,.holiday-champion)[data-scene=quiet] { --ribbon:#2c534e; border-radius:12px }
+.fx-champ:has(.holiday-champion) { gap:clamp(10px,2vh,20px) }
+.fx-champ:has(.holiday-champion) b { font-size:clamp(32px,min(8vw,10vh),86px) }
+.fx-rays.holiday-backdrop::before { opacity:.52 }
+.fx-rays.holiday-backdrop[data-scene=quiet]::before { display:none }
+@keyframes holiday-arrive {
+  from{opacity:0; transform:translateY(16px) scale(.84)}
+  to{opacity:1; transform:none}
+}
+@media(max-width:540px),(max-height:560px) {
+  .holiday-greeting,.holiday-champion {
+    --art:clamp(65px,19vw,88px); padding:9px 16px 9px 0; border-radius:23px 10px;
+  }
+  :is(.holiday-greeting,.holiday-champion)>span { font-size:clamp(15px,4.15vw,18px) }
+  :is(.holiday-greeting,.holiday-champion)>strong { font-size:14px }
+}
+/* The horizontal layout has an empty hand area until the first card is dealt. */
+html:not(.phone) :is(.holiday-greeting,.ny-greeting) {
+  top:auto; bottom:clamp(36px,10vh,86px);
+}
+html:not(.phone) .holiday-greeting { max-width:min(57vw,620px) }
+html.phone :is(.holiday-greeting,.ny-greeting) { top:max(165px,26%); }
+html.phone .holiday-intro.across .holiday-greeting,html.phone .ny-greeting.across { top:44% }
+@media(max-height:670px) {
+  html:not(.phone) .holiday-greeting { --art:86px; padding-block:6px }
+  html:not(.phone) .holiday-greeting>span { font-size:18px }
+  html:not(.phone) .holiday-greeting>strong { font-size:14px }
+  html.phone .holiday-intro.across .holiday-greeting,html.phone .ny-greeting.across { top:47% }
+}
+@media(prefers-reduced-motion:reduce) {
+  .holiday-greeting,.holiday-champion,.holiday-intro,
+  .fx-champ:has(.holiday-champion),.fx-champ:has(.holiday-champion) :is(b,.hs),.holiday-backdrop::before { animation:none }
+}
+/* Keep the team's red/blue enamel and the plate's physical size. Only the rim, the inlay
+   and the silhouette change. The outer shadow is reserved for the active player's glow. */
+:where(.seat .who,#mebar .meinfo)[data-holiday] {
+  --rim: var(--fest-ink);
+  --inlay: color-mix(in srgb,var(--rim) 55%,transparent);
+  --bead: color-mix(in srgb,var(--fest-color) 45%,var(--rim));
+  --trim: none;
+  --corners: 10px;
+}
+:is(.seat .who,#mebar .meinfo)[data-holiday] {
+  border-radius: var(--corners);
+  border-color: var(--rim);
+  background:
+    var(--trim),
+    linear-gradient(180deg,#ffffff32,transparent 31%,#16062814 64%,#1a0c294d),
+    var(--team-fill);
+}
+:is(.seat .who,#mebar .meinfo)[data-holiday]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -2px 0 var(--inlay), 0 2px 4px #04182366;
+}
+body:not(.test) :is(.who,.meinfo)[data-holiday] :is(.name,#myName) {
+  text-shadow: 0 1px 2px #2b12287a;
+}
+/* The spectator layout uses black lettering. Lighten the enamel beneath it. */
+body.test :is(.seat .who,#mebar .meinfo)[data-holiday] {
+  background-color: color-mix(in srgb,var(--team-fill) 70%,white);
+}
+
+/* Gilded key fret on a lacquer plaque, with tiny square studs. */
+:is(.who,.meinfo)[data-holiday][data-scene="lantern"] {
+  --corners: 5px;
+  --fret: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 6'><path d='M0 5h9V1H3v2h3m16 2h-9V1h6v2h-3' fill='none' stroke='%23ffdf85' stroke-width='1.1'/></svg>");
+  --trim:
+    var(--fret) center top/22px 6px repeat-x,
+    var(--fret) center bottom/22px 6px repeat-x,
+    linear-gradient(var(--bead) 0 0) left 2px center/2px 38% no-repeat,
+    linear-gradient(var(--bead) 0 0) right 2px center/2px 38% no-repeat;
+}
+:is(.who,.meinfo)[data-holiday="spring"][data-scene] {
+  --rim: #ffd45b;
+  --corners: 5px 11px;
+}
+
+/* Two drifting clouds and small lights across a dark, arched top edge. */
+:is(.who,.meinfo)[data-holiday][data-scene="moon"] {
+  --corners: 18px 18px 6px 6px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 41 10'><path d='M0 10V2q4 -5 10 2q8 -3 10 2H36q4 0 3 4' fill='%23ffdea4'/><path d='M5 6h8q3 1 0 2H8' stroke='%23fffcef' fill='none'/></svg>") left bottom/39% 9px no-repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'><path d='M34 10V1q-4 -2 -8 3q-9 -3 -12 3H4l-3 3' fill='%23fff0bb'/><path d='M29 6h-9' stroke='%23ffbd6c'/></svg>") right bottom/33% 9px no-repeat,
+    radial-gradient(circle at 68% 12%,var(--rim) 1.2px,transparent 1.8px),
+    radial-gradient(circle at 75% 17%,white .8px,transparent 1.4px),
+    linear-gradient(180deg,#291e6d66,transparent 48%);
+}
+:is(.who,.meinfo)[data-holiday="qixi"][data-scene] {
+  --rim: #ffbbdb;
+  --corners: 18px 6px 18px 6px;
+}
+
+/* Overlapping waves edged in jade and gold. */
+:is(.who,.meinfo)[data-holiday][data-scene="river"] {
+  --corners: 7px 7px 17px 17px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 9'><path d='M0 4Q6 -2 12 4T24 4V9H0Z' fill='%23109287' stroke='%23e6ffda'/><path d='M0 7Q6 11 12 6T24 7' fill='none' stroke='%236af2dc' stroke-width='2'/></svg>") center bottom/24px 9px repeat-x,
+    linear-gradient(90deg,transparent,var(--fest-color),transparent) center top 2px/75% 2px no-repeat;
+}
+
+/* Broad leaf-shaped corners, a blossom spray and a pearl rim. */
+:is(.who,.meinfo)[data-holiday][data-scene="flowers"] {
+  --corners: 15px 5px 15px 5px;
+  --blossom: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 14'><path d='M15 9Q10 2 4 6Q8 11 15 9M18 6Q17 1 23 0Q24 4 18 6' fill='%23cdf0a0'/><path d='M15 6C9 1 19 -1 17 6C23 1 24 10 18 8C24 13 15 16 16 10C13 15 8 8 14 8C8 9 10 3 15 6' fill='%23ffe1e9'/><circle cx='16' cy='8' r='1.7' fill='%23f69a3b'/></svg>");
+  --trim:
+    var(--blossom) right -1px bottom -1px/22px 14px no-repeat,
+    radial-gradient(circle,var(--bead) 1px,transparent 1.5px) center 1px/7px 4px repeat-x,
+    radial-gradient(ellipse at 94% 108%,var(--fest-color),transparent 34%),
+    radial-gradient(ellipse at 2% 99%,var(--inlay),transparent 21%);
+}
+
+/* The banner's two narrow white bands flank the name like the Canadian flag. */
+:is(.who,.meinfo)[data-holiday][data-scene="maple"] {
+  --corners: 5px 12px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M10 0L12 4L14 3L13 8L17 5L17 7L20 7L18 11L19 12L13 15L14 17L10 16V20H9V16L5 17L6 15L0 12L2 11L0 7L3 7L4 5L7 8L6 3L8 4Z' fill='%23ef3f32' stroke='%23ffefc2' stroke-width='1.2'/></svg>") right 1px bottom/14px 14px no-repeat,
+    linear-gradient(90deg,#e93427 3px,#fffbea 3px 5px,transparent 5px calc(100% - 5px),#fffbea calc(100% - 5px) calc(100% - 3px),#e93427 calc(100% - 3px));
+}
+
+/* Fresh snow over the rim, with one six-point crystal at the corner. */
+:is(.who,.meinfo)[data-holiday][data-scene="snow"] {
+  --corners: 12px 12px 6px 6px;
+  --frost: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 8'><path d='M0 0H36V4Q31 7 26 4Q24 10 21 5Q14 2 10 5Q5 8 0 4' fill='%23ebfaff'/><path d='M0 4Q5 7 10 5T21 5Q24 10 26 4Q31 7 36 4' fill='none' stroke='%238bdcff'/></svg>");
+  --trim:
+    var(--frost) center top/36px 8px repeat-x,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M7 0V14M1 3L13 11M1 11L13 3M5 2L7 4L9 2M5 12L7 10L9 12' stroke='%23eeffff' stroke-width='1.3' fill='none'/></svg>") right 1px bottom/12px 12px no-repeat,
+    linear-gradient(0deg,#77dbff70,transparent 25%);
+}
+:is(.who,.meinfo)[data-holiday="christmas"][data-scene],
+:is(.who,.meinfo)[data-holiday="christmaseve"][data-scene] {
+  --rim: #ffedbb;
+  --corners: 10px;
+  --candy: repeating-linear-gradient(120deg,#fff7df 0 4px,#db253d 4px 8px,#fff7df 8px 12px,#238945 12px 16px);
+  --trim:
+    var(--candy) center top/100% 4px no-repeat,
+    var(--candy) center bottom/100% 4px no-repeat;
+}
+
+/* Wrapped parcel: fine diagonal print, ribbon and a double-loop bow. */
+:is(.who,.meinfo)[data-holiday][data-scene="gift"] {
+  --corners: 6px 6px 10px 10px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'><path d='M12 7Q-3 10 2 3Q5 -2 12 7Q19 -2 22 3Q27 10 12 7L6 11M12 7L18 11' stroke='%23fff1b5' stroke-width='2' fill='none'/><circle cx='12' cy='7' r='2.7' fill='%23ffb33a'/></svg>") right 0 top -2px/19px 11px no-repeat,
+    linear-gradient(90deg,var(--bead),var(--rim),var(--bead)) right 2px center/3px 100% no-repeat,
+    repeating-linear-gradient(125deg,#ffffff0d 0 3px,transparent 3px 9px);
+}
+
+/* Jack-o'-lantern gold and a silk web above a purple dusk. */
+:is(.who,.meinfo)[data-holiday][data-scene="halloween"] {
+  --rim: #ffab54;
+  --corners: 10px 5px 14px 5px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 21'><path d='M26 0L5 10M26 0L16 20M26 0L10 16M18 0Q19 7 26 8M11 0Q12 13 26 14M4 0Q4 19 26 20' fill='none' stroke='%23fff2df' stroke-opacity='.78' stroke-width='1'/></svg>") right top/24px 19px no-repeat,
+    radial-gradient(ellipse at 105% -12%,#2d104e 7%,transparent 45%),
+    linear-gradient(0deg,#491058bb,transparent 32%);
+}
+
+/* A painted egg's scallops and confetti dots. */
+:is(.who,.meinfo)[data-holiday][data-scene="easter"] {
+  --corners: 18px;
+  --rim: var(--fest-ink);
+  --trim:
+    radial-gradient(circle,var(--rim) 1.2px,transparent 1.6px) center top 2px/9px 4px repeat-x,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 8'><path d='M0 0L9 4L18 0V8H0' fill='%23ffacd3'/><path d='M0 2L9 6L18 2' stroke='%23fff3bf' stroke-width='1.6' fill='none'/></svg>") bottom center/18px 7px repeat-x;
+}
+
+/* Unadorned, brushed silver and a single fine line for commemorations. */
+:is(.who,.meinfo)[data-holiday][data-scene="quiet"] {
+  --corners: 5px;
+  --rim: color-mix(in srgb,var(--fest-color) 35%,#efeee7);
+  --trim:
+    linear-gradient(90deg,transparent,var(--rim),transparent) center bottom 3px/86% 1px no-repeat,
+    linear-gradient(135deg,#fff2,transparent 32%,#10132336);
+}
+
+/* Keep both the turn and shuffle/cut states brighter than any decorative frame. */
+:is(.seat,#mebar).turn :is(.who,.meinfo)[data-holiday],
+:is(.seat .who,#mebar .meinfo)[data-holiday].acting {
+  border-color: #ffeb9a;
+  box-shadow: 0 0 0 2px var(--gold),0 0 14px #ffbf4c91;
 }
 </style>
 </head>
@@ -4401,7 +4642,9 @@ function roundEvt(reset){
   const cutter=!reset&&G.prevOut?toAbs(G.prevOut[0]):Math.random()*4|0;
   let deck=shuffle(makeDeck());
   if(lopsided(deck))deck=shuffle(makeDeck());
-  return{k:'round',reset,deck:deck.map(c=>c.id),cutter,first:Math.random()*4|0};
+  const event={k:'round',reset,deck:deck.map(c=>c.id),cutter,first:Math.random()*4|0};
+  if(reset&&!TEST)event.holidayOffset=Holidays.nextOffset();
+  return event;
 }
 function lopsided(deck){
   for(let h=0;h<4;h++){
@@ -4412,7 +4655,11 @@ function lopsided(deck){
   return false;
 }
 function startRound(e){
-  if(e.reset){resetGame();NET.startDone=true}
+  if(e.reset){
+    resetGame();NET.startDone=true;
+    // Preserve the shared choice when a player or spectator restores a snapshot.
+    if(Number.isSafeInteger(e.holidayOffset)&&e.holidayOffset>0)G.holidayOffset=e.holidayOffset;
+  }
   if(G.paused)setPaused(false);
   G.tok++;
   G.round++;
@@ -4431,8 +4678,8 @@ function startRound(e){
   sel=new Set();
   hideOverlay();
   removeDeck();
-  NewYear.firstRound();
   startShuffle();
+  NewYear.firstRound();
 }
 // the deck travels to whoever is handling it: it is shuffled right in front of the shuffler, slid across to
 // the cutter and cut in front of them, then comes back to the middle to be dealt; their plate glows meanwhile
@@ -7086,16 +7333,20 @@ function victory(team,done){
   b.style.left=m.left+m.width/2+'px';b.style.top=m.top+m.height*.42+'px';document.body.appendChild(b);
   let over=false;
   const at=(ms,fn)=>setTimeout(()=>{if(!over)fn()},ms);
+  const h=Holidays.spotlight();
+  if(h)Holidays.backdrop(h,bg);
+  if(h||won)NewYear.champion(b,h);
   if(won){
-    NewYear.champion(b);
     Sound.play('victory');at(4000,()=>Sound.play('fanfare'));at(7500,()=>Sound.play('victory'));
-    const W=innerWidth,H=innerHeight;
-    fireworks([...[team,team+2].map(seatPoint),{x:W*.2,y:H*.3},{x:W*.5,y:H*.2},{x:W*.8,y:H*.3}],VICTORY_MS-1500,150);
-    confettiRain(VICTORY_MS-2000);
+    if(!h){
+      const W=innerWidth,H=innerHeight;
+      fireworks([...[team,team+2].map(seatPoint),{x:W*.2,y:H*.3},{x:W*.5,y:H*.2},{x:W*.8,y:H*.3}],VICTORY_MS-1500,150);
+      confettiRain(VICTORY_MS-2000);
+    }
   }else{
     Sound.play('sad');at(4500,()=>Sound.play('lose'));at(8000,()=>Sound.play('sad'));
     $('#app').classList.add('gloom');
-    rain(VICTORY_MS-1500);
+    if(!h)rain(VICTORY_MS-1500);
     at(700,()=>cryAt(0));at(1500,()=>cryAt(2));at(6000,()=>{cryAt(0);cryAt(2)});
   }
   const end=()=>{
@@ -7119,11 +7370,13 @@ function tieGame(done){
   const b=document.createElement('div');b.className='fx fx-champ tie';
   b.innerHTML='<b>平局</b><span class="hs">🤝</span><small>双方握手言和</small><i>点任意处看结果</i>';
   b.style.left=m.left+m.width/2+'px';b.style.top=m.top+m.height*.42+'px';document.body.appendChild(b);
+  const h=Holidays.spotlight();
+  if(h){Holidays.backdrop(h,bg);Holidays.ribbon(h,b)}
   let over=false;
   const at=(ms,fn)=>setTimeout(()=>{if(!over)fn()},ms);
   Sound.play('ding');at(1800,()=>Sound.play('ding'));at(4200,()=>Sound.play('fanfare'));
   const css=getComputedStyle(document.documentElement),red=css.getPropertyValue('--red-team').trim()||'#d64545',blue=css.getPropertyValue('--blue-team').trim()||'#3a78d8';
-  particles((ps,age)=>{
+  if(!h)particles((ps,age)=>{
     if(age>TIE_MS-2500)return;
     for(const side of [-1,1]){
       for(let i=0;i<2;i++)ps.push({x:side<0?-10:innerWidth+10,y:innerHeight*(.55+Math.random()*.3),vx:-side*(5+Math.random()*6)*innerWidth/900,vy:-(7+Math.random()*7),
@@ -7277,9 +7530,9 @@ function celebrate(p,place,dbl){
 
 /* Local decorations only. The winner's stars live on the banner so tapping to skip clears them too. */
 const NewYear=(()=>{
-  const YEAR=2027,KEY='guandan-newyear-welcome-2027';
+  const YEAR=2027,greeted=new WeakMap();
   const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let greeted=false,clicks=0,lastClick=0,hatTimer=0;
+  let clicks=0,lastClick=0,hatTimer=0,welcome;
   function removeAfter(el,ms){setTimeout(()=>el.remove(),ms)}
   function sparkle(parent,x,y,dx,dy,delay,drop=false){
     const star=document.createElement('span');star.className='ny-star';
@@ -7299,16 +7552,26 @@ const NewYear=(()=>{
       sparkle(parent,50+c*46+'%',50+s*45+'%',c*(26+Math.random()*30),s*44-8,delay+(i%5)*95);
     }
   }
-  function greeting(){
-    const toast=document.createElement('div');toast.className='ny-greeting';toast.setAttribute('role','status');
-    toast.textContent=YEAR+'，好牌常来';document.body.appendChild(toast);
-    halo(toast,9,160);
-    removeAfter(toast,2800);
-  }
   function firstRound(){
-    if(greeted||TEST||SPEC||!G||G.round!==1)return false;
-    try{if(localStorage.getItem(KEY))return false;localStorage.setItem(KEY,'1')}catch(_){}
-    greeted=true;greeting();return true;
+    if(TEST||SPEC||!G||G.round!==1)return false;
+    const h=Holidays.spotlight(),key=h?.id||'default';
+    if(greeted.get(G)===key)return false;
+    greeted.set(G,key);
+    welcome?.remove();
+    const toast=document.createElement('div');
+    welcome=toast;
+    toast.className=(h?'holiday-intro':'ny-greeting')+(G.shuffler===2?' across':'');
+    toast.setAttribute('role','status');
+    document.body.appendChild(toast);
+    if(h){
+      Holidays.backdrop(h,toast);
+      Holidays.ribbon(h,toast,true);
+    }else{
+      toast.textContent=YEAR+'，好牌常来';
+      halo(toast,9,160);
+    }
+    setTimeout(()=>{toast.remove();if(welcome===toast)welcome=null},h?3400:2800);
+    return true;
   }
   function hats(){
     const now=Date.now();
@@ -7319,14 +7582,15 @@ const NewYear=(()=>{
     clearTimeout(hatTimer);document.body.classList.remove('ny-hats');void document.body.offsetWidth;
     document.body.classList.add('ny-hats');
     if(!still())for(const plate of document.querySelectorAll('.seat .who,#mebar .meinfo')){
-      const r=plate.getBoundingClientRect(),x=r.right-9;
+      const r=plate.getBoundingClientRect(),x=plate.querySelector('.holiday-pin')?r.left+7:r.right-9;
       const drift=(x>innerWidth/2?-1:1)*(18+Math.random()*22);
       sparkle(document.body,x+'px',r.top-5+'px',drift,74+Math.random()*28,190,true);
     }
     hatTimer=setTimeout(()=>document.body.classList.remove('ny-hats'),1100);
     return true;
   }
-  function champion(banner){
+  function champion(banner,h=Holidays.spotlight()){
+    if(h){Holidays.ribbon(h,banner);return}
     const year=document.createElement('span');year.className='ny-victory-year';
     for(const [i,digit] of [...String(YEAR)].entries()){
       const num=document.createElement('span');num.className='ny-digit';num.textContent=digit;
@@ -7509,32 +7773,39 @@ const HolidayFX=(()=>{
   const ease=x=>1-(1-clamp(x))**3;
   const paths=new Map();
   // Reuse just the fixed illustrations. Particle positions and text never enter this cache.
-  function play(item,variant,owner,preview=false){
+  function play(item,variant,owner,mode='emote'){
+    const preview=mode==='preview',ambient=mode==='ambient',badge=mode==='badge',compact=preview||badge;
     const {scene,accent,gold,icon,phrase}=item,quiet=scene==='quiet';
     const root=document.createElement('div'),canvas=document.createElement('canvas'),c=canvas.getContext('2d');
     root.className='holiday-fx';root.dataset.scene=scene;root.setAttribute('aria-hidden','true');
     root.style.setProperty('--holiday-gold',gold);
     root.append(canvas);
-    if(phrase&&!preview){
+    if(phrase&&mode==='emote'){
       const text=document.createElement('strong');
       text.textContent=phrase;root.append(text);
     }
     owner.append(root);
-    if(!c)return()=>root.remove();
+    if(!c){root.remove();return()=>{}}
     const still=preview||matchMedia('(prefers-reduced-motion: reduce)').matches;
     const light=navigator.hardwareConcurrency<=4;
     // Keep previews consistent and independent of the deck shuffle.
     let seed=preview?2027:Math.floor(performance.now()*1000);
     const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     const dots=Array.from({length:light?34:56},()=>({u:random(),v:random(),a:random()*tau}));
-    let w,h,X,Y,R,t,frameId,floor,last=-100;
+    let w,h,X,Y,R,t,frameId,floor,last=-100,clearZones;
     function size(){
-      w=preview?296:Math.max(1,innerWidth);h=preview?164:Math.max(1,innerHeight);
-      const dpr=preview?1:Math.min(devicePixelRatio,2,Math.sqrt((light?850000:1600000)/(w*h)));
+      w=compact?296:Math.max(1,innerWidth);h=compact?164:Math.max(1,innerHeight);
+      const dpr=compact?1:Math.min(devicePixelRatio,2,Math.sqrt((light?850000:1600000)/(w*h)));
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
       c.scale(dpr,dpr);c.lineCap=c.lineJoin='round';
       X=w/2;
-      if(preview){Y=h/2;R=53;return}
+      if(compact){Y=h/2;R=53;return}
+      if(ambient){
+        // Cache once per viewport size. Keep the falling decorations off names and controls.
+        clearZones=Array.from(document.querySelectorAll('.seat .who,#mebar .meinfo,#deckBtn,.bar .acts'),
+          el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+        return;
+      }
       // Leave room for the player's name, the two decorations and the hand below them.
       const plate=document.querySelector('#mebar .meinfo').getBoundingClientRect();
       floor=plate.top>h*.34?Math.min(plate.top-26,h*.78):h*.74;
@@ -7545,7 +7816,15 @@ const HolidayFX=(()=>{
       root.style.setProperty('--holiday-r',R+'px');
     }
     function coverage(x,y){
-      if(preview)return 1;
+      if(compact)return 1;
+      if(ambient){
+        let alpha=(.12+.73*clamp((Math.abs(x-X)/w-.17)*5))*clamp(y/110)*clamp((h-y)/132);
+        for(const r of clearZones){
+          const distance=Math.max(r.left-x,x-r.right,r.top-y,y-r.bottom);
+          alpha*=clamp((distance-8)/33);
+        }
+        return alpha;
+      }
       const edges=clamp(Math.hypot(x-X,y-Y)/R-.5);
       return (.18+.82*edges)*(1-.8*clamp((y-floor+28)/75));
     }
@@ -7690,9 +7969,9 @@ const HolidayFX=(()=>{
     }
     // A moving field behind the greeting. Slow white flowers are used for days of remembrance.
     function shower(){
-      const spooky=scene==='halloween',up=scene==='lantern'||spooky,snow=scene==='snow',gift=scene==='gift';
+      const spooky=scene==='halloween',up=scene==='lantern'||spooky||(ambient&&scene==='moon'),snow=scene==='snow',gift=scene==='gift';
       const count=quiet?13:up?17:gift?23:snow?dots.length:32;
-      const unit=Math.min(1.28,Math.max(.68,w/950));
+      const unit=Math.min(1.28,Math.max(.68,w/950))*(ambient?.77:1);
       for(let i=0;i<count;i++){
         const p=dots[i],q=(p.v+t*(quiet ? .12 : .31+p.u*.16))%1;
         const x=w*((i+.5)/count)+sin(3*t+p.a)*unit*(spooky?66:32),y=(up?1-q:q)*(h+110)-55;
@@ -7706,11 +7985,13 @@ const HolidayFX=(()=>{
           else if(snow)crystal(i%2?accent:'#fff');
           else if(gift)parcel(i%2?accent:'#e93750');
           else if(scene==='maple')leaf(i%3?accent:'#fc5b28');
+          else if(scene==='river')flower(i%2?'#ff96aa':'#fff6d7');
           else flower(quiet?'#e4efef':i%2?accent:gold);
         });
         if(gift)star(x+20*s,y-22*s,6*s,gold);
       }
       c.globalAlpha=1;
+      if(ambient)return;
       if(!quiet)orbit(13,R*.72);
       emblem(X,Y,R*(quiet ? .46 : .75));
     }
@@ -7834,14 +8115,16 @@ const HolidayFX=(()=>{
       snow:[shower,reveal],gift:[shower,reveal],moon:[night,night],river:[river,river],
       halloween:[shower,pumpkin],easter:[shower,hatch],quiet:[shower,candle]
     };
-    const render=scenes[scene]?.[variant]||shower;
+    const render=ambient?shower:scenes[scene]?.[variant]||shower;
     const start=performance.now();
     function frame(now){
-      if((!preview&&!root.isConnected)||now-start>3350)return;
+      if(!preview&&!root.isConnected)return;
+      if(!ambient&&now-start>(badge?1550:3350))return;
       if(!still)frameId=requestAnimationFrame(frame);
-      if(now-last<(light?32:15))return;
+      if(now-last<(light||ambient?32:15))return;
       last=now;t=still?1.68:Math.max(0,(now-start)/1000);
-      if(w!==innerWidth||h!==innerHeight)size();
+      if(badge)t=Math.min(t+.4,1.9);
+      if(!w||(!compact&&(w!==innerWidth||h!==innerHeight)))size();
       c.clearRect(0,0,w,h);
       render();
     }
@@ -7853,96 +8136,143 @@ const HolidayFX=(()=>{
 // The date engine determines eligibility. Network messages carry only a preset id, never text or artwork.
 const Holidays=(()=>{
   const themes=new Map();
-  function theme(id,name,icon,scene,accent,gold,phrase,first,second){
-    themes.set(id,Object.freeze({id,name,icon,scene,accent,gold,phrase,labels:[first,second]}));
+  function theme(id,name,icon,scene,accent,gold,welcome,phrase,first,second){
+    themes.set(id,Object.freeze({id,name,icon,scene,accent,gold,welcome,phrase,labels:[first,second]}));
   }
   const red='#ff694f',peach='#ffaf8a',pink='#ff86b1',leaf='#80dfa6',ice='#87dbff',violet='#c5a5ff';
   const gold='#ffe294',cream='#fff1ce',pearl='#deefff',rose='#ffdae9',mint='#d1ffde';
   // Traditional Chinese calendar and seasonal observances.
-  theme('laba','腊八节','🥣','snow',ice,cream,'腊八粥香，岁末年暖','粥香飘雪','冰花粥暖');
-  theme('little','北方小年','🍬','lantern',red,gold,'灶糖甜，年味浓','糖灯满天','灶糖纳福');
-  theme('littlesouth','南方小年','🍊','gift',peach,gold,'辞旧迎新，大吉大利','年礼满天','开盒大吉');
-  theme('eve','除夕','🥟','gift',red,cream,'今夜围坐，岁岁团圆','年礼纷飞','团圆福盒');
-  theme('spring','春节','🧨','lantern',red,gold,'新春大吉，好牌连连','福灯满天','红灯纳福');
-  theme('lantern','元宵节','🏮','moon',peach,gold,'月圆灯明，人团圆','月上柳梢','花灯映月');
-  theme('dragonhead','龙抬头','🐲','lantern',leaf,gold,'二月二，龙抬头','龙灯飞舞','抬头见喜');
-  theme('qingming','清明节','🌿','quiet',leaf,mint,'清风寄思，春日安宁','春风寄思','一盏心灯');
-  theme('dragon','端午节','🐉','river',leaf,gold,'端午安康，顺水顺风','龙舟竞渡','荷塘涟漪');
-  theme('qixi','七夕节','💞','moon',pink,rose,'星河相望，鹊桥相逢','星河相会','月下心愿');
-  theme('ghost','中元节','🪷','quiet',violet,cream,'一灯一念，遥寄思亲','莲花寄思','点灯寄念');
-  theme('midautumn','中秋节','🥮','moon',peach,gold,'海上生明月，天涯共此时','彩云追月','月下放灯');
-  theme('double9','重阳节','🌼','flowers',peach,gold,'登高望远，岁岁安康','秋菊满庭','金菊成环');
-  theme('winter','冬至','🥟','snow',ice,pearl,'冬至福至，围炉团圆','瑞雪迎冬','冰花团圆');
+  theme('laba','腊八节','🥣','snow',ice,cream,'腊八添福，暖暖开局','腊八粥香，岁末年暖','粥香飘雪','冰花粥暖');
+  theme('little','北方小年','🍬','lantern',red,gold,'糖瓜甜，愿你手气也甜','灶糖甜，年味浓','糖灯满天','灶糖纳福');
+  theme('littlesouth','南方小年','🍊','gift',peach,gold,'小年纳福，开局大吉','辞旧迎新，大吉大利','年礼满天','开盒大吉');
+  theme('eve','除夕','🥟','gift',red,cream,'围炉守岁，团圆开桌','今夜围坐，岁岁团圆','年礼纷飞','团圆福盒');
+  theme('spring','春节','🧨','lantern',red,gold,'新春开好局，福气满牌桌','新春大吉，好牌连连','福灯满天','红灯纳福');
+  theme('lantern','元宵节','🏮','moon',peach,gold,'花灯亮，愿你事事圆满','月圆灯明，人团圆','月上柳梢','花灯映月');
+  theme('dragonhead','龙抬头','🐲','lantern',leaf,gold,'龙抬头，愿你拔头筹','二月二，龙抬头','龙灯飞舞','抬头见喜');
+  theme('qingming','清明节','🌿','quiet',leaf,mint,'春风拂柳，愿君安好','清风寄思，春日安宁','春风寄思','一盏心灯');
+  theme('dragon','端午节','🐉','river',leaf,gold,'粽叶飘香，龙舟齐发','端午安康，顺水顺风','龙舟竞渡','荷塘涟漪');
+  theme('qixi','七夕节','💞','moon',pink,rose,'鹊桥相会，愿你搭档默契','星河相望，鹊桥相逢','星河相会','月下心愿');
+  theme('ghost','中元节','🪷','quiet',violet,cream,'莲灯寄念，愿家人平安','一灯一念，遥寄思亲','莲花寄思','点灯寄念');
+  theme('midautumn','中秋节','🥮','moon',peach,gold,'月圆人齐，好牌开席','海上生明月，天涯共此时','彩云追月','月下放灯');
+  theme('double9','重阳节','🌼','flowers',peach,gold,'菊香满座，福寿绵长','登高望远，岁岁安康','秋菊满庭','金菊成环');
+  theme('winter','冬至','🥟','snow',ice,pearl,'冬至围炉，暖意满桌','冬至福至，围炉团圆','瑞雪迎冬','冰花团圆');
 
-  theme('arbor','植树节','🌱','flowers',leaf,mint,'种下一点绿，长成一片林','春风新绿','花环护苗');
-  theme('labourcn','五一劳动节','🛠️','flowers',red,gold,'辛苦了，今天歇一歇','鲜花致敬','劳动之花');
-  theme('youth','五四青年节','🪁','flowers',ice,cream,'趁春风，放飞少年梦','春风纸鸢','花开正好');
-  theme('children','六一儿童节','🎈','gift',pink,pearl,'童心不打烊','缤纷礼物','童年宝盒');
-  theme('party','建党节','⭐','lantern',red,gold,'七月流光，万家灯火','星光点点','红灯映星');
-  theme('army','建军节','🫡','lantern',leaf,gold,'致敬守护家园的人','万家灯火','灯火致敬');
-  theme('victory','抗战胜利纪念日','🕊️','quiet',ice,pearl,'铭记历史，珍爱和平','白花寄思','和平之光');
-  theme('teachers','教师节','📚','flowers',peach,cream,'桃李满园，谢谢老师','桃李花雨','书香花环');
-  theme('nationalcn','中国国庆节','🇨🇳','lantern',red,gold,'山河锦绣，国泰民安','华灯初上','锦绣灯笼');
-  theme('journalist','记者节','📷','gift',ice,pearl,'谢谢你，记录每一个瞬间','时光礼物','打开记忆');
-  theme('peace','国家公祭日','🕯️','quiet',ice,pearl,'悼念遇难同胞，祈愿和平','白花悼念','烛光祈愿');
+  theme('arbor','植树节','🌱','flowers',leaf,mint,'种下一棵树，收获一片春','种下一点绿，长成一片林','春风新绿','花环护苗');
+  theme('labourcn','五一劳动节','🛠️','flowers',red,gold,'忙里偷闲，轻松开局','辛苦了，今天歇一歇','鲜花致敬','劳动之花');
+  theme('youth','五四青年节','🪁','flowers',ice,cream,'愿你心怀热爱，意气风发','趁春风，放飞少年梦','春风纸鸢','花开正好');
+  theme('children','六一儿童节','🎈','gift',pink,pearl,'气球升空，快乐开场','童心不打烊','缤纷礼物','童年宝盒');
+  theme('party','建党节','⭐','lantern',red,gold,'七月初心，愿山河常美','七月流光，万家灯火','星光点点','红灯映星');
+  theme('army','建军节','🫡','lantern',leaf,gold,'致敬子弟兵，愿家国平安','致敬守护家园的人','万家灯火','灯火致敬');
+  theme('victory','抗战胜利纪念日','🕊️','quiet',ice,pearl,'铭记胜利，愿和平长存','铭记历史，珍爱和平','白花寄思','和平之光');
+  theme('teachers','教师节','📚','flowers',peach,cream,'一桌桃李，敬谢师恩','桃李满园，谢谢老师','桃李花雨','书香花环');
+  theme('nationalcn','中国国庆节','🇨🇳','lantern',red,gold,'金秋迎国庆，盛世共欢聚','山河锦绣，国泰民安','华灯初上','锦绣灯笼');
+  theme('journalist','记者节','📷','gift',ice,pearl,'愿每份真实都被看见','谢谢你，记录每一个瞬间','时光礼物','打开记忆');
+  theme('peace','国家公祭日','🕯️','quiet',ice,pearl,'静寄哀思，愿山河永安','悼念遇难同胞，祈愿和平','白花悼念','烛光祈愿');
 
   // Canadian national, provincial and territorial occasions.
-  theme('flag','加拿大国旗日','🇨🇦','maple',red,cream,'一叶枫红，四海相聚','枫叶纷飞','枫叶之心');
-  theme('family','家庭日','🏡','snow',ice,cream,'一家人，坐一桌','雪落小屋','冰花暖家');
-  theme('riel','路易·里尔日','♾️','snow',ice,pearl,'铭记梅蒂人的历史','雪原回望','冰晶印记');
-  theme('islander','岛民日','🏝️','gift',leaf,cream,'海岛有约，围坐一桌','海风送礼','小岛惊喜');
-  theme('heritage','新斯科舍遗产日','⛵','snow',ice,pearl,'听海风，忆往昔','海港初雪','冰晶帆影');
-  theme('friday','耶稣受难日','🕊️','quiet',violet,pearl,'愿平安与你同在','白花静思','点亮平安');
-  theme('easter','复活节','🐣','easter',pink,cream,'小小彩蛋，藏着春天','彩蛋缤纷','小兔破壳');
-  theme('eastermon','复活节星期一','🐰','easter',leaf,mint,'带着春天，踏青去','春日蛋雨','兔兔探头');
-  theme('victoria','维多利亚日','👑','flowers',violet,gold,'初夏花开，长周末愉快','初夏花雨','花冠加冕');
-  theme('patriots','魁北克爱国者日','⚜️','flowers',ice,pearl,'铭记过去，珍惜今天','蓝白花雨','百合花环');
-  theme('indigenous','加拿大原住民日','☀️','flowers',leaf,gold,'共赏多元文化，彼此倾听','夏日花开','向阳花环');
-  theme('quebec','魁北克省庆日','⚜️','flowers','#76acff',pearl,'Bonne fête nationale !','蓝白花海','百合盛放');
-  theme('canada','加拿大日','🍁','maple',red,cream,'Happy Canada Day!','漫天红枫','枫叶比心');
-  theme('nunavut','努纳武特日','☀️','snow',ice,cream,'极昼长明，北方好时光','北方飞雪','极昼冰晶');
-  theme('civic','八月公民假日','⛱️','gift',peach,cream,'给自己放个小假','夏日礼物','假期惊喜');
-  theme('bc','卑诗省日','🏔️','flowers',ice,mint,'山海之间，夏花正好','山间花雨','群山花环');
-  theme('discovery','育空发现日','⛏️','gift',peach,gold,'淘到一颗金色惊喜','淘金礼雨','打开金矿');
-  theme('labourca','加拿大劳动节','🧰','maple',peach,gold,'放下忙碌，享受长周末','初秋枫雨','枫叶致谢');
-  theme('truth','真相与和解日','🧡','quiet','#ff9d52',cream,'倾听，铭记，同行','白花静思','橙色烛光');
-  theme('thanks','加拿大感恩节','🥧','maple',peach,gold,'谢谢你，来这一桌','丰收枫雨','感恩比心');
-  theme('remember','加拿大阵亡将士纪念日','🌺','quiet',red,cream,'永志不忘 · Lest we forget','静默献花','追思烛光');
-  theme('boxing','节礼日','🎁','gift',red,gold,'拆开一份冬日惊喜','礼物纷飞','惊喜开箱');
+  theme('flag','加拿大国旗日','🇨🇦','maple',red,cream,'枫旗迎风，愿你一路顺风','一叶枫红，四海相聚','枫叶纷飞','枫叶之心');
+  theme('family','家庭日','🏡','snow',ice,cream,'家人围坐，笑声满屋','一家人，坐一桌','雪落小屋','冰花暖家');
+  theme('riel','路易·里尔日','♾️','snow',ice,pearl,'致敬里尔，愿文化代代相传','铭记梅蒂人的历史','雪原回望','冰晶印记');
+  theme('islander','岛民日','🏝️','gift',leaf,cream,'海岛迎春，愿喜悦随潮来','海岛有约，围坐一桌','海风送礼','小岛惊喜');
+  theme('heritage','新斯科舍遗产日','⛵','snow',ice,pearl,'海风传来故乡的故事','听海风，忆往昔','海港初雪','冰晶帆影');
+  theme('friday','耶稣受难日','🕊️','quiet',violet,pearl,'静心相聚，愿你心有平安','愿平安与你同在','白花静思','点亮平安');
+  theme('easter','复活节','🐣','easter',pink,cream,'拆开彩蛋，开启好心情','小小彩蛋，藏着春天','彩蛋缤纷','小兔破壳');
+  theme('eastermon','复活节星期一','🐰','easter',leaf,mint,'春日相约，愿惊喜继续','带着春天，踏青去','春日蛋雨','兔兔探头');
+  theme('victoria','维多利亚日','👑','flowers',violet,gold,'花开五月，长周末开桌','初夏花开，长周末愉快','初夏花雨','花冠加冕');
+  theme('patriots','魁北克爱国者日','⚜️','flowers',ice,pearl,'百合花开，愿自由长在','铭记过去，珍惜今天','蓝白花雨','百合花环');
+  theme('indigenous','加拿大原住民日','☀️','flowers',leaf,gold,'愿彼此倾听，尊重每份传承','共赏多元文化，彼此倾听','夏日花开','向阳花环');
+  theme('quebec','魁北克省庆日','⚜️','flowers','#76acff',pearl,'蓝白百合，祝魁北克节日快乐','Bonne fête nationale !','蓝白花海','百合盛放');
+  theme('canada','加拿大日','🍁','maple',red,cream,'枫叶正红，祝你开门红','Happy Canada Day!','漫天红枫','枫叶比心');
+  theme('nunavut','努纳武特日','☀️','snow',ice,cream,'极昼的阳光照亮这场相聚','极昼长明，北方好时光','北方飞雪','极昼冰晶');
+  theme('civic','八月公民假日','⛱️','gift',peach,cream,'假日开桌，愿你轻松尽兴','给自己放个小假','夏日礼物','假期惊喜');
+  theme('bc','卑诗省日','🏔️','flowers',ice,mint,'山海相逢，愿你在此尽兴','山海之间，夏花正好','山间花雨','群山花环');
+  theme('discovery','育空发现日','⛏️','gift',peach,gold,'育空寻金，愿你满载而归','淘到一颗金色惊喜','淘金礼雨','打开金矿');
+  theme('labourca','加拿大劳动节','🧰','maple',peach,gold,'辛劳暂歇，愿你自在一局','放下忙碌，享受长周末','初秋枫雨','枫叶致谢');
+  theme('truth','真相与和解日','🧡','quiet','#ff9d52',cream,'以橙色寄意，愿倾听带来理解','倾听，铭记，同行','白花静思','橙色烛光');
+  theme('thanks','加拿大感恩节','🥧','maple',peach,gold,'感恩相聚，愿这一桌常满','谢谢你，来这一桌','丰收枫雨','感恩比心');
+  theme('remember','加拿大阵亡将士纪念日','🌺','quiet',red,cream,'献上一朵红花，愿和平长久','永志不忘 · Lest we forget','静默献花','追思烛光');
+  theme('boxing','节礼日','🎁','gift',red,gold,'拆开礼物，看看谁手气好','拆开一份冬日惊喜','礼物纷飞','惊喜开箱');
 
   // Shared holidays, festivals and days of appreciation.
-  theme('newyear','元旦','🌅','gift',red,gold,'新岁开局，万事顺意','新年礼雨','开年好礼');
-  theme('valentine','情人节','💌','flowers',pink,rose,'有你同桌，心意成双','玫瑰花雨','花环传情');
-  theme('women','国际妇女节','🌷','flowers',violet,rose,'愿你自在，尽情绽放','春日花雨','为你盛开');
-  theme('patrick','圣帕特里克节','☘️','flowers',leaf,mint,'愿好运常伴你左右','绿意满屏','幸运花环');
-  theme('april','愚人节','🤡','gift',violet,gold,'这回真有好牌，信不信','惊喜连连','整蛊盒子');
-  theme('earth','世界地球日','🌏','flowers',leaf,mint,'同一片蓝天，同一个家','春风拂绿','环抱地球');
-  theme('mother','母亲节','💐','flowers',pink,rose,'妈妈，送你一束花','康乃馨雨','花环献爱');
-  theme('nurses','国际护士节','🩺','flowers',ice,mint,'谢谢你，守护每一天','致谢花雨','守护花环');
-  theme('father','父亲节','👔','gift',ice,cream,'爸爸，今天你坐头家','心意满满','爸爸的礼物');
-  theme('halloween','万圣夜','🎃','halloween','#ff9042',gold,'不给糖，就捣蛋','幽灵出没','南瓜灯亮');
-  theme('christmaseve','平安夜','🔔','moon',ice,gold,'铃声轻响，岁岁平安','月夜铃声','点灯祈愿');
-  theme('christmas','圣诞节','🎄','snow',ice,cream,'圣诞快乐，愿美好降临','漫天飞雪','雪晶绽放');
-  theme('nye','跨年夜','🕛','gift',violet,gold,'新年倒数，下一局见','跨年礼雨','零点惊喜');
+  theme('newyear','元旦','🌅','gift',red,gold,'新年第一桌，好运接着来','新岁开局，万事顺意','新年礼雨','开年好礼');
+  theme('valentine','情人节','💌','flowers',pink,rose,'心意成双，愿你对对好牌','有你同桌，心意成双','玫瑰花雨','花环传情');
+  theme('women','国际妇女节','🌷','flowers',violet,rose,'愿你尽兴出牌，自在做主','愿你自在，尽情绽放','春日花雨','为你盛开');
+  theme('patrick','圣帕特里克节','☘️','flowers',leaf,mint,'三叶草捎来一桌好运','愿好运常伴你左右','绿意满屏','幸运花环');
+  theme('april','愚人节','🤡','gift',violet,gold,'祝你四王，今天可不骗人','这回真有好牌，信不信','惊喜连连','整蛊盒子');
+  theme('earth','世界地球日','🌏','flowers',leaf,mint,'为地球添绿，愿春色常在','同一片蓝天，同一个家','春风拂绿','环抱地球');
+  theme('mother','母亲节','💐','flowers',pink,rose,'愿妈妈今天只管开心','妈妈，送你一束花','康乃馨雨','花环献爱');
+  theme('nurses','国际护士节','🩺','flowers',ice,mint,'向白衣天使道一声辛苦了','谢谢你，守护每一天','致谢花雨','守护花环');
+  theme('father','父亲节','👔','gift',ice,cream,'祝爸爸今天手气旺','爸爸，今天你坐头家','心意满满','爸爸的礼物');
+  theme('halloween','万圣夜','🎃','halloween','#ff9042',gold,'南瓜灯亮，好牌来敲门','不给糖，就捣蛋','幽灵出没','南瓜灯亮');
+  theme('christmaseve','平安夜','🔔','moon',ice,gold,'平安夜里，愿你喜乐无忧','铃声轻响，岁岁平安','月夜铃声','点灯祈愿');
+  theme('christmas','圣诞节','🎄','snow',ice,cream,'圣诞铃响，好牌送到家','圣诞快乐，愿美好降临','漫天飞雪','雪晶绽放');
+  theme('nye','跨年夜','🕛','gift',violet,gold,'倒数开始，好运陪你跨年','新年倒数，下一局见','跨年礼雨','零点惊喜');
 
-  let current=[],minute=-1,signature='',pinKey='',onChange;
+  let current=[],nearest=[],minute=-1,signature='',pinKey='',onChange;
   const presets=new Map(),seen=new WeakSet();
   function paint(el,h){
     el.dataset.holiday=h.id;
+    el.dataset.scene=h.scene;
     el.style.setProperty('--fest-color',h.accent);
     el.style.setProperty('--fest-ink',h.gold);
   }
+  // Only the host advances the starting theme. Several holidays can share a date
+  // (e.g. Family Day and Islander Day), so each can open a match.
+  function nextOffset(){
+    refresh(false);
+    if(nearest.length<2)return 0;
+    const key='guandan-holiday-opening',day=nearest[0].day;
+    try{
+      const previous=JSON.parse(sessionStorage.getItem(key));
+      const index=previous?.day===day&&Number.isInteger(previous.index)&&previous.index>=0?
+        (previous.index+1)%nearest.length:0;
+      sessionStorage.setItem(key,JSON.stringify({day,index}));
+      return index;
+    }catch(_){return 0}
+  }
+  function selected(){
+    if(!nearest.length)return null;
+    return nearest[((G?.holidayOffset||0)+Math.max(0,(G?.round||1)-1))%nearest.length];
+  }
+  function spotlight(){
+    refresh(false);
+    return selected();
+  }
+  // The illustration is confined to the end of the ribbon. It never covers the text.
+  function ribbon(h,parent,opening=false){
+    const el=document.createElement('div');
+    paint(el,h);
+    el.className=opening?'holiday-greeting':'holiday-champion';
+    const art=document.createElement('div');
+    art.className='holiday-crest';
+    const name=document.createElement('strong'),line=document.createElement('span');
+    name.textContent=h.name;
+    line.textContent=opening?h.welcome:h.phrase;
+    el.append(art,name,line);
+    parent.prepend(el);
+    HolidayFX.play(h,h.scene==='river'?0:1,art,'badge');
+  }
+  function backdrop(h,parent){
+    paint(parent,h);
+    parent.classList.add('holiday-backdrop');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)HolidayFX.play(h,0,parent,'ambient');
+  }
   function pins(){
-    const round=Math.max(0,(G?.round||1)-1);
-    const key=signature+'|'+round+'|'+NET.off;
+    const h=selected(),christmas=current.some(d=>d.id==='christmas');
+    const key=(h?.id||'')+'|'+christmas;
     if(pinKey===key)return;
     pinKey=key;
+    document.body.classList.toggle('christmas-hats',christmas);
     for(let seat=0;seat<4;seat++){
       const plate=seat?$('#seat'+seat+' .who'):$('#mebar .meinfo');
       const old=plate.querySelector('.holiday-pin');
-      if(!current.length){old?.remove();continue}
-      // Use the room's seat order even on a guest's rotated table.
-      const h=current[(toAbs(seat)+round)%current.length];
+      if(!h){
+        old?.remove();
+        delete plate.dataset.holiday;delete plate.dataset.scene;
+        plate.style.removeProperty('--fest-color');plate.style.removeProperty('--fest-ink');
+        continue;
+      }
+      paint(plate,h);
       const el=old||document.createElement('span');
       el.className='holiday-pin';el.setAttribute('aria-hidden','true');
       paint(el,h);el.textContent=h.icon;
@@ -7953,20 +8283,17 @@ const Holidays=(()=>{
     const panel=$('#panel');
     if(panel.dataset.kind!=='result')return;
     const old=panel.querySelector('.holiday-result');
-    if(!current.length||!G?.result||(TEST&&!SPEC)){old?.remove();return}
-    // Give an occasion on its actual day priority. On other days share the spotlight by round.
-    const today=current.filter(h=>!h.delta),choices=today.length?today:current;
-    const h=choices[Math.max(0,G.round-1)%choices.length];
+    const h=selected();
+    if(!h||!G?.result||(TEST&&!SPEC)){old?.remove();return}
     if(old?.dataset.holiday===h.id)return;
     old?.remove();
     const mark=document.createElement('div');
     mark.className='holiday-result';paint(mark,h);
-    mark.dataset.scene=h.scene;
     // Only trusted, local catalog text goes into this trim.
     mark.innerHTML='<span aria-hidden="true">'+h.icon+'</span><div><b>'+h.name+'</b><small>'+h.phrase+'</small></div>';
     const art=document.createElement('aside');
     art.className='holiday-preview';art.setAttribute('aria-hidden','true');
-    HolidayFX.play(h,1,art,true);
+    HolidayFX.play(h,1,art,'preview');
     mark.append(art);
     if(!seen.has(G.result)){
       seen.add(G.result);
@@ -7982,6 +8309,7 @@ const Holidays=(()=>{
       if(key!==signature){
         signature=key;
         current=active.map(d=>({...themes.get(d.id),...d}));
+        nearest=current.filter(h=>h.day===current[0].day);
         presets.clear();
         for(const h of current){
           h.effects=h.labels.map((label,variant)=>{
@@ -8009,7 +8337,7 @@ const Holidays=(()=>{
     refresh(false);
     return presets.get(id)||null;
   }
-  return{watch,refresh,emote,result};
+  return{watch,refresh,emote,result,spotlight,nextOffset,ribbon,backdrop};
 })();
 /* ---------- overlays ---------- */
 // dock: the round result sits low and see-through around the edges, so the last cards on the table stay in view
@@ -9493,7 +9821,7 @@ const Emotes=(()=>{
   // Small stills are rendered once, only when the holiday tab is actually visited.
   let previews=[];
   function drawPreviews(){
-    for(const [e,el] of previews)HolidayFX.play(e.theme,e.variant,el,true);
+    for(const [e,el] of previews)HolidayFX.play(e.theme,e.variant,el,'preview');
     previews=[];
   }
   function holidayPanel(active){
@@ -11263,9 +11591,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='1231-2347';
+const VERSION='0101-0012';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c1977d23c3';
+const APP_HASH='c19774144a';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';

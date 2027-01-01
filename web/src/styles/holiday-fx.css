@@ -54,3 +54,88 @@
 @media (prefers-reduced-motion: reduce) {
   .holiday-fx, .holiday-fx strong { animation: none }
 }
+
+/* Opening and match-end scenes use the same artwork as the limited emotes. */
+.holiday-intro {
+  position:fixed; inset:0; z-index:94; pointer-events:none;
+  animation:holiday-fade 3.4s ease both;
+}
+.holiday-backdrop > .holiday-fx,
+.holiday-crest > .holiday-fx { animation:none }
+.holiday-backdrop:not(.holiday-intro) > .holiday-fx { opacity:.92 }
+.holiday-greeting,.holiday-champion {
+  --ribbon: color-mix(in srgb,var(--fest-color) 39%,#061923);
+  --edge: color-mix(in srgb,var(--fest-ink) 76%,var(--fest-color));
+  --art:clamp(88px,14vw,122px);
+  display:grid; align-items:center; gap:3px 0; text-align:left;
+  grid-template-columns:var(--art) auto;
+  padding:10px 26px 10px 2px;
+  position:relative; width:max-content; max-width:calc(100vw - 34px);
+  color:var(--fest-ink); text-shadow:0 2px 3px #0009;
+  border-radius:36px 13px; border:1px solid var(--edge);
+  background:
+    radial-gradient(ellipse at 0 40%,var(--ribbon),transparent 60%),
+    linear-gradient(115deg,#0b2325 10%,#0c2027 73%,var(--ribbon));
+  box-shadow:inset 0 0 0 3px #06131f88,inset 0 0 0 4px color-mix(in srgb,var(--edge) 50%,transparent),
+    0 6px 23px #001b19a8,0 0 28px color-mix(in srgb,var(--fest-color) 26%,transparent);
+  animation:holiday-arrive .64s cubic-bezier(.2,.9,.25,1.15) both;
+}
+.holiday-greeting {
+  position:absolute; z-index:1; left:50%; translate:-50% 0;
+}
+.holiday-crest {
+  position:relative; grid-row:1/3; width:122%; margin-left:-10%;
+  aspect-ratio:296/164; pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent,#000 17%,#000 78%,transparent 90%);
+}
+:is(.holiday-greeting,.holiday-champion)>strong {
+  display:flex; align-items:center; gap:9px; align-self:end;
+  font:700 clamp(14px,2vw,19px)/1.25 var(--font-display); letter-spacing:.12em;
+  white-space:normal; text-wrap:balance;
+}
+:is(.holiday-greeting,.holiday-champion)>strong::after {
+  content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--edge),transparent);
+}
+:is(.holiday-greeting,.holiday-champion)>span {
+  align-self:start; font:900 clamp(18px,2.65vw,28px)/1.35 var(--font-display);
+  letter-spacing:.04em; color:#fff8de; white-space:normal; text-wrap:balance;
+}
+:is(.holiday-greeting,.holiday-champion)[data-scene=lantern] {
+  --ribbon:#be2b20; border-radius:14px;
+  background:linear-gradient(135deg,var(--ribbon),#851321 72%,#b52d25);
+}
+:is(.holiday-greeting,.holiday-champion)[data-scene=moon] { --ribbon:#424a89 }
+:is(.holiday-greeting,.holiday-champion)[data-scene=halloween] { --ribbon:#652b81 }
+:is(.holiday-greeting,.holiday-champion)[data-scene=quiet] { --ribbon:#2c534e; border-radius:12px }
+.fx-champ:has(.holiday-champion) { gap:clamp(10px,2vh,20px) }
+.fx-champ:has(.holiday-champion) b { font-size:clamp(32px,min(8vw,10vh),86px) }
+.fx-rays.holiday-backdrop::before { opacity:.52 }
+.fx-rays.holiday-backdrop[data-scene=quiet]::before { display:none }
+@keyframes holiday-arrive {
+  from{opacity:0; transform:translateY(16px) scale(.84)}
+  to{opacity:1; transform:none}
+}
+@media(max-width:540px),(max-height:560px) {
+  .holiday-greeting,.holiday-champion {
+    --art:clamp(65px,19vw,88px); padding:9px 16px 9px 0; border-radius:23px 10px;
+  }
+  :is(.holiday-greeting,.holiday-champion)>span { font-size:clamp(15px,4.15vw,18px) }
+  :is(.holiday-greeting,.holiday-champion)>strong { font-size:14px }
+}
+/* The horizontal layout has an empty hand area until the first card is dealt. */
+html:not(.phone) :is(.holiday-greeting,.ny-greeting) {
+  top:auto; bottom:clamp(36px,10vh,86px);
+}
+html:not(.phone) .holiday-greeting { max-width:min(57vw,620px) }
+html.phone :is(.holiday-greeting,.ny-greeting) { top:max(165px,26%); }
+html.phone .holiday-intro.across .holiday-greeting,html.phone .ny-greeting.across { top:44% }
+@media(max-height:670px) {
+  html:not(.phone) .holiday-greeting { --art:86px; padding-block:6px }
+  html:not(.phone) .holiday-greeting>span { font-size:18px }
+  html:not(.phone) .holiday-greeting>strong { font-size:14px }
+  html.phone .holiday-intro.across .holiday-greeting,html.phone .ny-greeting.across { top:47% }
+}
+@media(prefers-reduced-motion:reduce) {
+  .holiday-greeting,.holiday-champion,.holiday-intro,
+  .fx-champ:has(.holiday-champion),.fx-champ:has(.holiday-champion) :is(b,.hs),.holiday-backdrop::before { animation:none }
+}

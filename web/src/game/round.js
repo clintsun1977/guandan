@@ -5,7 +5,9 @@ function roundEvt(reset){
   const cutter=!reset&&G.prevOut?toAbs(G.prevOut[0]):Math.random()*4|0;
   let deck=shuffle(makeDeck());
   if(lopsided(deck))deck=shuffle(makeDeck());
-  return{k:'round',reset,deck:deck.map(c=>c.id),cutter,first:Math.random()*4|0};
+  const event={k:'round',reset,deck:deck.map(c=>c.id),cutter,first:Math.random()*4|0};
+  if(reset&&!TEST)event.holidayOffset=Holidays.nextOffset();
+  return event;
 }
 function lopsided(deck){
   for(let h=0;h<4;h++){
@@ -16,7 +18,11 @@ function lopsided(deck){
   return false;
 }
 function startRound(e){
-  if(e.reset){resetGame();NET.startDone=true}
+  if(e.reset){
+    resetGame();NET.startDone=true;
+    // Preserve the shared choice when a player or spectator restores a snapshot.
+    if(Number.isSafeInteger(e.holidayOffset)&&e.holidayOffset>0)G.holidayOffset=e.holidayOffset;
+  }
   if(G.paused)setPaused(false);
   G.tok++;
   G.round++;
@@ -35,6 +41,6 @@ function startRound(e){
   sel=new Set();
   hideOverlay();
   removeDeck();
-  NewYear.firstRound();
   startShuffle();
+  NewYear.firstRound();
 }
