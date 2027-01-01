@@ -1,0 +1,119 @@
+// Run after web/build.py with Node 22+ and Chrome. Exercise the real HTTP paths and Web Audio.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const startBrowser=require('./browser-session.cjs');
+const root=path.join(__dirname,'..');
+const ids=fs.readdirSync(path.join(root,'audio/mandarin')).filter(n=>n.endsWith('.mp3')).map(n=>n.slice(0,-4)).sort();
+
+async function testSpeech(){
+  const check=(pass,label)=>{if(!pass)throw Error(label)};
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const starts=[],stops=[];
+  const proto=AudioBufferSourceNode.prototype,originalStart=proto.start,originalStop=proto.stop;
+  proto.start=function(...args){
+    if(this.buffer?.duration>.5)starts.push(this.buffer);
+    return originalStart.apply(this,args);
+  };
+  proto.stop=function(...args){
+    if(this.buffer?.duration>.5)stops.push(this.buffer);
+    return originalStop.apply(this,args);
+  };
+  const until=async predicate=>{
+    for(let i=0;i<100;i++){if(predicate())return;await delay(20)}
+    throw Error('Audio timeout: '+predicate);
+  };
+  const realFetch=window.fetch,requests=[];
+  let retry=true,release;
+  window.fetch=(url,...args)=>{
+    if(!String(url).includes('audio/mandarin/'))return realFetch(url,...args);
+    requests.push(url);
+    if(url.includes('/p01.')&&retry){retry=false;return Promise.resolve(new Response(null,{status:404}))}
+    if(url.includes('/p02.'))return new Promise(resolve=>{release=()=>resolve(realFetch(url,...args))});
+    return realFetch(url,...args);
+  };
+  const spring=Date.parse('2027-02-06T12:00:00-05:00');
+  const NativeDate=Date;
+  window.Date=class extends NativeDate{
+    constructor(...args){super(...(args.length?args:[spring]))}
+    static now(){return spring}
+  };
+  myDir='S';myNick='小南';$('#lobby').hidden=true;
+  resetGame();Object.assign(G,{phase:'prep',round:1});render();
+  check(NewYear.firstRound()&&!NewYear.firstRound(),'First-round deduplication');
+  check(Holidays.spotlight().id==='spring','Expected the Spring Festival');
+  await until(()=>starts.length===1);
+  check(starts[0]===await Sound.preload('spring'),'Wrong opening');
+  check(!Sound.preload('../version')&&!Sound.preload('constructor'),'Unknown speech ID');
+  check(Emotes.showEmote(1,'p01'),'Remote phrase bubble');
+  check(await Sound.preload('p01')===null&&starts.length===1,'Failed load must stay silent');
+  Emotes.showEmote(1,'p01');
+  await until(()=>starts.length===2);
+  check(stops[0]===starts[0]&&starts[1]===await Sound.preload('p01'),'Phrase retry and interruption');
+  $('#emoteMute').click();
+  check(stops[1]===starts[1]&&!Emotes.showEmote(1,'p03'),'Mute remote phrases');
+  check(Emotes.showEmote(0,'p14'),'Local phrase');
+  await until(()=>starts.length===3);
+  check(starts[2]===await Sound.preload('p14'),'Wrong local phrase');
+  $('#emoteMute').click();
+  Emotes.showEmote(1,'p02');
+  Emotes.showEmote(0,'p14');
+  await until(()=>starts.length===4);
+  release();await Sound.preload('p02');
+  check(starts.length===4&&starts[3]===starts[2],'Late clip overtook a new one');
+  check(requests.filter(u=>u.includes('/p14.')).length===1,'Decoded audio not cached');
+  const count=requests.length;
+  $('#speechBtn').click();
+  check(!Sound.prefs.speech&&Sound.prefs.sfx&&stops.length===4,'Independent speech toggle');
+  check(!JSON.parse(localStorage.getItem('guandan-audio')).speech,'Toggle persistence');
+  Emotes.showEmote(1,'p03');
+  $('#speechBtn').click();$('#sfxBtn').click();
+  Emotes.showEmote(1,'p04');
+  check($('#speechBtn').disabled&&requests.length===count,'Muted clips should not load');
+  $('#sfxBtn').click();
+  Emotes.showEmote(1,'p05');
+  $('#sfxBtn').click();
+  $('#sfxBtn').click();
+  await Sound.preload('p05');
+  check(starts.length===4,'Pending speech resumed after mute');
+  window.Date=NativeDate;
+  const catalog=new Set(['default',...Emotes.EMOTES.filter(e=>e.kind==='phrase').map(e=>e.id)]);
+  for(let d=0;d<365;d++){
+    for(const h of HolidayDates.active(new Date(Date.UTC(2027,0,1+d,16))))catalog.add(h.id);
+  }
+  const durations=[];
+  for(const id of catalog){
+    const audio=await Sound.preload(id);
+    check(audio&&audio.duration>.6&&audio.duration<3.5,'Invalid audio duration for '+id);
+    const data=audio.getChannelData(0);
+    check(data.some(sample=>Math.abs(sample)>.12)&&data.every(sample=>Math.abs(sample)<1),'Silent or clipped '+id);
+    durations.push(audio.duration);
+  }
+  check(starts.length===4,'Preloading played a clip');
+  check(requests.every(url=>/^audio\/mandarin\/[a-z0-9]+\.mp3\?v=[a-f0-9]{12}$/.test(url)),'Unexpected clip URL');
+  return {catalog:[...catalog].sort(),seconds:Math.round(durations.reduce((s,n)=>s+n,0))};
+}
+
+(async()=>{
+  const server=http.createServer((req,res)=>{
+    const file=new URL(req.url,'http://127.0.0.1').pathname.slice(1)||'index.html';
+    const type=file==='index.html'?'text/html; charset=utf-8':file==='version.json'?'application/json':
+      /^audio\/mandarin\/[a-z0-9]+\.mp3$/.test(file)&&'audio/mpeg';
+    if(!type||!fs.existsSync(path.join(root,file))){res.writeHead(404).end();return}
+    res.writeHead(200,{'Content-Type':type});
+    fs.createReadStream(path.join(root,file)).pipe(res);
+  });
+  const browser=await startBrowser();
+  try{
+    await new Promise((resolve,reject)=>server.on('error',reject).listen(0,'127.0.0.1',resolve));
+    const {send,evaluate}=await browser.page();
+    await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/'});
+    for(let i=0;i<100;i++){
+      if(await evaluate("location.protocol==='http:'&&typeof Emotes==='object'&&G?.phase==='start'").catch(()=>false))break;
+      await browser.delay(100);
+    }
+    assert.equal(await evaluate('location.protocol'),'http:');
+    await send('Runtime.evaluate',{expression:'Sound.unlock()',userGesture:true});
+    const result=await evaluate('('+testSpeech+')()');
+    assert.equal(ids.length,71);assert.deepEqual(result.catalog,ids);
+    console.log('Mandarin:',ids.length,'clips decoded,',result.seconds,'seconds, opening, phrases, mute, retries and stale responses passed');
+  }finally{server.close();await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

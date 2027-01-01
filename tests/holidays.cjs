@@ -18,6 +18,31 @@ function clock(){
   window.setGameDate('2027-10-31T12:00:00-04:00');
 }
 
+// Runs inside Chrome. Read seats in local order, independent of the DOM layout.
+function checkPins(id,scene){
+  const icons=[];
+  if(document.querySelectorAll('.holiday-pin').length!==(id?4:0))throw Error('Wrong pin count for '+id);
+  for(let seat=0;seat<4;seat++){
+    const plate=seat?$('#seat'+seat+' .who'):$('#mebar .meinfo');
+    const pin=plate.querySelector('.holiday-pin');
+    if(!id){
+      if(plate.matches('[data-fest-team],[data-holiday],[data-scene]'))throw Error('Stale holiday on seat '+seat);
+      continue;
+    }
+    const red=(seat%2===0)===(myDir==='S'||myDir==='N'),team=red?'red':'blue';
+    for(const node of [plate,pin]){
+      if(!scene||node?.dataset.holiday!==id||node.dataset.scene!==scene||node.dataset.festTeam!==team)
+        throw Error('Wrong '+id+' theme or team on seat '+seat+' facing '+myDir);
+    }
+    if(!pin.offsetWidth||getComputedStyle(pin).pointerEvents!=='none'||!pin.textContent.trim())
+      throw Error('Missing or obstructive pin for '+id+' on seat '+seat);
+    icons.push(pin.textContent.trim());
+  }
+  if(id&&(icons[0]!==icons[2]||icons[1]!==icons[3]||icons[0]===icons[1]))
+    throw Error('Expected distinct partner pairs for '+id+': '+icons.join(' '));
+  return icons;
+}
+
 (async()=>{
   const b=await startBrowser();
   try{
@@ -41,15 +66,7 @@ function clock(){
       const hat=getComputedStyle(el,'::after');
       return hat.content!=='none' && hat.backgroundImage!=='none';
     }).length`);
-    async function checkTheme(id=null,scene=null){
-      const plates=await evaluate(`[...document.querySelectorAll('.seat .who,#mebar .meinfo')].map(plate=>{
-        const pin=plate.querySelector('.holiday-pin');
-        return [plate.dataset.holiday,plate.dataset.scene,pin?.dataset.holiday,pin?.dataset.scene,
-          pin?.offsetWidth>0&&getComputedStyle(pin).pointerEvents==='none'];
-      })`);
-      assert.deepEqual(plates,Array(4).fill([id,scene,id,scene,!!id]));
-      assert.equal(await count('.holiday-pin'),id?4:0);
-    }
+    const checkTheme=(id=null,scene=null)=>evaluate(`(${checkPins})(${JSON.stringify(id)},${JSON.stringify(scene)})`);
     const openTab=()=>evaluate(`$('#emoteBtn').click();$('${tab}').click();
       !$('#emotePanel').hidden && !$('#emoteHolidays').hidden && $('${tab}').getAttribute('aria-selected')==='true'`);
     assert.equal(await evaluate('new Date().getDate()'),1); // Shanghai has already entered November.
@@ -110,10 +127,16 @@ function clock(){
     const active=await evaluate("HolidayDates.active(new Date()).map(h=>h.id)");
     for(const id of ['christmas','christmaseve','boxing','newyear'])assert.ok(active.includes(id));
     assert.equal(await hats(),4);
-    await checkTheme('christmas','snow');
+    const south=await checkTheme('christmas','snow');
     await evaluate('NET.off=1;render()');
-    await checkTheme('christmas','snow');
+    assert.deepEqual(await checkTheme('christmas','snow'),south);
     await evaluate('NET.off=0;render()');
+    // Changing direction alone must update cached pins. Opposite seats keep their team's icon.
+    const east=south.slice(1).concat(south[0]);
+    for(const [dir,icons] of [['E',east],['W',east],['N',south],['S',south]]){
+      await evaluate(`myDir='${dir}';render()`);
+      assert.deepEqual(await checkTheme('christmas','snow'),icons);
+    }
     assert.equal(await openTab(),true);
     for(const id of active)assert.equal(await count(choices+'[data-id^="h-'+id+'-"]'),2);
     // Open every occasion on its actual date. Each variant should have a named button and visible preview.
@@ -217,6 +240,7 @@ function clock(){
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await send('Emulation.setDeviceMetricsOverride',{width:320,height:568,deviceScaleFactor:1,mobile:false});
     const openings=await evaluate(`(()=>{
+      const checkPins=${checkPins};
       NET.mode='guest';NET.humans=new Set([0,1,2,3]);phoneSwitch();
       const seen=new Set(),lines=new Set();
       sessionStorage.removeItem('guandan-holiday-opening');
@@ -235,7 +259,8 @@ function clock(){
           const b=document.createElement('div');NewYear.champion(b);
           if(b.querySelector('.holiday-champion')?.dataset.holiday!==id||b.querySelector('span')?.textContent===line)
             throw Error('Mismatched end greeting '+id);
-          if($('#mebar .meinfo').dataset.holiday!==id||getComputedStyle($('#mebar .meinfo')).backgroundImage==='none')
+          checkPins(id,el.dataset.scene);
+          if(getComputedStyle($('#mebar .meinfo')).backgroundImage==='none')
             throw Error('Missing name frame '+id);
           if(today.length>1&&(loadSnap(snapG(),1).holidayOffset||0)!==i)throw Error('Lost shared theme '+id);
           lines.add(line);seen.add(id);
@@ -256,6 +281,6 @@ function clock(){
     }
     assert.equal(await evaluate('finished'),3);
     assert.equal(await evaluate("localStorage.getItem('guandan-lastError')"),null);
-    console.log('Holidays: Toronto dates, seasonal hats, shared themes, 120 previews, emotes, results, per-match greetings and victory effects passed');
+    console.log('Holidays: Toronto dates, seasonal hats, 60 team pin pairs, seat rotation, 120 previews, emotes, results, per-match greetings and victory effects passed');
   }finally{await b.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -63,6 +63,14 @@ def check_models():
 
 def build(version=None):
     src = inline((web / "src" / "index.html").read_text(encoding="utf-8"))
+    # Short, same-origin MP3s are fetched on demand. Re-recording one line invalidates just that clip.
+    clips = {p.stem: hashlib.sha256(p.read_bytes()).hexdigest()[:12]
+             for p in sorted((root / "audio/mandarin").glob("*.mp3"))}
+    presets = {"default", *re.findall(r"^  theme\('([a-z0-9]+)'", src, re.M),
+               *re.findall(r"\['(p\d+)'\s*,\s*'", src)}
+    if presets != clips.keys() or src.count("/* @mandarin */{}") != 1:
+        sys.exit(f"Check Mandarin speech catalogue: {sorted(presets ^ clips.keys())}")
+    src = src.replace("/* @mandarin */{}", json.dumps(clips, separators=(',', ':')))
     # stamp the build time as the page version, shown in the lobby and compared between players in a room
     version = version or datetime.now().strftime("%m%d-%H%M")
     assert "const VERSION='dev';" in src and "const APP_HASH='dev';" in src

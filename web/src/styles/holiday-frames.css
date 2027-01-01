@@ -150,3 +150,110 @@ body.test :is(.seat .who,#mebar .meinfo)[data-holiday] {
   border-color: #ffeb9a;
   box-shadow: 0 0 0 2px var(--gold),0 0 14px #ffbf4c91;
 }
+
+/* Warm gilt for north/south. East/west have a silver rim and a companion motif
+   for each scene. Keep the upper left free for the team charm on both sides. */
+:is(.who,.meinfo)[data-holiday][data-fest-team="red"]:not([data-scene="quiet"]) {
+  --rim: color-mix(in srgb,var(--fest-ink) 38%,#ffd16b);
+}
+:is(.who,.meinfo)[data-holiday][data-fest-team="blue"] {
+  --rim: color-mix(in srgb,var(--fest-ink) 16%,#b3f5ff);
+  --bead: color-mix(in srgb,var(--fest-color) 26%,#defbff);
+}
+.holiday-pin[data-fest-team="red"]::before,
+.holiday-pin[data-fest-team="red"]::after { --fest-ink: #ffda84 }
+.holiday-pin[data-fest-team="blue"]::before,
+.holiday-pin[data-fest-team="blue"]::after { --fest-ink: #bdf8ff }
+.holiday-pin[data-fest-team="blue"] {
+  rotate: 10deg;
+}
+.holiday-pin[data-fest-team="blue"]::before {
+  width: 7px;
+  height: 7px;
+  clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+
+/* A silver chain of linked diamonds pairs with the gilded fret. */
+:is(.who,.meinfo)[data-holiday][data-scene="lantern"][data-fest-team="blue"] {
+  --corners: 11px 5px;
+  --fret: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 6'><path d='M0 3H4L11 .5L18 3L11 5.5L4 3M18 3H22' fill='none' stroke='%23a8efff' stroke-width='1.1'/><circle cx='11' cy='3' r='1.1' fill='white'/></svg>");
+}
+
+/* Where the red plates carry clouds, the blue ones carry a silver crescent. */
+:is(.who,.meinfo)[data-holiday][data-scene="moon"][data-fest-team="blue"] {
+  --corners: 6px 17px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'><path d='M19 1A7 7 0 1 0 23 10A7 7 0 0 1 19 1' fill='%23fff5cd'/><path d='M6 4L7 7L10 8L7 9L6 12L5 9L2 8L5 7ZM22 1L24 3L22 5L20 3Z' fill='%23dbf9ff'/></svg>") right 1px bottom/22px 13px no-repeat,
+    radial-gradient(circle at 30% 11%,var(--rim) 1.4px,transparent 1.8px),
+    radial-gradient(circle at 38% 16%,white .8px,transparent 1.4px),
+    linear-gradient(180deg,#24186588,transparent 48%),
+    linear-gradient(90deg,transparent,var(--bead),transparent) bottom 2px center/70% 1px no-repeat;
+}
+
+/* Scalloped river ripples. */
+:is(.who,.meinfo)[data-holiday][data-scene="river"][data-fest-team="blue"] {
+  --corners: 16px 16px 6px 6px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'><path d='M0 8A8 7 0 0 1 16 8M4 8A4 4 0 0 1 12 8' fill='%231079af' stroke='%239de9ff' stroke-width='1.3'/><circle cx='8' cy='8' r='2' fill='%23edffff'/></svg>") bottom center/16px 8px repeat-x,
+    linear-gradient(90deg,transparent,var(--fest-color),transparent) center top 2px/78% 2px no-repeat;
+}
+
+/* Silver fern instead of a blossom. */
+:is(.who,.meinfo)[data-holiday][data-scene="flowers"][data-fest-team="blue"] {
+  --corners: 5px 15px 5px 15px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'><path d='M1 1Q9 8 24 11' fill='none' stroke='%23baffec'/><path d='M8 7Q5 1 11 0Q14 5 8 7M14 9Q14 4 20 3Q20 9 14 9M7 8Q12 12 15 11Q9 7 7 8' fill='%23edfffe'/></svg>") bottom left/26px 12px no-repeat,
+    radial-gradient(ellipse at 4% 101%,var(--fest-color),transparent 31%),
+    radial-gradient(ellipse at 98% 8%,var(--bead),transparent 22%),
+    radial-gradient(circle,var(--rim) 1px,transparent 1.5px) bottom 1px right/7px 4px repeat-x;
+}
+
+/* Silver maple with fine pinstripes. */
+:is(.who,.meinfo)[data-holiday][data-scene="maple"][data-fest-team="blue"] {
+  --corners: 12px 5px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M10 0L12 4L14 3L13 8L17 5L17 7L20 7L18 11L19 12L13 15L14 17L10 16V20H9V16L5 17L6 15L0 12L2 11L0 7L3 7L4 5L7 8L6 3L8 4Z' fill='%23f4ffff' stroke='%2364d4ff' stroke-width='1'/></svg>") left 1px bottom/14px 14px no-repeat,
+    linear-gradient(90deg,#d8faff 2px,#2064cd 2px 4px,#d8faff 4px 5px,transparent 5px calc(100% - 5px),#d8faff calc(100% - 5px) calc(100% - 4px),#2064cd calc(100% - 4px) calc(100% - 2px),#d8faff calc(100% - 2px));
+}
+
+/* Icicles opposite the red team's snowy cap. */
+:is(.who,.meinfo)[data-holiday][data-scene="snow"][data-fest-team="blue"] {
+  --corners: 6px 6px 12px 12px;
+  --frost: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 8'><path d='M0 0H36L32 5L28 2L23 8L17 3L14 5L9 2L5 6Z' fill='%2389dbff'/><path d='M0 0H36L32 3L28 1L23 5L18 1L14 3L9 1L5 4Z' fill='%23f1ffff'/></svg>");
+}
+
+/* The other end of the ribbon, tied in a silver knot. */
+:is(.who,.meinfo)[data-holiday][data-scene="gift"][data-fest-team="blue"] {
+  --corners: 11px 11px 5px 5px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 11'><path d='M8 4L1 0L2 10L8 6L16 10L17 0L8 4' fill='%23dcffff' stroke='%2385d8ff'/><circle cx='9' cy='5' r='2' fill='%2350c8ff'/></svg>") left 1px bottom/18px 10px no-repeat,
+    linear-gradient(90deg,var(--bead),var(--rim),var(--bead)) left 2px center/3px 100% no-repeat,
+    repeating-linear-gradient(55deg,#ffffff12 0 3px,transparent 3px 9px);
+}
+
+:is(.who,.meinfo)[data-holiday][data-scene="halloween"][data-fest-team="blue"] {
+  --corners: 5px 10px 5px 14px;
+  --rim: #d4bcff;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'><path d='M0 0Q7 0 11 5L12 1L14 4L17 1L17 5Q22 0 28 0Q23 2 24 7Q18 6 17 10L14 13L11 10Q10 6 4 7Q5 2 0 0' fill='%23271750' stroke='%23d8baff' stroke-width='.9'/></svg>") bottom right/24px 12px no-repeat,
+    linear-gradient(0deg,#461d79aa,transparent 35%);
+}
+:is(.who,.meinfo)[data-holiday][data-scene="easter"][data-fest-team="blue"] {
+  --corners: 10px 16px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 8'><path d='M0 0H18V5Q13 9 9 5T0 5Z' fill='%239aedc7'/><path d='M0 3Q4 0 9 3T18 3' fill='none' stroke='%23e8ffff' stroke-width='2'/></svg>") top center/18px 7px repeat-x,
+    radial-gradient(circle,var(--rim) 1.2px,transparent 1.6px) center bottom 2px/9px 4px repeat-x;
+}
+:is(.who,.meinfo)[data-holiday][data-scene="quiet"][data-fest-team="blue"] {
+  --corners: 9px;
+  --trim:
+    linear-gradient(90deg,transparent,var(--rim),transparent) center top 3px/86% 1px no-repeat,
+    linear-gradient(225deg,#fff2,transparent 32%,#10132336);
+}
+:is(.who,.meinfo):is([data-holiday="christmas"],[data-holiday="christmaseve"])[data-scene][data-fest-team="blue"] {
+  --corners: 10px;
+  --candy: repeating-linear-gradient(60deg,#eeffff 0 4px,#2394bf 4px 8px,#eeffff 8px 12px,#45cc94 12px 16px);
+  --trim:
+    var(--candy) center top/100% 4px no-repeat,
+    var(--candy) center bottom/100% 4px no-repeat;
+}

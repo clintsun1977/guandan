@@ -13,6 +13,7 @@ function setup(reduced=false){
   const lobby={hidden:true};
   const ctx=vm.createContext({G:{round:1,phase:'play'},TEST:false,SPEC:false,innerWidth:1024,
     Date:class{static now(){return now}},Holidays:{spotlight:()=>null},
+    Sound:{lines:[],say(id){this.lines.push(id)}},
     matchMedia:()=>({matches:reduced}),
     $:selector=>selector==='.brand'?brand:lobby,
     document:{body,createElement:make,querySelectorAll:()=>[make(),make(),make(),make()]},
@@ -26,9 +27,11 @@ assert.equal(one.run('NewYear.firstRound()'),true);
 assert.equal(one.nodes.filter(n=>n.className==='ny-greeting').length,1);
 assert.equal(one.nodes[0].children.filter(n=>n.className==='ny-star').length,9);
 assert.equal(one.run('NewYear.firstRound()'),false);
+assert.deepEqual(one.ctx.Sound.lines,['default']);
 assert.equal(one.run('G={round:1};NewYear.firstRound()'),true);
 assert.equal(one.nodes.length,1);
 const hidden=setup();hidden.run('SPEC=true');assert.equal(hidden.run('NewYear.firstRound()'),false);
+assert.deepEqual(hidden.ctx.Sound.lines,[]);
 const hats=setup();const before=hats.run('JSON.stringify(G)');
 for(let i=0;i<6;i++)hats.brand.click();assert.equal(hats.classes.has('ny-hats'),false);
 hats.brand.click();assert.equal(hats.classes.has('ny-hats'),true);

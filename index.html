@@ -82,6 +82,7 @@ body{background:radial-gradient(ellipse at 50% 40%,var(--felt) 0%,var(--felt-dee
 .optwrap{position:relative;display:inline-flex}
 .optwrap>.link{width:100%;justify-content:center}
 .optmenu{position:absolute;z-index:60;top:calc(100% + 6px);right:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;
+  max-height:calc(100dvh - 70px);overflow-y:auto;
   background:var(--felt-deep);border:1px solid var(--line-strong);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .optmenu[hidden]{display:none}
 .optinfo{font-size:15px;color:var(--muted);text-align:center;padding:2px 8px;letter-spacing:.04em}
@@ -2574,6 +2575,113 @@ body.test :is(.seat .who,#mebar .meinfo)[data-holiday] {
   border-color: #ffeb9a;
   box-shadow: 0 0 0 2px var(--gold),0 0 14px #ffbf4c91;
 }
+
+/* Warm gilt for north/south. East/west have a silver rim and a companion motif
+   for each scene. Keep the upper left free for the team charm on both sides. */
+:is(.who,.meinfo)[data-holiday][data-fest-team="red"]:not([data-scene="quiet"]) {
+  --rim: color-mix(in srgb,var(--fest-ink) 38%,#ffd16b);
+}
+:is(.who,.meinfo)[data-holiday][data-fest-team="blue"] {
+  --rim: color-mix(in srgb,var(--fest-ink) 16%,#b3f5ff);
+  --bead: color-mix(in srgb,var(--fest-color) 26%,#defbff);
+}
+.holiday-pin[data-fest-team="red"]::before,
+.holiday-pin[data-fest-team="red"]::after { --fest-ink: #ffda84 }
+.holiday-pin[data-fest-team="blue"]::before,
+.holiday-pin[data-fest-team="blue"]::after { --fest-ink: #bdf8ff }
+.holiday-pin[data-fest-team="blue"] {
+  rotate: 10deg;
+}
+.holiday-pin[data-fest-team="blue"]::before {
+  width: 7px;
+  height: 7px;
+  clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+
+/* A silver chain of linked diamonds pairs with the gilded fret. */
+:is(.who,.meinfo)[data-holiday][data-scene="lantern"][data-fest-team="blue"] {
+  --corners: 11px 5px;
+  --fret: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 6'><path d='M0 3H4L11 .5L18 3L11 5.5L4 3M18 3H22' fill='none' stroke='%23a8efff' stroke-width='1.1'/><circle cx='11' cy='3' r='1.1' fill='white'/></svg>");
+}
+
+/* Where the red plates carry clouds, the blue ones carry a silver crescent. */
+:is(.who,.meinfo)[data-holiday][data-scene="moon"][data-fest-team="blue"] {
+  --corners: 6px 17px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'><path d='M19 1A7 7 0 1 0 23 10A7 7 0 0 1 19 1' fill='%23fff5cd'/><path d='M6 4L7 7L10 8L7 9L6 12L5 9L2 8L5 7ZM22 1L24 3L22 5L20 3Z' fill='%23dbf9ff'/></svg>") right 1px bottom/22px 13px no-repeat,
+    radial-gradient(circle at 30% 11%,var(--rim) 1.4px,transparent 1.8px),
+    radial-gradient(circle at 38% 16%,white .8px,transparent 1.4px),
+    linear-gradient(180deg,#24186588,transparent 48%),
+    linear-gradient(90deg,transparent,var(--bead),transparent) bottom 2px center/70% 1px no-repeat;
+}
+
+/* Scalloped river ripples. */
+:is(.who,.meinfo)[data-holiday][data-scene="river"][data-fest-team="blue"] {
+  --corners: 16px 16px 6px 6px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'><path d='M0 8A8 7 0 0 1 16 8M4 8A4 4 0 0 1 12 8' fill='%231079af' stroke='%239de9ff' stroke-width='1.3'/><circle cx='8' cy='8' r='2' fill='%23edffff'/></svg>") bottom center/16px 8px repeat-x,
+    linear-gradient(90deg,transparent,var(--fest-color),transparent) center top 2px/78% 2px no-repeat;
+}
+
+/* Silver fern instead of a blossom. */
+:is(.who,.meinfo)[data-holiday][data-scene="flowers"][data-fest-team="blue"] {
+  --corners: 5px 15px 5px 15px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'><path d='M1 1Q9 8 24 11' fill='none' stroke='%23baffec'/><path d='M8 7Q5 1 11 0Q14 5 8 7M14 9Q14 4 20 3Q20 9 14 9M7 8Q12 12 15 11Q9 7 7 8' fill='%23edfffe'/></svg>") bottom left/26px 12px no-repeat,
+    radial-gradient(ellipse at 4% 101%,var(--fest-color),transparent 31%),
+    radial-gradient(ellipse at 98% 8%,var(--bead),transparent 22%),
+    radial-gradient(circle,var(--rim) 1px,transparent 1.5px) bottom 1px right/7px 4px repeat-x;
+}
+
+/* Silver maple with fine pinstripes. */
+:is(.who,.meinfo)[data-holiday][data-scene="maple"][data-fest-team="blue"] {
+  --corners: 12px 5px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M10 0L12 4L14 3L13 8L17 5L17 7L20 7L18 11L19 12L13 15L14 17L10 16V20H9V16L5 17L6 15L0 12L2 11L0 7L3 7L4 5L7 8L6 3L8 4Z' fill='%23f4ffff' stroke='%2364d4ff' stroke-width='1'/></svg>") left 1px bottom/14px 14px no-repeat,
+    linear-gradient(90deg,#d8faff 2px,#2064cd 2px 4px,#d8faff 4px 5px,transparent 5px calc(100% - 5px),#d8faff calc(100% - 5px) calc(100% - 4px),#2064cd calc(100% - 4px) calc(100% - 2px),#d8faff calc(100% - 2px));
+}
+
+/* Icicles opposite the red team's snowy cap. */
+:is(.who,.meinfo)[data-holiday][data-scene="snow"][data-fest-team="blue"] {
+  --corners: 6px 6px 12px 12px;
+  --frost: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 8'><path d='M0 0H36L32 5L28 2L23 8L17 3L14 5L9 2L5 6Z' fill='%2389dbff'/><path d='M0 0H36L32 3L28 1L23 5L18 1L14 3L9 1L5 4Z' fill='%23f1ffff'/></svg>");
+}
+
+/* The other end of the ribbon, tied in a silver knot. */
+:is(.who,.meinfo)[data-holiday][data-scene="gift"][data-fest-team="blue"] {
+  --corners: 11px 11px 5px 5px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 11'><path d='M8 4L1 0L2 10L8 6L16 10L17 0L8 4' fill='%23dcffff' stroke='%2385d8ff'/><circle cx='9' cy='5' r='2' fill='%2350c8ff'/></svg>") left 1px bottom/18px 10px no-repeat,
+    linear-gradient(90deg,var(--bead),var(--rim),var(--bead)) left 2px center/3px 100% no-repeat,
+    repeating-linear-gradient(55deg,#ffffff12 0 3px,transparent 3px 9px);
+}
+
+:is(.who,.meinfo)[data-holiday][data-scene="halloween"][data-fest-team="blue"] {
+  --corners: 5px 10px 5px 14px;
+  --rim: #d4bcff;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'><path d='M0 0Q7 0 11 5L12 1L14 4L17 1L17 5Q22 0 28 0Q23 2 24 7Q18 6 17 10L14 13L11 10Q10 6 4 7Q5 2 0 0' fill='%23271750' stroke='%23d8baff' stroke-width='.9'/></svg>") bottom right/24px 12px no-repeat,
+    linear-gradient(0deg,#461d79aa,transparent 35%);
+}
+:is(.who,.meinfo)[data-holiday][data-scene="easter"][data-fest-team="blue"] {
+  --corners: 10px 16px;
+  --trim:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 8'><path d='M0 0H18V5Q13 9 9 5T0 5Z' fill='%239aedc7'/><path d='M0 3Q4 0 9 3T18 3' fill='none' stroke='%23e8ffff' stroke-width='2'/></svg>") top center/18px 7px repeat-x,
+    radial-gradient(circle,var(--rim) 1.2px,transparent 1.6px) center bottom 2px/9px 4px repeat-x;
+}
+:is(.who,.meinfo)[data-holiday][data-scene="quiet"][data-fest-team="blue"] {
+  --corners: 9px;
+  --trim:
+    linear-gradient(90deg,transparent,var(--rim),transparent) center top 3px/86% 1px no-repeat,
+    linear-gradient(225deg,#fff2,transparent 32%,#10132336);
+}
+:is(.who,.meinfo):is([data-holiday="christmas"],[data-holiday="christmaseve"])[data-scene][data-fest-team="blue"] {
+  --corners: 10px;
+  --candy: repeating-linear-gradient(60deg,#eeffff 0 4px,#2394bf 4px 8px,#eeffff 8px 12px,#45cc94 12px 16px);
+  --trim:
+    var(--candy) center top/100% 4px no-repeat,
+    var(--candy) center bottom/100% 4px no-repeat;
+}
 </style>
 </head>
 <body>
@@ -2582,7 +2690,7 @@ body.test :is(.seat .who,#mebar .meinfo)[data-holiday] {
     <span class="brand" role="button" tabindex="0" aria-label="掼蛋">掼蛋</span>
     <span class="score"><span class="ours" id="team0" title=""><span class="tn" id="tn0">我方</span><b id="lv0">2</b><small class="lvx" id="lvx0"></small></span><span id="team1" title=""><span class="tn" id="tn1">对方</span><b id="lv1">2</b><small class="lvx" id="lvx1"></small></span></span>
     <div class="tribinfo" id="tribInfo"></div>
-    <span class="acts"><span class="optwrap"><button class="link" id="optBtn" aria-expanded="false">选项</button><span class="optmenu" id="optMenu" hidden><span class="optinfo" id="roomOpt" hidden>房间号 <b id="roomOptNum"></b></span><span class="optspec" id="specVoice" hidden></span><span class="optinfo" id="collectStatus" hidden></span><button class="link tog" id="sfxBtn" aria-pressed="true">音效</button><button class="link" id="cardBackBtn" title="点一下换牌背：大雁、枫叶、花纹、无（无：一轮打完，牌直接消失，不收牌）">牌背：<span id="backName">大雁</span></button><button class="link tog" id="watchBtn" aria-pressed="false" title="自己打完这一局后，能看到其他人手里的牌">观战</button><button class="link tog" id="confirmBtn" aria-pressed="false" title="选好牌点出牌后，牌先放大，再点确认才出">出牌需确认</button><button class="link tog" id="fsOptBtn" aria-pressed="false" hidden title="让游戏占满整个屏幕，再点一下退出">全屏</button></span></span><button class="link tog" id="micBtn" aria-pressed="false" hidden title="开麦后同桌的人能听到你说话">闭麦</button><button class="link" id="rulesBtn">规则</button><button class="link" id="pauseBtn">暂停</button><button class="link" id="tsBtn">出牌记录</button><button class="link" id="fsBtn">全屏</button><button class="link" id="wantBtn" hidden title="请玩家让出一个位子，下一局你上场">请战</button><button class="link" id="quitBtn">退出</button></span>
+    <span class="acts"><span class="optwrap"><button class="link" id="optBtn" aria-expanded="false">选项</button><span class="optmenu" id="optMenu" hidden><span class="optinfo" id="roomOpt" hidden>房间号 <b id="roomOptNum"></b></span><span class="optspec" id="specVoice" hidden></span><span class="optinfo" id="collectStatus" hidden></span><button class="link tog" id="sfxBtn" aria-pressed="true">音效</button><button class="link tog" id="speechBtn" aria-pressed="true" title="朗读开局祝福和快捷语，跟随音效总开关">中文朗读</button><button class="link" id="cardBackBtn" title="点一下换牌背：大雁、枫叶、花纹、无（无：一轮打完，牌直接消失，不收牌）">牌背：<span id="backName">大雁</span></button><button class="link tog" id="watchBtn" aria-pressed="false" title="自己打完这一局后，能看到其他人手里的牌">观战</button><button class="link tog" id="confirmBtn" aria-pressed="false" title="选好牌点出牌后，牌先放大，再点确认才出">出牌需确认</button><button class="link tog" id="fsOptBtn" aria-pressed="false" hidden title="让游戏占满整个屏幕，再点一下退出">全屏</button></span></span><button class="link tog" id="micBtn" aria-pressed="false" hidden title="开麦后同桌的人能听到你说话">闭麦</button><button class="link" id="rulesBtn">规则</button><button class="link" id="pauseBtn">暂停</button><button class="link" id="tsBtn">出牌记录</button><button class="link" id="fsBtn">全屏</button><button class="link" id="wantBtn" hidden title="请玩家让出一个位子，下一局你上场">请战</button><button class="link" id="quitBtn">退出</button></span>
   </header>
 
   <div class="specbar" id="specBar" hidden></div>
@@ -7048,9 +7156,9 @@ function showCount(el,n){
   el.innerHTML=v?`${v}<small>张</small>`:'';
 }
 
-/* ---------- sound: everything is synthesised with Web Audio, no files ---------- */
+/* ---------- Web Audio table effects and pre-generated Mandarin speech ---------- */
 const Sound=(()=>{
-  const prefs={sfx:true};
+  const prefs={sfx:true,speech:true};
   try{Object.assign(prefs,JSON.parse(localStorage.getItem('guandan-audio')||'{}'))}catch(_){}
   const save=()=>{try{localStorage.setItem('guandan-audio',JSON.stringify(prefs))}catch(_){}};
   let ctx=null,sfxBus,noise,room,now=0;
@@ -7080,6 +7188,50 @@ const Sound=(()=>{
     }
   }
   const ready=()=>ctx&&ctx.state==='running';
+
+  // Qwen3-TTS renders the fixed lines offline. build.py supplies the allowed IDs and content hashes.
+  const clips={"april":"e7d574e10302","arbor":"60816a051692","army":"606305da125d","bc":"823e46c96ed0","boxing":"93f403d02d50","canada":"e827f376ff97","children":"ec7afd39f8fa","christmas":"1fd34f424b80","christmaseve":"290f511a7940","civic":"4cfc92b0b2a5","default":"86e6087a7b3a","discovery":"41d481a39d9a","double9":"9ed201cabf66","dragon":"89bac3cb255c","dragonhead":"1b56a96fd88d","earth":"d6f7044e3fc7","easter":"0a412ef552db","eastermon":"8d05d5cf53d6","eve":"a09e0a22ceda","family":"000ae80f67b7","father":"47cd75592d9b","flag":"ce6d35aed695","friday":"05b349a0f456","ghost":"d81e19713070","halloween":"3cc44aed8d35","heritage":"67557be4163c","indigenous":"2f59dc763540","islander":"1c1e75a1e860","journalist":"8c330e07fce0","laba":"d629535513de","labourca":"20c91f7a3328","labourcn":"2852f6d4fabe","lantern":"70fb03fbead2","little":"4f1a5e4ca9d0","littlesouth":"9d07564a05ed","midautumn":"ebb06ea19465","mother":"83b2c2d83140","nationalcn":"1a02d3656dfd","newyear":"898ebba0ae2b","nunavut":"5ffd54300c12","nurses":"83410a1b10b9","nye":"9270e1a99fd1","p01":"a3855bee2a54","p02":"56c74066646c","p03":"f66f5e145d7e","p04":"8ff8fb6b507f","p05":"e8279b702458","p06":"21770b504b69","p07":"d8674b34a9f3","p12":"f5f7fe38aff6","p13":"8d6e31bc2d04","p14":"d3160a37f3a8","party":"9afe7f53ae0a","patrick":"57741cead7eb","patriots":"7857a9e8a36a","peace":"53c8053e2dcd","qingming":"ededcbdba110","qixi":"36cf7e67bf84","quebec":"92d2ba4d155e","remember":"3dfad01ca446","riel":"39cfbc0ca80e","spring":"33616d55c25f","teachers":"f0d6cf34e536","thanks":"beb15c6ad838","truth":"41e0b0e3a3ea","valentine":"231b8d1d1234","victoria":"b4b00d25acdc","victory":"5823430072a6","winter":"94dbb60e55ee","women":"8ac4f2fe730d","youth":"dba823bda5ae"};
+  const decoded=new Map();
+  let speaking=null;
+  const canSpeak=()=>prefs.sfx&&prefs.speech&&ctx&&location.protocol!=='file:';
+  function preload(id){
+    if(!canSpeak()||!Object.prototype.hasOwnProperty.call(clips,id))return null;
+    if(!decoded.has(id)){
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
+      const loading=fetch('audio/mandarin/'+id+'.mp3?v='+clips[id],{signal:controller.signal})
+        .then(response=>{
+          if(!response.ok)throw Error('Missing speech clip');
+          return response.arrayBuffer();
+        })
+        .then(bytes=>ctx.decodeAudioData(bytes))
+        .catch(()=>{decoded.delete(id);return null})
+        .finally(()=>clearTimeout(timeout));
+      decoded.set(id,loading);
+    }
+    return decoded.get(id);
+  }
+  function stopSpeech(othersOnly=false){
+    if(!speaking||(othersOnly&&!speaking.remote))return;
+    speaking.source?.stop();
+    speaking=null;
+  }
+  async function say(id,remote=false){
+    const loading=preload(id);
+    if(!loading)return;
+    stopSpeech();
+    // Ignore a slow response after a newer bubble, mute, leaving the table or hiding the page.
+    const line=speaking={remote},start=performance.now();
+    const buffer=await loading;
+    if(speaking!==line)return;
+    if(!buffer||!canSpeak()||!ready()||document.hidden||performance.now()-start>1600){
+      speaking=null;return;
+    }
+    const source=line.source=ctx.createBufferSource();
+    source.buffer=buffer;source.connect(sfxBus);
+    source.onended=()=>{if(speaking===line)speaking=null};
+    source.start();
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeech()});
 
   function tone(f,t,dur,{type='sine',gain=.2,attack=.005,dest=sfxBus}={}){
     const o=ctx.createOscillator(),g=ctx.createGain();
@@ -7208,14 +7360,17 @@ const Sound=(()=>{
   function duck(){}
   function toggle(kind){
     prefs[kind]=!prefs[kind];save();
+    if(!prefs.sfx||!prefs.speech)stopSpeech();
     unlock();
     return prefs[kind];
   }
   const wake=()=>{if(ctx&&ctx.state!=='running')try{const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}catch(_){}};
-  return {unlock,wake,play,toggle,duck,prefs};
+  return {unlock,wake,play,toggle,duck,prefs,say,preload,stopSpeech};
 })();
 function syncAudioBtns(){
   $('#sfxBtn').setAttribute('aria-pressed',Sound.prefs.sfx);
+  $('#speechBtn').setAttribute('aria-pressed',Sound.prefs.sfx&&Sound.prefs.speech);
+  $('#speechBtn').disabled=!Sound.prefs.sfx;
 }
 
 /* ---------- finishing celebrations ---------- */
@@ -7557,6 +7712,7 @@ const NewYear=(()=>{
     const h=Holidays.spotlight(),key=h?.id||'default';
     if(greeted.get(G)===key)return false;
     greeted.set(G,key);
+    Sound.say(key);
     welcome?.remove();
     const toast=document.createElement('div');
     welcome=toast;
@@ -8133,6 +8289,77 @@ const HolidayFX=(()=>{
   }
   return{play};
 })();
+// Red (north/south) and blue (east/west) share a theme, but wear different charms.
+// The order here follows the occasion catalogue in holidays.js.
+const HolidayPairs=(()=>{
+  const charms={
+    laba:['🥣','🥜'],
+    little:['🍬','🍭'],
+    littlesouth:['🍊','🍡'],
+    eve:['🥟','🧧'],
+    spring:['🧨','🏮'],
+    lantern:['🏮','🌕'],
+    dragonhead:['🐲','🐉'],
+    qingming:['🌿','🍃'],
+    dragon:['🐉','🛶'],
+    qixi:['💞','🌌'],
+    ghost:['🪷','🕯️'],
+    midautumn:['🥮','🐇'],
+    double9:['🌼','⛰️'],
+    winter:['🥟','❄️'],
+
+    arbor:['🌱','🌳'],
+    labourcn:['🛠️','⚙️'],
+    youth:['🪁','🌱'],
+    children:['🎈','🧸'],
+    party:['⭐','🇨🇳'],
+    army:['🫡','🎖️'],
+    victory:['🕊️','🌿'],
+    teachers:['📚','✏️'],
+    nationalcn:['🇨🇳','🎆'],
+    journalist:['📷','📰'],
+    peace:['🕯️','🕊️'],
+
+    flag:['🇨🇦','🍁'],
+    family:['🏡','🧣'],
+    riel:['♾️','🦬'],
+    islander:['🏝️','🌊'],
+    heritage:['⛵','⚓'],
+    friday:['🕊️','✝️'],
+    easter:['🐣','🐰'],
+    eastermon:['🐇','🥚'],
+    victoria:['👑','🎇'],
+    patriots:['⚜️','🕊️'],
+    indigenous:['☀️','🌿'],
+    quebec:['⚜️','💙'],
+    canada:['🍁','🇨🇦'],
+    nunavut:['☀️','❄️'],
+    civic:['⛱️','🏖️'],
+    bc:['🏔️','🌲'],
+    discovery:['⛏️','🪙'],
+    labourca:['🧰','🔧'],
+    truth:['🧡','🕯️'],
+    thanks:['🥧','🦃'],
+    remember:['🌺','🕊️'],
+    boxing:['🎁','🛍️'],
+
+    newyear:['🌅','🎆'],
+    valentine:['💌','🌹'],
+    women:['🌷','💜'],
+    patrick:['☘️','🌈'],
+    april:['🤡','🃏'],
+    earth:['🌏','🌱'],
+    mother:['💐','💗'],
+    nurses:['🩺','🩹'],
+    father:['👔','🏅'],
+    halloween:['🎃','👻'],
+    christmaseve:['🔔','🌟'],
+    christmas:['🎄','🦌'],
+    nye:['🕛','🥂'],
+  };
+  const icon=(id,red)=>charms[id]?.[red?0:1]||'';
+  return{icon};
+})();
 // The date engine determines eligibility. Network messages carry only a preset id, never text or artwork.
 const Holidays=(()=>{
   const themes=new Map();
@@ -8198,7 +8425,7 @@ const Holidays=(()=>{
   theme('valentine','情人节','💌','flowers',pink,rose,'心意成双，愿你对对好牌','有你同桌，心意成双','玫瑰花雨','花环传情');
   theme('women','国际妇女节','🌷','flowers',violet,rose,'愿你尽兴出牌，自在做主','愿你自在，尽情绽放','春日花雨','为你盛开');
   theme('patrick','圣帕特里克节','☘️','flowers',leaf,mint,'三叶草捎来一桌好运','愿好运常伴你左右','绿意满屏','幸运花环');
-  theme('april','愚人节','🤡','gift',violet,gold,'祝你四王，今天可不骗人','这回真有好牌，信不信','惊喜连连','整蛊盒子');
+  theme('april','愚人节','🤡','gift',violet,gold,'祝你摸齐四张王，今天可不骗人','这回真有好牌，信不信','惊喜连连','整蛊盒子');
   theme('earth','世界地球日','🌏','flowers',leaf,mint,'为地球添绿，愿春色常在','同一片蓝天，同一个家','春风拂绿','环抱地球');
   theme('mother','母亲节','💐','flowers',pink,rose,'愿妈妈今天只管开心','妈妈，送你一束花','康乃馨雨','花环献爱');
   theme('nurses','国际护士节','🩺','flowers',ice,mint,'向白衣天使道一声辛苦了','谢谢你，守护每一天','致谢花雨','守护花环');
@@ -8259,7 +8486,9 @@ const Holidays=(()=>{
   }
   function pins(){
     const h=selected(),christmas=current.some(d=>d.id==='christmas');
-    const key=(h?.id||'')+'|'+christmas;
+    // The first refresh precedes lobby initialization. Repaint on seat changes too.
+    const redSelf=!G||isRedSeat(0);
+    const key=(h?.id||'')+'|'+christmas+'|'+redSelf;
     if(pinKey===key)return;
     pinKey=key;
     document.body.classList.toggle('christmas-hats',christmas);
@@ -8268,14 +8497,16 @@ const Holidays=(()=>{
       const old=plate.querySelector('.holiday-pin');
       if(!h){
         old?.remove();
-        delete plate.dataset.holiday;delete plate.dataset.scene;
+        delete plate.dataset.holiday;delete plate.dataset.scene;delete plate.dataset.festTeam;
         plate.style.removeProperty('--fest-color');plate.style.removeProperty('--fest-ink');
         continue;
       }
       paint(plate,h);
       const el=old||document.createElement('span');
       el.className='holiday-pin';el.setAttribute('aria-hidden','true');
-      paint(el,h);el.textContent=h.icon;
+      const red=seat%2===0?redSelf:!redSelf;
+      plate.dataset.festTeam=el.dataset.festTeam=red?'red':'blue';
+      paint(el,h);el.textContent=HolidayPairs.icon(h.id,red)||h.icon;
       if(!old)plate.append(el);
     }
   }
@@ -8910,6 +9141,7 @@ function startNextIfReady(){
   else if(G.phase==='over')newGame();
 }
 $('#sfxBtn').onclick=()=>{Sound.toggle('sfx');syncAudioBtns()};
+$('#speechBtn').onclick=()=>{Sound.toggle('speech');syncAudioBtns()};
 if(window.ResizeObserver)new ResizeObserver(()=>{if(G&&miniMode())testPlays()}).observe($('#table'));
 $('#confirmBtn').setAttribute('aria-pressed',confirmPlay);
 // 观战: once you are out of the round, the cards the others still hold are shown, face up, where your own hand was
@@ -8973,6 +9205,10 @@ syncAudioBtns();
 // browsers only allow audio after the first tap or key press; Safari on an iPad counts only the end of a tap (not
 // the touch going down), so every kind of tap event tries, and each later tap tries again until the sound is on
 for(const ev of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(ev,()=>{Sound.unlock();VC.wake()},{capture:true,passive:true});
+// Warm up just the current greeting while the player is still choosing a seat.
+document.addEventListener('click',()=>{
+  if(!$('#lobby').hidden)Sound.preload(Holidays.spotlight()?.id||'default');
+},{capture:true,once:true});
 // coming back to the page (after switching apps or unlocking the iPad) wakes the sound up again where allowed
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)return;
@@ -9319,7 +9555,6 @@ const Emotes=(()=>{
 
   const SHOW_MS=3500,FLIGHT_MS=750,LAND_MS=2600,BOT_COOLDOWN_MS=6000,MUTE_KEY='guandan-emote-muted-v1';
   const SEAT_NAMES=['你','下家','对家','上家'];
-  const SEAT_PITCH=[1,1.35,.8,1.15]; // each seat's own voice pitch, so the phrases are told apart by ear
   const hostLimiter=limiter(COOLDOWN_MS),botLimiter=limiter(BOT_COOLDOWN_MS),timers=new Map();
   let muted=false,coolingUntil=0,pendingGift=null;
   const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9349,18 +9584,6 @@ const Emotes=(()=>{
     if(shift)bubble.style.left=`${left+shift}px`;
   }
   function sound(name,arg){try{Sound.play(name,arg)}catch(_){}}
-  // a quick phrase read aloud by the browser's own speech synthesis (when it has a Chinese voice, and 音效 is on)
-  function speak(text,local){
-    try{
-      const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;
-      if(!synth||!Sound.prefs.sfx||typeof Utterance!=='function')return;
-      const say=new Utterance(text);
-      say.lang='zh-CN';say.rate=1.05;say.pitch=SEAT_PITCH[local]??1;
-      const voice=synth.getVoices().find(v=>/^zh(-|_)?CN/i.test(v.lang)||/^zh/i.test(v.lang));
-      if(voice)say.voice=voice;
-      synth.cancel();synth.speak(say);
-    }catch(_){}
-  }
   function announce(text){const live=$('#emoteLive');if(live)live.textContent=text}
   const removeLater=(el,ms)=>setTimeout(()=>el.remove(),ms);
   // a few pieces flying out of (x, y) and fading: bomb fire, flower petals or coffee steam
@@ -9681,7 +9904,7 @@ const Emotes=(()=>{
     clearTimeout(timers.get(local));
     timers.set(local,setTimeout(()=>bubble.remove(),SHOW_MS));
     announce(`${seatName(local)}：${e.label}`);
-    if(e.kind==='phrase'){sound('pop');speak(e.text,local)}
+    if(e.kind==='phrase')Sound.say(e.id,local!==ownSender());
     else if(e.theme)celebrateEmote(local,e.id,e);
     else if(icon)celebrateEmote(local,e.id);
     else{const r=bubble.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,e.id);sound(e.id==='e02'?'sob':'whoosh')}
@@ -9801,6 +10024,7 @@ const Emotes=(()=>{
   }
   function setTab(name){
     if(name==='holidays')drawPreviews();
+    if(name==='phrases')for(const e of EMOTES)if(e.kind==='phrase')Sound.preload(e.id);
     for(const tab of document.querySelectorAll('#emoteTabs [role=tab]')){
       const on=tab.dataset.tab===name;
       tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;
@@ -9884,7 +10108,7 @@ const Emotes=(()=>{
       if(muted){
         for(const show of shows.values())if(show.local!==ownSender())show.stop();
         for(const n of document.querySelectorAll('.emote-bubble, .emote-gift'))if(Number(n.dataset.seat??n.dataset.from)!==ownSender())n.remove();
-        try{window.speechSynthesis?.cancel()}catch(_){}
+        Sound.stopSpeech(true);
       }
     };
   }
@@ -9893,6 +10117,7 @@ const Emotes=(()=>{
     Holidays.refresh(false);
     const on=!!G&&G.phase!=='start'&&(!TEST||SPEC)&&$('#lobby').hidden;
     $('#emoteBtn').hidden=!on;
+    if(!on)Sound.stopSpeech();
     if(!on&&!$('#emotePanel').hidden)setPanel(false);
   }
   try{muted=localStorage.getItem(MUTE_KEY)==='true'}catch(_){}
@@ -11591,9 +11816,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='0101-0012';
+const VERSION='0101-0044';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c19774144a';
+const APP_HASH='c197733400';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';

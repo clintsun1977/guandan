@@ -27,6 +27,7 @@ const NewYear=(()=>{
     const h=Holidays.spotlight(),key=h?.id||'default';
     if(greeted.get(G)===key)return false;
     greeted.set(G,key);
+    Sound.say(key);
     welcome?.remove();
     const toast=document.createElement('div');
     welcome=toast;

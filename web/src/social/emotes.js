@@ -42,7 +42,6 @@ const Emotes=(()=>{
 
   const SHOW_MS=3500,FLIGHT_MS=750,LAND_MS=2600,BOT_COOLDOWN_MS=6000,MUTE_KEY='guandan-emote-muted-v1';
   const SEAT_NAMES=['你','下家','对家','上家'];
-  const SEAT_PITCH=[1,1.35,.8,1.15]; // each seat's own voice pitch, so the phrases are told apart by ear
   const hostLimiter=limiter(COOLDOWN_MS),botLimiter=limiter(BOT_COOLDOWN_MS),timers=new Map();
   let muted=false,coolingUntil=0,pendingGift=null;
   const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -72,18 +71,6 @@ const Emotes=(()=>{
     if(shift)bubble.style.left=`${left+shift}px`;
   }
   function sound(name,arg){try{Sound.play(name,arg)}catch(_){}}
-  // a quick phrase read aloud by the browser's own speech synthesis (when it has a Chinese voice, and 音效 is on)
-  function speak(text,local){
-    try{
-      const synth=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;
-      if(!synth||!Sound.prefs.sfx||typeof Utterance!=='function')return;
-      const say=new Utterance(text);
-      say.lang='zh-CN';say.rate=1.05;say.pitch=SEAT_PITCH[local]??1;
-      const voice=synth.getVoices().find(v=>/^zh(-|_)?CN/i.test(v.lang)||/^zh/i.test(v.lang));
-      if(voice)say.voice=voice;
-      synth.cancel();synth.speak(say);
-    }catch(_){}
-  }
   function announce(text){const live=$('#emoteLive');if(live)live.textContent=text}
   const removeLater=(el,ms)=>setTimeout(()=>el.remove(),ms);
   // a few pieces flying out of (x, y) and fading: bomb fire, flower petals or coffee steam
@@ -404,7 +391,7 @@ const Emotes=(()=>{
     clearTimeout(timers.get(local));
     timers.set(local,setTimeout(()=>bubble.remove(),SHOW_MS));
     announce(`${seatName(local)}：${e.label}`);
-    if(e.kind==='phrase'){sound('pop');speak(e.text,local)}
+    if(e.kind==='phrase')Sound.say(e.id,local!==ownSender());
     else if(e.theme)celebrateEmote(local,e.id,e);
     else if(icon)celebrateEmote(local,e.id);
     else{const r=bubble.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,e.id);sound(e.id==='e02'?'sob':'whoosh')}
@@ -524,6 +511,7 @@ const Emotes=(()=>{
   }
   function setTab(name){
     if(name==='holidays')drawPreviews();
+    if(name==='phrases')for(const e of EMOTES)if(e.kind==='phrase')Sound.preload(e.id);
     for(const tab of document.querySelectorAll('#emoteTabs [role=tab]')){
       const on=tab.dataset.tab===name;
       tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;
@@ -607,7 +595,7 @@ const Emotes=(()=>{
       if(muted){
         for(const show of shows.values())if(show.local!==ownSender())show.stop();
         for(const n of document.querySelectorAll('.emote-bubble, .emote-gift'))if(Number(n.dataset.seat??n.dataset.from)!==ownSender())n.remove();
-        try{window.speechSynthesis?.cancel()}catch(_){}
+        Sound.stopSpeech(true);
       }
     };
   }
@@ -616,6 +604,7 @@ const Emotes=(()=>{
     Holidays.refresh(false);
     const on=!!G&&G.phase!=='start'&&(!TEST||SPEC)&&$('#lobby').hidden;
     $('#emoteBtn').hidden=!on;
+    if(!on)Sound.stopSpeech();
     if(!on&&!$('#emotePanel').hidden)setPanel(false);
   }
   try{muted=localStorage.getItem(MUTE_KEY)==='true'}catch(_){}

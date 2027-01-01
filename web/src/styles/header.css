@@ -18,6 +18,7 @@
 .optwrap{position:relative;display:inline-flex}
 .optwrap>.link{width:100%;justify-content:center}
 .optmenu{position:absolute;z-index:60;top:calc(100% + 6px);right:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;
+  max-height:calc(100dvh - 70px);overflow-y:auto;
   background:var(--felt-deep);border:1px solid var(--line-strong);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .optmenu[hidden]{display:none}
 .optinfo{font-size:15px;color:var(--muted);text-align:center;padding:2px 8px;letter-spacing:.04em}

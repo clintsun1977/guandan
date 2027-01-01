@@ -63,7 +63,7 @@ const Holidays=(()=>{
   theme('valentine','情人节','💌','flowers',pink,rose,'心意成双，愿你对对好牌','有你同桌，心意成双','玫瑰花雨','花环传情');
   theme('women','国际妇女节','🌷','flowers',violet,rose,'愿你尽兴出牌，自在做主','愿你自在，尽情绽放','春日花雨','为你盛开');
   theme('patrick','圣帕特里克节','☘️','flowers',leaf,mint,'三叶草捎来一桌好运','愿好运常伴你左右','绿意满屏','幸运花环');
-  theme('april','愚人节','🤡','gift',violet,gold,'祝你四王，今天可不骗人','这回真有好牌，信不信','惊喜连连','整蛊盒子');
+  theme('april','愚人节','🤡','gift',violet,gold,'祝你摸齐四张王，今天可不骗人','这回真有好牌，信不信','惊喜连连','整蛊盒子');
   theme('earth','世界地球日','🌏','flowers',leaf,mint,'为地球添绿，愿春色常在','同一片蓝天，同一个家','春风拂绿','环抱地球');
   theme('mother','母亲节','💐','flowers',pink,rose,'愿妈妈今天只管开心','妈妈，送你一束花','康乃馨雨','花环献爱');
   theme('nurses','国际护士节','🩺','flowers',ice,mint,'向白衣天使道一声辛苦了','谢谢你，守护每一天','致谢花雨','守护花环');
@@ -124,7 +124,9 @@ const Holidays=(()=>{
   }
   function pins(){
     const h=selected(),christmas=current.some(d=>d.id==='christmas');
-    const key=(h?.id||'')+'|'+christmas;
+    // The first refresh precedes lobby initialization. Repaint on seat changes too.
+    const redSelf=!G||isRedSeat(0);
+    const key=(h?.id||'')+'|'+christmas+'|'+redSelf;
     if(pinKey===key)return;
     pinKey=key;
     document.body.classList.toggle('christmas-hats',christmas);
@@ -133,14 +135,16 @@ const Holidays=(()=>{
       const old=plate.querySelector('.holiday-pin');
       if(!h){
         old?.remove();
-        delete plate.dataset.holiday;delete plate.dataset.scene;
+        delete plate.dataset.holiday;delete plate.dataset.scene;delete plate.dataset.festTeam;
         plate.style.removeProperty('--fest-color');plate.style.removeProperty('--fest-ink');
         continue;
       }
       paint(plate,h);
       const el=old||document.createElement('span');
       el.className='holiday-pin';el.setAttribute('aria-hidden','true');
-      paint(el,h);el.textContent=h.icon;
+      const red=seat%2===0?redSelf:!redSelf;
+      plate.dataset.festTeam=el.dataset.festTeam=red?'red':'blue';
+      paint(el,h);el.textContent=HolidayPairs.icon(h.id,red)||h.icon;
       if(!old)plate.append(el);
     }
   }

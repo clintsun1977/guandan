@@ -7,5 +7,6 @@ function startNextIfReady(){
   else if(G.phase==='over')newGame();
 }
 $('#sfxBtn').onclick=()=>{Sound.toggle('sfx');syncAudioBtns()};
+$('#speechBtn').onclick=()=>{Sound.toggle('speech');syncAudioBtns()};
 if(window.ResizeObserver)new ResizeObserver(()=>{if(G&&miniMode())testPlays()}).observe($('#table'));
 $('#confirmBtn').setAttribute('aria-pressed',confirmPlay);

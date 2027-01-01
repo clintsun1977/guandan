@@ -1,6 +1,6 @@
-/* ---------- sound: everything is synthesised with Web Audio, no files ---------- */
+/* ---------- Web Audio table effects and pre-generated Mandarin speech ---------- */
 const Sound=(()=>{
-  const prefs={sfx:true};
+  const prefs={sfx:true,speech:true};
   try{Object.assign(prefs,JSON.parse(localStorage.getItem('guandan-audio')||'{}'))}catch(_){}
   const save=()=>{try{localStorage.setItem('guandan-audio',JSON.stringify(prefs))}catch(_){}};
   let ctx=null,sfxBus,noise,room,now=0;
@@ -30,6 +30,50 @@ const Sound=(()=>{
     }
   }
   const ready=()=>ctx&&ctx.state==='running';
+
+  // Qwen3-TTS renders the fixed lines offline. build.py supplies the allowed IDs and content hashes.
+  const clips=/* @mandarin */{};
+  const decoded=new Map();
+  let speaking=null;
+  const canSpeak=()=>prefs.sfx&&prefs.speech&&ctx&&location.protocol!=='file:';
+  function preload(id){
+    if(!canSpeak()||!Object.prototype.hasOwnProperty.call(clips,id))return null;
+    if(!decoded.has(id)){
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
+      const loading=fetch('audio/mandarin/'+id+'.mp3?v='+clips[id],{signal:controller.signal})
+        .then(response=>{
+          if(!response.ok)throw Error('Missing speech clip');
+          return response.arrayBuffer();
+        })
+        .then(bytes=>ctx.decodeAudioData(bytes))
+        .catch(()=>{decoded.delete(id);return null})
+        .finally(()=>clearTimeout(timeout));
+      decoded.set(id,loading);
+    }
+    return decoded.get(id);
+  }
+  function stopSpeech(othersOnly=false){
+    if(!speaking||(othersOnly&&!speaking.remote))return;
+    speaking.source?.stop();
+    speaking=null;
+  }
+  async function say(id,remote=false){
+    const loading=preload(id);
+    if(!loading)return;
+    stopSpeech();
+    // Ignore a slow response after a newer bubble, mute, leaving the table or hiding the page.
+    const line=speaking={remote},start=performance.now();
+    const buffer=await loading;
+    if(speaking!==line)return;
+    if(!buffer||!canSpeak()||!ready()||document.hidden||performance.now()-start>1600){
+      speaking=null;return;
+    }
+    const source=line.source=ctx.createBufferSource();
+    source.buffer=buffer;source.connect(sfxBus);
+    source.onended=()=>{if(speaking===line)speaking=null};
+    source.start();
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeech()});
 
   function tone(f,t,dur,{type='sine',gain=.2,attack=.005,dest=sfxBus}={}){
     const o=ctx.createOscillator(),g=ctx.createGain();
@@ -158,13 +202,16 @@ const Sound=(()=>{
   function duck(){}
   function toggle(kind){
     prefs[kind]=!prefs[kind];save();
+    if(!prefs.sfx||!prefs.speech)stopSpeech();
     unlock();
     return prefs[kind];
   }
   const wake=()=>{if(ctx&&ctx.state!=='running')try{const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}catch(_){}};
-  return {unlock,wake,play,toggle,duck,prefs};
+  return {unlock,wake,play,toggle,duck,prefs,say,preload,stopSpeech};
 })();
 function syncAudioBtns(){
   $('#sfxBtn').setAttribute('aria-pressed',Sound.prefs.sfx);
+  $('#speechBtn').setAttribute('aria-pressed',Sound.prefs.sfx&&Sound.prefs.speech);
+  $('#speechBtn').disabled=!Sound.prefs.sfx;
 }
 
