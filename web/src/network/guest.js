@@ -205,7 +205,7 @@ function resumeGame(d){
 function hostGone(lost){
   if(NET.gone||AppUpdates.reloading())return;
   AppUpdates.disconnect(NET.hostConn);
-  if(SPEC){specGone(lost);return}
+  if(SPEC){VC.stop();specGone(lost);return}
   if(NET.watching){
     // still waiting in the lobby: back to asking for a room number
     NET.watching=false;NET.hostConn=null;lobbyStatus(lost?'和房间断开了，请重新进入':'房主退出了游戏');$('#specGo').disabled=false;

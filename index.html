@@ -153,6 +153,15 @@ body.spec #mebar .meinfo{padding-right:34px}
 
 #lobbyMic{align-self:center;white-space:nowrap;font-size:16px;padding:5px 12px;border-color:var(--gold)}
 @media(max-height:500px){#lobbyMic{font-size:14px;padding:2px 9px}}
+
+#micState{align-self:center;color:var(--ink);font-size:15px;white-space:nowrap}
+:is(#lobbyMic,#optionMic,#micBtn)[aria-pressed="false"]{opacity:1;color:var(--gold);border-color:var(--gold)}
+@media(max-width:450px),(max-height:500px){
+  #roomInfo{gap:5px}
+  #roomInfo b{letter-spacing:.06em}
+  #micState{font-size:12px}
+  #lobbyMic{padding:4px 7px;font-size:14px}
+}
 /* the deck: shuffled and cut in the middle of the table before every deal */
 .stack{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);margin:calc(var(--cw)*-.7) 0 0 calc(var(--cw)*-.5);
   transition:transform .32s cubic-bezier(.3,.7,.3,1);pointer-events:none;z-index:7000}
@@ -2907,7 +2916,7 @@ body{position:fixed;inset:0}
     </div>
       </div>
     </div>
-    <div class="lobby-room" id="roomInfo" hidden><span>房间号</span><b id="roomCodeShow">----</b><button class="link tog" id="lobbyMic" aria-pressed="false">连麦</button></div>
+    <div class="lobby-room" id="roomInfo" hidden><span>房间号</span><b id="roomCodeShow">----</b><span id="micState" role="status">入座自动开麦</span><button class="link tog" id="lobbyMic" aria-pressed="false">静音</button></div>
     <div class="lobby-status" id="lobbyStatus"></div>
     <div class="lobby-photo" role="img" aria-label="一只大鹅和一只白头鹰在冰面上对峙，@Clint"><span class="photo-credit">@Clint</span></div>
   </div>
@@ -2931,7 +2940,7 @@ body{position:fixed;inset:0}
   <h2 id="privacyTitle" tabindex="-1" autofocus>隐私说明</h2>
   <p><strong>联机对局会自动上传牌谱。</strong>发牌和开打时都至少有两名真人入座的完整小局，由房主在结算后自动发送至 guandanai 的 Cloudflare 服务，用于分析打法、研究和训练电脑玩家。</p>
   <p>牌谱包含房间号、真人昵称、随机对局和座位编号、时间、规则、手牌、进还贡、出牌和用时、是否显示过出牌评价及名次。不含语音、表情或 IP 地址。未传成功的牌谱会在房主设备暂存，联机时自动补传。</p>
-  <p>同房玩家和观众能看到昵称与牌局，开麦后也能听到你的声音。PeerJS 和 WebRTC 用于建立连接，对方可能获知你的网络地址。请用化名，只把房间号告诉熟人。</p>
+  <p><strong>房主和朋友都入座后默认自动开麦。</strong>同房玩家和观众能看到昵称与牌局，听到你说话。可在房号旁提前点「静音」，也可拒绝麦克风权限，照常打牌。PeerJS 和 WebRTC 用于建立连接，对方可能获知你的网络地址。请用化名，只把房间号告诉熟人。</p>
   <p>单人、仅一名真人的房间、训练或仅观战不会上传你的新牌谱。开打后中途退出，房主继续完成本局时仍会上传本局记录。已上传的牌谱未设自动过期时间，可申请删除。</p>
   <p><a href="https://clintsun1977.github.io/guandan/privacy.html" target="_blank" rel="noopener noreferrer">查看完整隐私政策</a><br>如需咨询或申请删除，请联系 sunlinyi1005@gmail.com。</p>
   <p id="privacyChoice"></p>
@@ -12529,9 +12538,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='0101-1019';
+const VERSION='0101-1035';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c19776c29f';
+const APP_HASH='c19774dea4';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';
@@ -12562,6 +12571,18 @@ const VC=(()=>{
   let active=false,peers={},ac=null,blank=null,mic=null,on=false,timer=0;
   const lines=new Map(),meters=new Map(),heard=new Map(),talking=new Set(),waiting=[],buf=new Uint8Array(512);
   let lobbySeat=null,session=0,request=null;
+  // Remember a deliberate mute for this room, including a page replacement
+  // during an update. Never store permission grants or a microphone stream.
+  const muteKey='guandan-quiet-room';
+  let quietRoom='';
+  try{quietRoom=sessionStorage.getItem(muteKey)||''}catch(_){}
+  const room=()=>SPEC?NET.specCode:lobbyMode==='host'?NET.code:NET.lastCode;
+  const isQuiet=()=>!!room()&&quietRoom===room();
+  function quiet(value){
+    if(SPEC||!room())return;
+    quietRoom=value?room():'';
+    try{if(quietRoom)sessionStorage.setItem(muteKey,quietRoom);else sessionStorage.removeItem(muteKey)}catch(_){}
+  }
   const me=()=>lobbySeat??(SPEC?NET.sid:toAbs(0));
   const seatOf=id=>+Object.keys(peers).find(a=>peers[a]===id);
   const notice=t=>$('#lobby').hidden?setMsg(t,true):lobbyStatus(t,true);
@@ -12661,6 +12682,14 @@ const VC=(()=>{
     for(const c of waiting.splice(0))answer(c);
     for(const a in peers)if(+a>me()&&!lines.has(+a))dial(+a);
     if(!timer)timer=setInterval(listen,150);
+    autoJoin();
+  }
+  function autoJoin(){
+    // A spectator arriving, or an unseated guest connecting, cannot turn a
+    // player's microphone on. A declined permission needs a manual retry.
+    if(!active||SPEC||locked||!myDir||!room()||!Privacy.accepted()||isQuiet()||
+        document.hidden||request||mic||on||!Object.keys(peers).some(a=>+a<4&&here(+a)))return;
+    toggle(true);
   }
   function lobby(p){
     if($('#lobby').hidden)return;
@@ -12718,15 +12747,21 @@ const VC=(()=>{
   }
   function ended(t){
     if(mic!==t)return;
-    on=false;mic=null;meters.delete(me());Sound.duck(false);audioMode('playback');
+    quiet(true);on=false;mic=null;meters.delete(me());Sound.duck(false);audioMode('playback');
     const silent=track();
     for(const ln of lines.values())swap(ln,silent);
     announce();paint();notice('麦克风已中断，点「连麦」重新连接');
   }
-  async function toggle(){
-    if(!active){notice('房主和朋友都入座后就能连麦');return}
+  async function toggle(automatic=false){
+    if(!active){
+      if(!$('#lobby').hidden&&room()){quiet(!isQuiet());paint()}
+      return;
+    }
     if(locked){notice('房主关闭了你的语音');return}
-    if(request)return;
+    if(request){
+      // The user can still mute while a permission prompt is pending.
+      request=null;quiet(true);paint();return;
+    }
     wake();
     if(!mic){
       const token=request={};paint();
@@ -12743,8 +12778,9 @@ const VC=(()=>{
         for(const a in peers)if(+a>me()&&!lines.has(+a))dial(+a);
       }catch(error){
         if(request!==token)return;
-        document.dispatchEvent(new Event('guandan:mic-denied'));
-        notice(error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点「连麦」':'麦克风暂不可用，请检查设备后重新连麦');
+        quiet(true);
+        if(!automatic)document.dispatchEvent(new Event('guandan:mic-denied'));
+        notice(automatic?'未开麦，可继续打牌或点「连麦」重试':error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点「连麦」':'麦克风暂不可用，请检查设备后重新连麦');
         return;
       }finally{
         if(request===token)request=null;
@@ -12752,7 +12788,7 @@ const VC=(()=>{
         paint();
       }
     }else on=!on;
-    mic.enabled=on;
+    mic.enabled=on;quiet(!on);
     Sound.duck(on);announce();paint();wake();
   }
   // a speaker shows while the sound on someone's line (or your own microphone) is loud enough, and for a moment after
@@ -12768,13 +12804,16 @@ const VC=(()=>{
     if(changed)paint();
   }
   function paint(){
+    const ready=!active&&!isQuiet();
+    $('#micState').textContent=request?'连接中':on?'已开麦':ready?'入座自动开麦':'已静音';
     for(const id of ['micBtn','optionMic','lobbyMic']){
       const b=$('#'+id);
       if(id!=='lobbyMic')b.hidden=!active||lobbySeat!==null;
       b.classList.toggle('on',on);b.classList.toggle('off',locked);
-      b.textContent=locked?'禁麦':request?'稍候':on?'静音':'连麦';
-      b.setAttribute('aria-pressed',on);b.disabled=!!request;
-      b.title=locked?'房主已关闭你的语音':on?'麦克风已开启，点此静音':'点此连麦，房间里的人都能听到你';
+      const action=on||request||ready?'静音':'连麦';
+      b.textContent=locked?'禁麦':id==='optionMic'&&on?'已开麦 · 静音':action;
+      b.setAttribute('aria-pressed',on);
+      b.title=locked?'房主已关闭你的语音':on?'麦克风已开启，点此静音':action==='静音'?'关闭自动开麦':'点此连麦，房间里的人都能听到你';
     }
     if(typeof syncPauseMic==='function')syncPauseMic();
     paintSpecs();
@@ -12799,6 +12838,7 @@ const VC=(()=>{
     if(ac&&ac.state!=='running')try{ac.resume().catch(()=>{})}catch(_){}
     for(const ln of lines.values())if(ln.audio&&ln.audio.paused)ln.audio.play().catch(()=>{});
   }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoJoin()});
   return {spk:SPK,lobby,start,update,stop,prune,incoming,toggle,wake,paint,setMuted,lock,info:()=>({active,me:me(),peers,lines:[...lines.keys()],muted:[...muted],locked,on})};
 })();
 function leaveNet(){
@@ -12822,7 +12862,7 @@ function openRoom(){
     // (the line to the matching server coming back (keepSignal) opens the peer again: the room is already set up)
     if(NET.peer!==peer||opened)return;
     opened=true;
-    NET.peerOpen=true;NET.code=code;
+    NET.peerOpen=true;NET.code=code;VC.paint();
     $('#roomCodeShow').textContent=code;$('#roomInfo').hidden=false;
     lobbyStatus('把房间号告诉朋友，再选你的座位');
     renderLobby();
@@ -13350,7 +13390,7 @@ function resumeGame(d){
 function hostGone(lost){
   if(NET.gone||AppUpdates.reloading())return;
   AppUpdates.disconnect(NET.hostConn);
-  if(SPEC){specGone(lost);return}
+  if(SPEC){VC.stop();specGone(lost);return}
   if(NET.watching){
     // still waiting in the lobby: back to asking for a room number
     NET.watching=false;NET.hostConn=null;lobbyStatus(lost?'和房间断开了，请重新进入':'房主退出了游戏');$('#specGo').disabled=false;

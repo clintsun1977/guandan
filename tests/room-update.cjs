@@ -3,6 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
 const startBrowser=require('./browser-session.cjs');
 
 function localPeers(){
+  // Never request access to a real microphone during local navigation tests.
+  if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Test denial','NotAllowedError')};
   sessionStorage.setItem('loads',Number(sessionStorage.getItem('loads'))+1);
   function trace(t){
     if(t==='close'||t?.startsWith('update-'))sessionStorage.trace=(sessionStorage.trace||'')+' '+t;

@@ -89,3 +89,12 @@ body.spec #mebar .meinfo{padding-right:34px}
 
 #lobbyMic{align-self:center;white-space:nowrap;font-size:16px;padding:5px 12px;border-color:var(--gold)}
 @media(max-height:500px){#lobbyMic{font-size:14px;padding:2px 9px}}
+
+#micState{align-self:center;color:var(--ink);font-size:15px;white-space:nowrap}
+:is(#lobbyMic,#optionMic,#micBtn)[aria-pressed="false"]{opacity:1;color:var(--gold);border-color:var(--gold)}
+@media(max-width:450px),(max-height:500px){
+  #roomInfo{gap:5px}
+  #roomInfo b{letter-spacing:.06em}
+  #micState{font-size:12px}
+  #lobbyMic{padding:4px 7px;font-size:14px}
+}

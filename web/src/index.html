@@ -155,7 +155,7 @@
     </div>
       </div>
     </div>
-    <div class="lobby-room" id="roomInfo" hidden><span>房间号</span><b id="roomCodeShow">----</b><button class="link tog" id="lobbyMic" aria-pressed="false">连麦</button></div>
+    <div class="lobby-room" id="roomInfo" hidden><span>房间号</span><b id="roomCodeShow">----</b><span id="micState" role="status">入座自动开麦</span><button class="link tog" id="lobbyMic" aria-pressed="false">静音</button></div>
     <div class="lobby-status" id="lobbyStatus"></div>
     <div class="lobby-photo" role="img" aria-label="一只大鹅和一只白头鹰在冰面上对峙，@Clint"><span class="photo-credit">@Clint</span></div>
   </div>
@@ -179,7 +179,7 @@
   <h2 id="privacyTitle" tabindex="-1" autofocus>隐私说明</h2>
   <p><strong>联机对局会自动上传牌谱。</strong>发牌和开打时都至少有两名真人入座的完整小局，由房主在结算后自动发送至 guandanai 的 Cloudflare 服务，用于分析打法、研究和训练电脑玩家。</p>
   <p>牌谱包含房间号、真人昵称、随机对局和座位编号、时间、规则、手牌、进还贡、出牌和用时、是否显示过出牌评价及名次。不含语音、表情或 IP 地址。未传成功的牌谱会在房主设备暂存，联机时自动补传。</p>
-  <p>同房玩家和观众能看到昵称与牌局，开麦后也能听到你的声音。PeerJS 和 WebRTC 用于建立连接，对方可能获知你的网络地址。请用化名，只把房间号告诉熟人。</p>
+  <p><strong>房主和朋友都入座后默认自动开麦。</strong>同房玩家和观众能看到昵称与牌局，听到你说话。可在房号旁提前点「静音」，也可拒绝麦克风权限，照常打牌。PeerJS 和 WebRTC 用于建立连接，对方可能获知你的网络地址。请用化名，只把房间号告诉熟人。</p>
   <p>单人、仅一名真人的房间、训练或仅观战不会上传你的新牌谱。开打后中途退出，房主继续完成本局时仍会上传本局记录。已上传的牌谱未设自动过期时间，可申请删除。</p>
   <p><a href="https://clintsun1977.github.io/guandan/privacy.html" target="_blank" rel="noopener noreferrer">查看完整隐私政策</a><br>如需咨询或申请删除，请联系 sunlinyi1005@gmail.com。</p>
   <p id="privacyChoice"></p>

@@ -9,6 +9,18 @@ const VC=(()=>{
   let active=false,peers={},ac=null,blank=null,mic=null,on=false,timer=0;
   const lines=new Map(),meters=new Map(),heard=new Map(),talking=new Set(),waiting=[],buf=new Uint8Array(512);
   let lobbySeat=null,session=0,request=null;
+  // Remember a deliberate mute for this room, including a page replacement
+  // during an update. Never store permission grants or a microphone stream.
+  const muteKey='guandan-quiet-room';
+  let quietRoom='';
+  try{quietRoom=sessionStorage.getItem(muteKey)||''}catch(_){}
+  const room=()=>SPEC?NET.specCode:lobbyMode==='host'?NET.code:NET.lastCode;
+  const isQuiet=()=>!!room()&&quietRoom===room();
+  function quiet(value){
+    if(SPEC||!room())return;
+    quietRoom=value?room():'';
+    try{if(quietRoom)sessionStorage.setItem(muteKey,quietRoom);else sessionStorage.removeItem(muteKey)}catch(_){}
+  }
   const me=()=>lobbySeat??(SPEC?NET.sid:toAbs(0));
   const seatOf=id=>+Object.keys(peers).find(a=>peers[a]===id);
   const notice=t=>$('#lobby').hidden?setMsg(t,true):lobbyStatus(t,true);
@@ -108,6 +120,14 @@ const VC=(()=>{
     for(const c of waiting.splice(0))answer(c);
     for(const a in peers)if(+a>me()&&!lines.has(+a))dial(+a);
     if(!timer)timer=setInterval(listen,150);
+    autoJoin();
+  }
+  function autoJoin(){
+    // A spectator arriving, or an unseated guest connecting, cannot turn a
+    // player's microphone on. A declined permission needs a manual retry.
+    if(!active||SPEC||locked||!myDir||!room()||!Privacy.accepted()||isQuiet()||
+        document.hidden||request||mic||on||!Object.keys(peers).some(a=>+a<4&&here(+a)))return;
+    toggle(true);
   }
   function lobby(p){
     if($('#lobby').hidden)return;
@@ -165,15 +185,21 @@ const VC=(()=>{
   }
   function ended(t){
     if(mic!==t)return;
-    on=false;mic=null;meters.delete(me());Sound.duck(false);audioMode('playback');
+    quiet(true);on=false;mic=null;meters.delete(me());Sound.duck(false);audioMode('playback');
     const silent=track();
     for(const ln of lines.values())swap(ln,silent);
     announce();paint();notice('麦克风已中断，点「连麦」重新连接');
   }
-  async function toggle(){
-    if(!active){notice('房主和朋友都入座后就能连麦');return}
+  async function toggle(automatic=false){
+    if(!active){
+      if(!$('#lobby').hidden&&room()){quiet(!isQuiet());paint()}
+      return;
+    }
     if(locked){notice('房主关闭了你的语音');return}
-    if(request)return;
+    if(request){
+      // The user can still mute while a permission prompt is pending.
+      request=null;quiet(true);paint();return;
+    }
     wake();
     if(!mic){
       const token=request={};paint();
@@ -190,8 +216,9 @@ const VC=(()=>{
         for(const a in peers)if(+a>me()&&!lines.has(+a))dial(+a);
       }catch(error){
         if(request!==token)return;
-        document.dispatchEvent(new Event('guandan:mic-denied'));
-        notice(error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点「连麦」':'麦克风暂不可用，请检查设备后重新连麦');
+        quiet(true);
+        if(!automatic)document.dispatchEvent(new Event('guandan:mic-denied'));
+        notice(automatic?'未开麦，可继续打牌或点「连麦」重试':error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点「连麦」':'麦克风暂不可用，请检查设备后重新连麦');
         return;
       }finally{
         if(request===token)request=null;
@@ -199,7 +226,7 @@ const VC=(()=>{
         paint();
       }
     }else on=!on;
-    mic.enabled=on;
+    mic.enabled=on;quiet(!on);
     Sound.duck(on);announce();paint();wake();
   }
   // a speaker shows while the sound on someone's line (or your own microphone) is loud enough, and for a moment after
@@ -215,13 +242,16 @@ const VC=(()=>{
     if(changed)paint();
   }
   function paint(){
+    const ready=!active&&!isQuiet();
+    $('#micState').textContent=request?'连接中':on?'已开麦':ready?'入座自动开麦':'已静音';
     for(const id of ['micBtn','optionMic','lobbyMic']){
       const b=$('#'+id);
       if(id!=='lobbyMic')b.hidden=!active||lobbySeat!==null;
       b.classList.toggle('on',on);b.classList.toggle('off',locked);
-      b.textContent=locked?'禁麦':request?'稍候':on?'静音':'连麦';
-      b.setAttribute('aria-pressed',on);b.disabled=!!request;
-      b.title=locked?'房主已关闭你的语音':on?'麦克风已开启，点此静音':'点此连麦，房间里的人都能听到你';
+      const action=on||request||ready?'静音':'连麦';
+      b.textContent=locked?'禁麦':id==='optionMic'&&on?'已开麦 · 静音':action;
+      b.setAttribute('aria-pressed',on);
+      b.title=locked?'房主已关闭你的语音':on?'麦克风已开启，点此静音':action==='静音'?'关闭自动开麦':'点此连麦，房间里的人都能听到你';
     }
     if(typeof syncPauseMic==='function')syncPauseMic();
     paintSpecs();
@@ -246,5 +276,6 @@ const VC=(()=>{
     if(ac&&ac.state!=='running')try{ac.resume().catch(()=>{})}catch(_){}
     for(const ln of lines.values())if(ln.audio&&ln.audio.paused)ln.audio.play().catch(()=>{});
   }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoJoin()});
   return {spk:SPK,lobby,start,update,stop,prune,incoming,toggle,wake,paint,setMuted,lock,info:()=>({active,me:me(),peers,lines:[...lines.keys()],muted:[...muted],locked,on})};
 })();

@@ -5,6 +5,10 @@ const startBrowser=require('./browser-session.cjs');
   try{
     const host=await browser.page(),player=await browser.page(),watcher=await browser.page();
     async function setup(page,mode,sid){
+      // The following assertions compare a spectator's original bubble with
+      // its echo after several cross-tab calls. Freeze the real expiry timer
+      // while the test advances the holiday and cooldown clocks explicitly.
+      await page.send('Emulation.setVirtualTimePolicy',{policy:'pause'});
       await page.evaluate(`
         // Just before Toronto midnight on the last day of the Halloween window.
         window.fakeNow=Date.parse('2027-11-03T23:59:45-04:00');

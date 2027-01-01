@@ -19,7 +19,7 @@ function openRoom(){
     // (the line to the matching server coming back (keepSignal) opens the peer again: the room is already set up)
     if(NET.peer!==peer||opened)return;
     opened=true;
-    NET.peerOpen=true;NET.code=code;
+    NET.peerOpen=true;NET.code=code;VC.paint();
     $('#roomCodeShow').textContent=code;$('#roomInfo').hidden=false;
     lobbyStatus('把房间号告诉朋友，再选你的座位');
     renderLobby();
