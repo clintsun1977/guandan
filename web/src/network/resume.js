@@ -7,14 +7,16 @@ function resumeLobby(){
     const a=absOf(d,NET.hostDir);
     seats[d]=a===0?(NET.names[0]||'房主'):NET.names[a]?(NET.humans.has(a)?NET.names[a]:null):'电脑';
   }
-  return{t:'lobby',seats,you:'',rules:RULES,ver:VERSION,started:true};
+  return{t:'lobby',seats,you:'',rules:RULES,ver:VERSION,started:true,tableId:NET.returnId,hash:APP_HASH};
 }
 // a player asks for a seat: free (the player dropped out), or held by a line that has gone quiet under the same name
 function hostResume(conn,info,d){
   const dir=d.dir,name=String(d.name||'').replace(/[<>&"']/g,'').slice(0,8)||'玩家';
   const a=DIRS.includes(dir)?absOf(dir,NET.hostDir):-1;
   const holder=[...NET.conns.values()].find(v=>v!==info&&v.dir===dir);
-  const ok=a>0&&NET.names[a]&&(!NET.humans.has(a)||(holder&&holder.name===name));
+  const reserved=NET.returnSeats?.get(dir);
+  const ok=a>0&&NET.names[a]&&(reserved?d.ticket===reserved&&NET.names[a]===name:
+    !NET.humans.has(a)||(holder&&holder.name===name));
   if(!ok||info.dir){if(conn.open)conn.send(resumeLobby());return}
   if(holder){holder.dir='';NET.conns.delete(holder.conn.peer);try{holder.conn.close()}catch(_){}}
   info.dir=dir;info.name=name;NET.names[a]=name;
@@ -31,7 +33,7 @@ function tableStill(){
   }
   return false;
 }
-const REJ_SKIP=new Set(['inf','nn','replay','ua','tgLock','tgKey','tgRound','stepGo','stepWait','myOrder','fixed','rest','fresh','pw','tribHold']);
+const REJ_SKIP=new Set(['inf','nn','brain','replay','ua','tgLock','tgKey','tgRound','stepGo','stepWait','myOrder','fixed','fresh','pw','tribHold']);
 function snapG(){
   return JSON.stringify(G,function(k,v){
     if(this===G&&REJ_SKIP.has(k))return undefined;
@@ -61,12 +63,22 @@ function rotateG(g,k){
   if(g.clock){const c=g.clock;if(typeof c.who==='number')c.who=f(c.who);if('seat'in c)c.seat=f(c.seat);if(c.seats)c.seats=fl(c.seats)}
   if(g.result){const r=g.result;r.order=fl(r.order);r.team=tm(r.team);r.aTeam=tm(r.aTeam);r.aOut=tm(r.aOut)}
   for(const e of g.log||[])e.p=f(e.p);
-  g.levels=swap(g.levels);g.aFails=swap(g.aFails);g.lvlTeam=tm(g.lvlTeam);g.aOut=tm(g.aOut);
+  for(const r of g.rest||[])r.p=f(r.p);
+  for(const s of [g,g.shown])if(s){
+    s.levels=swap(s.levels);s.aFails=swap(s.aFails);s.lvlTeam=tm(s.lvlTeam);s.aOut=tm(s.aOut);
+  }
   return g;
 }
 function loadSnap(str,k){
   const byId=new Map(makeDeck().map(c=>[c.id,c]));
   return rotateG(JSON.parse(str,(key,v)=>v&&typeof v==='object'&&v.__c!==undefined?byId.get(v.__c):v),k);
+}
+function restoreSnap(str){
+  NET.startDone=true;
+  resetGame();
+  Object.assign(G,{rest:[]},loadSnap(str,NET.off),{tok:G.tok+1,myOrder:[],fixed:[],fresh:[],pw:[],busy:false,stepWait:null});
+  NET.inbox=[];NET.pending=false;sel=new Set();
+  hideOverlay();pileRebuild();
 }
 // every half second: a returning player is sent the table as soon as it is still
 setInterval(()=>{
@@ -77,6 +89,7 @@ setInterval(()=>{
     const list=[...new Set([...NET.humans,r.a])];
     const peers=vcPeers();
     r.conn.send({t:'resume',dir:r.info.dir,hostDir:NET.hostDir,names:NET.names,rules:RULES,peers,humans:list,snap:snapG()});
+    NET.returnSeats?.delete(r.info.dir);
     // after the picture, so the events that follow reach the returning page behind it
     act({k:'humans',list,names:NET.names,back:r.info.name});
     // the returning page has a new connection name: everyone (the host's own voice too) is told who can be called now
@@ -89,6 +102,7 @@ setInterval(()=>{
     if(v.ready||!v.conn.open)continue;
     v.ready=true;
     v.conn.send({t:'spec',hostDir:NET.hostDir,names:NET.names,rules:RULES,humans:[...NET.humans],snap:snapG(),sid:v.sid,peers:vcPeers(),mics:NET.mics,muted:mutedIds()});
+    if(v.muted)v.conn.send({t:'vmute',off:true});
     broadcastPeers();syncRoomOpt();
   }
 },500);
@@ -137,6 +151,8 @@ function hostSpecMute(sid){
   VC.setMuted(mutedIds());VC.paint();syncRoomOpt();
 }
 function hostOnClose(conn,how='drop'){
+  if(AppUpdates.reloading())return;
+  AppUpdates.disconnect(conn);
   const sp=NET.specs.get(conn.peer);
   if(sp&&sp.conn===conn){
     NET.specs.delete(conn.peer);delete NET.mics[sp.sid];

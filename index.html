@@ -1495,9 +1495,9 @@ body.test:not(.spec) #emoteBtn,
 }
 body.spec #emoteBtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));
   bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:95;width:38px;height:38px;font-size:21px}
-.emote-choice[data-id="e03"]{background:linear-gradient(145deg,#453875,#212a50);border-color:#bfa1ef66}
+.emote-choice[data-id="e03"]{--tile:linear-gradient(145deg,#453875,#212a50);border-color:#bfa1ef66}
 .emote-choice[data-id="g04"]{background:linear-gradient(145deg,#d54a3c,#9e2535);border-color:#ffe09288}
-.emote-choice[data-id="e04"]{background:linear-gradient(145deg,#776039,#3b4939);border-color:#ffe09266}
+.emote-choice[data-id="e04"]{--tile:linear-gradient(145deg,#776039,#3b4939);border-color:#ffe09266}
 html.phone .handtools .emote-fab {
   width: 30px;
   height: 30px;
@@ -1985,6 +1985,102 @@ html.phone .handtools .emote-fab {
     display: none;
   }
 }
+
+/* Full-table celebrations sit below bubbles, the picker and the controls for spectator emotes. */
+.emote-show {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  overflow: hidden;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.emote-show.e03 {
+  background: linear-gradient(180deg, #120c2f42, #10071e20 64%, transparent);
+  animation: emote-sky 3.3s both;
+}
+.emote-show canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.emote-show.e04 {
+  z-index: 93;
+}
+.emote-show.e04 > svg {
+  width: min(408px, 76vw, 53vh);
+  overflow: visible;
+  filter: drop-shadow(0 6px 7px #0a102d66);
+  background: radial-gradient(ellipse, #ffb4325c, #ffb4321f 44%, transparent 68%);
+  animation: cheers-light 2.1s both;
+}
+.cheers-cup {
+  transform: rotate(21deg);
+  animation: cheers-clink 2.1s both;
+}
+.cheers-rays {
+  stroke: #f29422;
+  stroke-width: 1.5;
+  animation: cheers-rays 2.1s both;
+}
+.cheers-flash {
+  filter: drop-shadow(0 0 6px #ffcd31);
+  animation: cheers-flash 2.1s both;
+}
+.cheers-bubbles {
+  animation: cheers-fizz .93s ease-out infinite;
+}
+@keyframes emote-sky {
+  0%, 100% {opacity: 0}
+  12%, 85% {opacity: 1}
+}
+@keyframes cheers-light {
+  0%, 100% {opacity: 0}
+  12%, 84% {opacity: 1}
+}
+@keyframes cheers-clink {
+  0% {transform: translate(-225px, 94px) rotate(-23deg) scale(.56)}
+  22% {transform: translate(-36px, 6px) rotate(9deg)}
+  32% {transform: translate(0, 0) rotate(21deg)}
+  42% {transform: translate(-20px, 3px) rotate(12deg)}
+  55% {transform: translate(-3px, 0) rotate(20deg)}
+  75% {transform: translate(-4px, 6px) rotate(18deg)}
+  100% {transform: translate(-180px, 110px) rotate(-6deg) scale(.55)}
+}
+@keyframes cheers-rays {
+  0%, 31%, 84%, 100% {opacity: 0; transform: scale(.36)}
+  39% {opacity: 1; transform: scale(1.09)}
+  52%, 68% {opacity: 1; transform: scale(1)}
+}
+@keyframes cheers-flash {
+  0%, 30%, 67%, 100% {opacity: 0; transform: scale(0)}
+  35% {opacity: 1; transform: scale(3.6)}
+  49% {opacity: 1; transform: scale(1)}
+}
+@keyframes cheers-fizz {
+  0%, 100% {opacity: 0}
+  30%, 72% {opacity: 1}
+  to {transform: translateY(-11px)}
+}
+.emote-icon svg,
+.emote-bubble svg {
+  display: block;
+  width: 37px;
+  height: 34px;
+}
+.emote-bubble.e03,
+.emote-bubble.e04 {
+  background: linear-gradient(150deg, #433574, #161d44);
+  border: 1px solid #ffe490aa;
+}
+@media (prefers-reduced-motion: reduce) {
+  .emote-show.e03,
+  .emote-show.e04 > svg,
+  .cheers-cup, .cheers-rays, .cheers-flash, .cheers-bubbles {
+    animation: none;
+  }
+}
 /* Small decorative hats stay attached to the name plates without changing their width. */
 .seat .who::after,#mebar .meinfo::after{content:"";position:absolute;z-index:5;pointer-events:none;
   width:29px;height:25px;right:-3px;bottom:calc(100% - 7px);rotate:12deg;
@@ -2000,26 +2096,60 @@ html.phone body:not(.test) #seat3 .stat,
 html.phone body:not(.test) #seat1 .stat{bottom:calc(100% + 24px)}
 html:not(.phone) body:not(.test) #mebar .meinfo .vc{bottom:calc(100% + 22px)}
 .brand[role="button"]{cursor:pointer;user-select:none}
-.app-update-note{position:fixed;z-index:110;bottom:24px;left:50%;translate:-50% 0;
+.app-update-note{position:fixed;z-index:110;top:22%;left:50%;translate:-50% 0;pointer-events:none;
   width:max-content;max-width:calc(100vw - 24px);padding:12px 18px;border-radius:12px;
   background:var(--felt-deep);border:1px solid var(--gold);color:var(--ink);font-size:16px;text-align:center}
 .brand[role="button"]:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:4px}
 .ny-greeting{position:fixed;z-index:94;top:20%;left:50%;translate:-50% 0;pointer-events:none;
-  max-width:calc(100vw - 28px);white-space:nowrap;padding:10px 18px;border-radius:18px;
-  border:1px solid #e8c87880;background:#143b30ed;color:#ffe5a0;font-size:clamp(20px,4.5vw,28px);font-weight:800;
-  box-shadow:0 8px 30px #0003,0 0 24px #e8c87820;animation:ny-greeting 2.8s ease both}
-.ny-star{position:fixed;z-index:95;pointer-events:none;color:#ffe196;font-size:19px;line-height:1;
-  text-shadow:0 0 9px #ffc552;animation:ny-star 1.25s var(--delay,0ms) ease-out both}
-.ny-victory-year{color:#ffe5a0;font-weight:900;font-size:clamp(28px,6vw,58px);letter-spacing:.2em;padding-left:.2em;
-  text-shadow:0 0 18px #ffce65,0 2px 6px #0008;animation:ny-year 2.4s ease both}
-body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{animation:ny-hat .8s ease-in-out}
-@keyframes ny-greeting{0%{opacity:0;transform:translateY(8px)}12%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px)}}
-@keyframes ny-star{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}16%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(110deg)}}
-@keyframes ny-year{0%{opacity:0;scale:.7}20%,80%{opacity:1;scale:1}100%{opacity:.85;scale:1}}
-@keyframes ny-hat{0%,100%{rotate:12deg}25%{rotate:-12deg}55%{rotate:24deg}80%{rotate:3deg}}
+  max-width:calc(100vw - 28px);white-space:nowrap;padding:12px 30px;border-radius:999px;
+  border:2px solid #ffda80;background:linear-gradient(165deg,#da423a,#a01a28 55%,#751420);
+  color:#fff1bc;font-size:clamp(20px,4.5vw,28px);font-weight:850;letter-spacing:.04em;text-shadow:0 2px 2px #771016;
+  box-shadow:inset 0 0 0 3px #891a23,inset 0 0 0 4px #ffdf846b,0 6px 18px #0f170b55,0 0 30px #ffc53a47;
+  animation:ny-greeting 2.8s ease both}
+.ny-greeting::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(108deg,transparent 40%,#ffe69044 46%,#fffcd5a8 50%,transparent 55%) 110% 0/260% 100% no-repeat;
+  animation:ny-shine 1.05s .32s ease-out both}
+.ny-star{position:absolute;pointer-events:none;width:17px;height:17px;translate:-50% -50%;z-index:95;
+  filter:drop-shadow(0 0 4px #ffbe2b);animation:ny-star 1.35s var(--delay) ease-out both}
+.ny-star::before,.ny-star::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(#fffcca,#ffda50 62%,#ff9626);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.ny-star::after{inset:28%;background:#fffdeb;rotate:45deg}
+.ny-star[data-drop]{position:fixed;width:22px;height:22px;animation-name:ny-fall;animation-timing-function:ease-in}
+.ny-star[data-drop]::before{clip-path:polygon(50% 0,64% 32%,100% 37%,74% 63%,81% 100%,50% 83%,19% 100%,26% 63%,0 37%,36% 32%);
+  animation:ny-spin 1.35s var(--delay) ease-out both}
+.ny-star[data-drop]::after{inset:auto 38% 64%;height:32px;border-radius:100%;
+  background:linear-gradient(transparent,#ffdd6580 70%,#fff7be);clip-path:none;
+  transform-origin:center bottom;rotate:calc(var(--dx) / -2px * 1deg);animation:ny-tail 1.35s var(--delay) ease both}
+.ny-victory-year{position:relative;display:flex;gap:.11em;font-size:clamp(32px,6vw,62px);line-height:1.18;font-weight:950;
+  filter:drop-shadow(0 3px 0 #a0621c) drop-shadow(0 0 9px #ffbf49a8)}
+.ny-digit{background:linear-gradient(175deg,#fffcd1 20%,#ffdf74 46%,#ffb12d 52%,#ffe999 85%);
+  background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:1px #fff1a7;
+  animation:ny-digit .66s var(--delay) cubic-bezier(.2,.75,.24,1) both}
+.ny-victory-year::before,.ny-victory-year::after{content:"✦";position:absolute;top:25%;right:110%;font-size:.48em;
+  color:#fff6b4;animation:ny-twinkle 1.65s 1s ease-in-out infinite both}
+.ny-victory-year::after{right:auto;left:110%;animation-delay:1.5s}
+body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{transform-origin:50% 85%;animation:ny-hat 1s ease-in-out}
+@keyframes ny-greeting{0%{opacity:0;transform:translateY(16px) scale(.76)}13%{transform:translateY(-3px) scale(1.06)}
+  21%,79%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-13px) scale(.97)}}
+@keyframes ny-shine{to{background-position:-10% 0}}
+@keyframes ny-star{0%{opacity:0;transform:scale(.1)}23%{opacity:1}56%{opacity:1;transform:translate(calc(var(--dx)*.8),calc(var(--dy)*.8)) scale(1.1) rotate(65deg)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2) rotate(150deg)}}
+@keyframes ny-fall{0%{opacity:0;transform:scale(.35)}20%{opacity:1;transform:translateY(-7px) scale(1.1)}
+  68%{transform:translate(var(--dx),var(--dy)) scale(.95);animation-timing-function:ease-out}
+  82%{opacity:1;transform:translate(var(--dx),calc(var(--dy) - 14px)) scale(.95)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}}
+@keyframes ny-spin{from{rotate:-90deg}to{rotate:216deg}}
+@keyframes ny-tail{0%,28%,70%,100%{opacity:0;scale:1 0}55%{opacity:1;scale:1 1}}
+@keyframes ny-digit{0%{opacity:0;transform:translateY(.5em) scale(.3) rotate(-14deg)}
+  44%{opacity:1;transform:translateY(-.12em) scale(1.18);filter:brightness(1.6)}
+  100%{opacity:1;transform:none;filter:brightness(1)}}
+@keyframes ny-twinkle{0%,100%{scale:.35;opacity:.15}50%{scale:1.1;opacity:1;rotate:90deg}}
+@keyframes ny-hat{0%,100%{rotate:12deg;translate:0 0}22%{rotate:-18deg;translate:0 -5px;scale:1.22}
+  48%{rotate:30deg;translate:0 1px;scale:.96}70%{rotate:-6deg;translate:0 -3px;scale:1.1}86%{rotate:17deg}}
 @media(prefers-reduced-motion:reduce){
-  body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after,.ny-victory-year{animation:none}
-  .ny-greeting{animation:none}
+  body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{animation:none;filter:drop-shadow(0 0 6px gold)}
+  .ny-greeting,.ny-greeting::before,.ny-digit,.ny-victory-year::before,.ny-victory-year::after{animation:none}
+  .ny-star{display:none}
 }
 </style>
 </head>
@@ -7027,29 +7157,34 @@ function celebrate(p,place,dbl){
   }
 }
 
-/* Quiet New Year details: local decorations only, never a game event or an AI input. */
+/* Local decorations only. The winner's stars live on the banner so tapping to skip clears them too. */
 const NewYear=(()=>{
   const YEAR=2027,KEY='guandan-newyear-welcome-2027';
   const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   let greeted=false,clicks=0,lastClick=0,hatTimer=0;
   function removeAfter(el,ms){setTimeout(()=>el.remove(),ms)}
-  function stars(x,y,n=9,drop=false){
+  function sparkle(parent,x,y,dx,dy,delay,drop=false){
+    const star=document.createElement('span');star.className='ny-star';
+    star.setAttribute('aria-hidden','true');
+    if(drop)star.setAttribute('data-drop','');
+    star.style.left=x;star.style.top=y;
+    star.style.setProperty('--dx',dx+'px');
+    star.style.setProperty('--dy',dy+'px');
+    star.style.setProperty('--delay',delay+'ms');
+    parent.appendChild(star);removeAfter(star,delay+1500);
+  }
+  function halo(parent,n,delay){
     if(still())return;
+    // Spread out from the edges of the lettering, keeping the words easy to read.
     for(let i=0;i<n;i++){
-      const star=document.createElement('span');star.className='ny-star';star.textContent='✦';
-      star.setAttribute('aria-hidden','true');
-      star.style.left=x+'px';star.style.top=y+'px';
-      const angle=i/n*Math.PI*2;
-      star.style.setProperty('--dx',(drop?(Math.random()-.5)*36:Math.cos(angle)*(36+Math.random()*55))+'px');
-      star.style.setProperty('--dy',(drop?65+Math.random()*35:Math.sin(angle)*60-25)+'px');
-      star.style.setProperty('--delay',i*35+'ms');
-      document.body.appendChild(star);removeAfter(star,1700);
+      const angle=(i+.25)/n*Math.PI*2,c=Math.cos(angle),s=Math.sin(angle);
+      sparkle(parent,50+c*46+'%',50+s*45+'%',c*(26+Math.random()*30),s*44-8,delay+(i%5)*95);
     }
   }
   function greeting(){
     const toast=document.createElement('div');toast.className='ny-greeting';toast.setAttribute('role','status');
     toast.textContent=YEAR+'，好牌常来';document.body.appendChild(toast);
-    const r=toast.getBoundingClientRect();stars(r.left+r.width/2,r.top+r.height/2);
+    halo(toast,9,160);
     removeAfter(toast,2800);
   }
   function firstRound(){
@@ -7065,16 +7200,22 @@ const NewYear=(()=>{
     clicks=0;
     clearTimeout(hatTimer);document.body.classList.remove('ny-hats');void document.body.offsetWidth;
     document.body.classList.add('ny-hats');
-    for(const plate of document.querySelectorAll('.seat .who,#mebar .meinfo')){
-      const r=plate.getBoundingClientRect();stars(r.right-9,r.top-5,1,true);
+    if(!still())for(const plate of document.querySelectorAll('.seat .who,#mebar .meinfo')){
+      const r=plate.getBoundingClientRect(),x=r.right-9;
+      const drift=(x>innerWidth/2?-1:1)*(18+Math.random()*22);
+      sparkle(document.body,x+'px',r.top-5+'px',drift,74+Math.random()*28,190,true);
     }
-    hatTimer=setTimeout(()=>document.body.classList.remove('ny-hats'),900);
+    hatTimer=setTimeout(()=>document.body.classList.remove('ny-hats'),1100);
     return true;
   }
   function champion(banner){
-    const year=document.createElement('span');year.className='ny-victory-year';year.textContent=YEAR;
+    const year=document.createElement('span');year.className='ny-victory-year';
+    for(const [i,digit] of [...String(YEAR)].entries()){
+      const num=document.createElement('span');num.className='ny-digit';num.textContent=digit;
+      num.style.setProperty('--delay',300+i*130+'ms');year.appendChild(num);
+    }
     banner.insertBefore(year,banner.firstChild);
-    const r=banner.getBoundingClientRect();stars(r.left+r.width/2,r.top,16);
+    halo(year,16,740);
   }
   const brand=$('.brand');
   brand.addEventListener('click',hats);
@@ -8158,9 +8299,7 @@ const Emotes=(()=>{
       g03:{text:['💥','🔥','✨','🔥','💥','✨','🔥','💥'],spread:110,rise:0,ms:900},
       e01:{text:['✨','⭐','✨','✨'],spread:45,rise:-10,ms:1100},
       e02:{text:['💧','💧','💧','💧','💧','💧'],spread:28,rise:60,ms:1200},
-      e03:{text:['✨','✦','⭐','✦','✨','✦','⭐','✦'],spread:100,rise:-20,ms:1400},
       g04:{text:['🧧','✨','✦','✨','🧧','✦'],spread:65,rise:45,ms:1300},
-      e04:{text:['✨','🥂','✨','✦','✨'],spread:45,rise:-45,ms:1200},
     }[kind];
     if(!pieces)return;
     pieces.text.forEach((text,i)=>{
@@ -8225,19 +8364,206 @@ const Emotes=(()=>{
     setTimeout(()=>{flight.remove();land(from,to,e)},FLIGHT_MS);
     return true;
   }
+  // These two presets play on the whole table. Each kind uses a single layer, even when
+  // several people send it together. The little badge on each plate still identifies them.
+  const shows=new Map();
+  function celebrateEmote(local,id){
+    const previous=shows.get(id);
+    if(previous&&performance.now()-previous.start<1100)return;
+    previous?.stop();
+    const layer=document.createElement('div'),start=performance.now();
+    layer.className='emote-show '+id;layer.setAttribute('aria-hidden','true');
+    document.body.append(layer);
+    const cleanup=id==='e03'?salute(layer):clink(layer);
+    const timer=setTimeout(stop,reducedMotion()?1150:id==='e03'?3300:2150);
+    function stop(){
+      clearTimeout(timer);cleanup?.();layer.remove();shows.delete(id);
+    }
+    shows.set(id,{local,start,stop});
+  }
+  // Positions are functions of elapsed time, not of the number of frames. A spark slows
+  // under drag while falling, with a short trail sampled along that same trajectory.
+  function salute(layer){
+    const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+    if(!ctx)return;
+    layer.append(cv);
+    const gold='#ffbf45',rose='#ff526e',sky='#56dfff',lilac='#cd80ff',jade='#44ffbd';
+    const plan=[
+      // launch, flight, x, y, radius, outer shell, core
+      [0,580,.26,.33,.24,rose,gold],[180,570,.76,.28,.23,sky,lilac],
+      [460,620,.49,.22,.27,gold,rose],[860,520,.13,.54,.18,jade,gold],
+      [1030,530,.87,.49,.19,rose,gold],[1350,550,.38,.44,.20,lilac,sky],
+      [1470,570,.64,.39,.24,gold,rose]
+    ];
+    const rockets=plan.map(([at,flight,x,y,r,outer,inner])=>{
+      const sparks=Array.from({length:108},(_,i)=>{
+        const a=(i/108+Math.random()*.007)*Math.PI*2;
+        const v=i%3===0 ? .25+Math.random()*.45 : .76+Math.random()*.29;
+        return{vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:760+Math.random()*460,
+          color:i%3===0?inner:i%7===0?'#fff8b9':outer};
+      });
+      return{at,flight,x,y,r,outer,sparks};
+    });
+    let raf,w,h;
+    function size(){
+      w=innerWidth;h=innerHeight;
+      const scale=Math.min(devicePixelRatio,2,Math.sqrt(1800000/(w*h)));
+      cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);
+      ctx.scale(scale,scale);ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
+    }
+    function glow(x,y,r,color){
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,'#fffbd7');g.addColorStop(.2,color+'90');g.addColorStop(1,color+'00');
+      ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+    }
+    function ray(x,y,tx,ty,color,width,alpha){
+      ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=width;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();
+    }
+    const start=performance.now(),still=reducedMotion();
+    function frame(now){
+      if(w!==innerWidth||h!==innerHeight)size();
+      ctx.clearRect(0,0,w,h);
+      const age=now-start,unit=Math.min(1.1,Math.max(.65,Math.min(w,h)/720));
+      for(const shell of rockets){
+        const t=age-shell.at-shell.flight;
+        if(t < -shell.flight||t>1220)continue;
+        const x=shell.x*w,y=shell.y*h,R=shell.r*Math.min(w*1.45,h);
+        if(t<0){
+          const u=-t/shell.flight,dx=(w/2-x)*.35,dy=h+10-y;
+          const X=x+dx*u,Y=y+dy*u*(.45+.55*u);
+          const tail=ctx.createLinearGradient(X,Y,X+dx*.21,Y+dy*.21);
+          tail.addColorStop(0,'#fffbe4');tail.addColorStop(.25,gold);tail.addColorStop(1,gold+'00');
+          ray(X,Y,X+dx*.21,Y+dy*.21,tail,2.5*unit,1);glow(X,Y,23*unit,gold);
+          for(let i=0;i<22;i++){
+            const f=i/100;
+            const j=X+f*dx+Math.sin(51*i+age*.011)*f*58;
+            ray(j,Y+f*dy,j,Y+f*dy+2,gold,2*unit,1-f*4.5);
+          }
+          continue;
+        }
+        if(!shell.lit){shell.lit=true;if(!still&&t<160)sound('pop')}
+        const s=t/1000,reach=1-Math.exp(-3.5*s),drop=.37*s*s;
+        const prev=Math.max(0,s-.24),back=1-Math.exp(-3.5*prev);
+        const tail=Math.max(0,s-.42),fade=1-Math.exp(-3.5*tail);
+        ctx.globalAlpha=Math.max(0,1-t/460);glow(x,y,R*.65,shell.outer);
+        for(const [i,p] of shell.sparks.entries()){
+          if(t>p.life)continue;
+          const X=x+R*p.vx*reach,Y=y+R*(p.vy*reach+drop);
+          const tx=x+R*p.vx*back,ty=y+R*(p.vy*back+.37*prev*prev);
+          const a=Math.min(1,(p.life-t)/510),blink=.76+.24*Math.cos(i*7+s*37);
+          // A long, faint cinder trail curves behind the bright head as it falls.
+          ray(x+R*p.vx*fade,y+R*(p.vy*fade+.37*tail*tail),tx,ty,p.color,1.3*unit,.3*a);
+          ray(tx,ty,X,Y,p.color,4*unit,.23*a);
+          ray((X+tx)/2,(Y+ty)/2,X,Y,p.color,1.6*unit,.95*a);
+          ray(X,Y,X+.1,Y,'#fff9e3',2.7*unit,a*blink);
+          if(i%3===0){ctx.globalAlpha=a*blink;glow(X,Y,13*unit,p.color)}
+          if(i%11===0&&blink>.88){
+            const r=7*unit*blink;
+            ray(X-r,Y,X+r,Y,'#fff5bd',unit,a*.85);
+            ray(X,Y-r,X,Y+r,'#fff5bd',unit,a*.85);
+          }
+        }
+      }
+      if(!still&&age<3280)raf=requestAnimationFrame(frame);
+    }
+    if(still){frame(start+1240);return}
+    sound('whoosh');
+    raf=requestAnimationFrame(frame);
+    return()=>cancelAnimationFrame(raf);
+  }
+  // Mirror a single illustrated champagne flute about the collision point. The liquid
+  // surface slopes in the glass so it is level when the rims touch.
+  const toastArt=`<svg viewBox="-176 -170 352 340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="cheers-glass">
+        <stop stop-color="#b0faff" stop-opacity=".88"/><stop offset=".12" stop-color="#5596be" stop-opacity=".7"/>
+        <stop offset=".27" stop-color="#ffffff" stop-opacity=".65"/><stop offset=".6" stop-color="#b8eeff" stop-opacity=".23"/>
+        <stop offset=".87" stop-color="#6fb4da" stop-opacity=".8"/><stop offset="1" stop-color="#faffff"/>
+      </linearGradient>
+      <linearGradient id="cheers-drink" x2=".26" y2="1">
+        <stop stop-color="#fffbc3"/><stop offset=".35" stop-color="#ffdf3d"/>
+        <stop offset=".68" stop-color="#ffa01a"/><stop offset="1" stop-color="#ec4a0e"/>
+      </linearGradient>
+      <linearGradient id="cheers-gold">
+        <stop stop-color="#f98222"/><stop offset=".25" stop-color="#fff5b2"/>
+        <stop offset=".72" stop-color="#ffb020"/><stop offset="1" stop-color="#fff7ae"/>
+      </linearGradient>
+      <path id="cheers-star" d="M0 -13Q2 -2 10 0Q2 2 0 13Q-2 2 -10 0Q-2 -2 0 -13Z"/>
+      <g id="cheers-flute" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M-31 183Q0 175 31 183V187Q0 202 -31 187Z" fill="#86adc7" stroke="white" stroke-width="2"/>
+        <ellipse cy="183" rx="31" ry="6.5" fill="url(#cheers-glass)" stroke="#fff" stroke-width="2"/>
+        <path d="M-16 113Q-5 122 -5 137V165Q-5 177 -20 182Q0 189 20 182Q5 177 5 165V137Q5 122 16 113Z"
+          fill="url(#cheers-glass)" stroke="#ebffff" stroke-width="1.8"/>
+        <path d="M-34 0Q-41 74 -29 99Q-19 120 0 121Q19 120 29 99Q41 74 34 0Z"
+          stroke="#f2ffff" stroke-width="3" fill="url(#cheers-glass)"/>
+        <path d="M-31 45Q-33 94 -16 105Q3 121 19 102Q35 84 31 21Z" fill="url(#cheers-drink)"/>
+        <ellipse cy="33" rx="33" ry="5" transform="rotate(-21 0 33)" fill="#fff298" stroke="#fffacb" stroke-width="2"/>
+        <g fill="#fffad0" class="cheers-bubbles">
+          <circle cx="-8" cy="48" r="3"/><circle cx="-3" cy="61" r="1.6"/><circle cx="13" cy="42" r="2"/>
+          <circle cx="16" cy="55" r="3"/><circle cx="5" cy="74" r="3.5"/><circle cx="-10" cy="90" r="2"/>
+          <circle cx="-15" cy="65" r="2.2"/><circle cx="13" cy="84" r="1.5"/><circle cx="-1" cy="100" r="1.8"/>
+        </g>
+        <path d="M-22 17Q-27 75 -16 94M23 18L25 35" fill="none" stroke="#fff" stroke-width="6" opacity=".78"/>
+        <path d="M26 72Q24 89 14 98" fill="none" stroke="#ffe776" stroke-width="3"/>
+        <ellipse rx="34" ry="7.7" fill="#d9fbff" fill-opacity=".42" stroke="url(#cheers-gold)" stroke-width="4"/>
+        <path d="M-32 1Q-17 13 16 6" fill="none" stroke="#fff" stroke-width="2"/>
+        <use href="#cheers-star" x="-31" y="37" fill="#fff"/>
+      </g>
+    </defs>
+    <g transform="translate(0 -71)">
+      ${[1,-1].map(side=>`<g transform="scale(${side} 1)">
+        <g class="cheers-cup"><use href="#cheers-flute" x="-34"/></g>
+        <g class="cheers-rays" fill="#ffde54">
+          <path d="M7 -24L14 -66L25 -60Z M31 -25L61 -57L68 -47Z M47 -14L86 -29L88 -19Z"/>
+          <use href="#cheers-star" x="94" y="-36" fill="#fff9b0"/>
+          <use href="#cheers-star" x="116" y="42"/>
+          <use href="#cheers-star" transform="translate(142 85) scale(.7)" fill="#fff"/>
+          <circle cx="79" cy="-67" r="4"/><circle cx="113" cy="-11" r="3"/>
+        </g>
+      </g>`).join('')}
+      <use class="cheers-flash" href="#cheers-star" fill="#fffceb"/>
+    </g>
+  </svg>`;
+  function clink(layer){
+    layer.innerHTML=toastArt;
+    const bell=setTimeout(()=>sound('ding'),reducedMotion()?0:670);
+    return()=>clearTimeout(bell);
+  }
+  // Compact versions for the picker and the badge by the player who sent the effect.
+  function specialIcon(id){
+    if(id==='e04')return `<svg viewBox="0 0 40 36">
+      ${[1,-1].map(s=>`<g transform="translate(20 8) scale(${s} 1) rotate(23)" stroke="#fff" stroke-width="1.6" stroke-linecap="round">
+        <path d="M-10 0H0Q1 16 -5 16Q-11 16 -10 0Z" fill="#b0e1f2"/>
+        <path d="M-9 7L-1 4Q0 14 -5 15Q-9 15 -9 7" fill="#ffbd27" stroke="none"/>
+        <path d="M-5 16V24M-9 24H-1M-7 4V10"/>
+        <path d="M2 -4L3 -7M6 -2L9 -4" stroke="#ffe576"/>
+      </g>`).join('')}</svg>`;
+    if(id==='e03')return `<svg viewBox="0 0 40 36" stroke-linecap="round">
+      ${[[14,14,'#ff8eb2'],[29,21,'#ffc450']].map(([x,y,c],k)=>`<g transform="translate(${x} ${y}) scale(${k ? .8 : 1})">
+        ${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30})" d="M0 5V10M0 13V13.25" stroke-width="2" stroke="${i%2?c:'#fff2a6'}"/>`).join('')}
+        <circle r="2" fill="white"/></g>`).join('')}
+      <path d="M14 19Q12 24 18 34M29 24Q29 29 23 34" stroke="#ffd880" stroke-width="1.8" fill="none"/>
+    </svg>`;
+    return '';
+  }
   // a bubble beside the sender's plate: the emoji with its effect, or the phrase (read aloud)
   function popBubble(local,e){
     if(!plateOf(local))return false;
     document.querySelector(`.emote-bubble[data-seat="${local}"]`)?.remove();
     const bubble=document.createElement('div');
     bubble.className=`emote-bubble kind-${e.kind} ${e.id}`;bubble.dataset.seat=String(local);
-    bubble.textContent=e.text;bubble.title=e.label;
+    const icon=specialIcon(e.id);
+    if(icon&&!reducedMotion())bubble.innerHTML=icon;
+    else bubble.textContent=e.text;
+    bubble.title=e.label;
     document.body.append(bubble);
     place(bubble,local);
     clearTimeout(timers.get(local));
     timers.set(local,setTimeout(()=>bubble.remove(),SHOW_MS));
     announce(`${seatName(local)}：${e.label}`);
     if(e.kind==='phrase'){sound('pop');speak(e.text,local)}
+    else if(icon)celebrateEmote(local,e.id);
     else{const r=bubble.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,e.id);sound(e.id==='e02'?'sob':'whoosh')}
     return true;
   }
@@ -8379,7 +8705,9 @@ const Emotes=(()=>{
       b.setAttribute('aria-label',e.kind==='phrase'?e.text:b.title);
       if(e.kind==='phrase')b.textContent=e.text;
       else{
-        const icon=document.createElement('span');icon.className='emote-icon';icon.textContent=e.text;
+        const icon=document.createElement('span');icon.className='emote-icon';
+        const art=specialIcon(e.id);
+        if(art)icon.innerHTML=art;else icon.textContent=e.text;
         const label=document.createElement('span');label.className='emote-label';label.textContent=e.label;
         b.append(icon,label);
       }
@@ -8392,6 +8720,7 @@ const Emotes=(()=>{
       muted=mute.checked;
       try{localStorage.setItem(MUTE_KEY,String(muted))}catch(_){}
       if(muted){
+        for(const show of shows.values())if(show.local!==ownSender())show.stop();
         for(const n of document.querySelectorAll('.emote-bubble, .emote-gift'))if(Number(n.dataset.seat??n.dataset.from)!==ownSender())n.remove();
         try{window.speechSynthesis?.cancel()}catch(_){}
       }
@@ -8634,7 +8963,7 @@ function boot(data){
     }else{if(G.phase==='roundEnd'||G.phase==='over')G.reveal=4;render();if(G.phase==='roundEnd'||G.phase==='over')showResult()}
   }else{
     showStart();
-    autoEnter();
+    if(!TableReturn.restore())autoEnter();
     // a host's table kept by an earlier version of the page (it took the host straight back after a refresh): no longer used
     try{localStorage.removeItem('guandan-host-table-v1')}catch(_){}
   }
@@ -10092,9 +10421,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='1231-2253';
+const VERSION='1231-2313';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c197760796';
+const APP_HASH='c19771d2b8';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';
@@ -10335,10 +10664,11 @@ function hostListen(peer){
 function broadcast(msg){
   for(const v of NET.conns.values())if(v.conn.open)v.conn.send(msg);
   // spectators get the moves (once they have been sent the table) and the goodbye
-  if(['evt','bye','mics','vpeers','vmuted','specs','emote','update-pending','update-reload'].includes(msg.t))for(const v of NET.specs.values())if(v.conn.open&&(v.ready||msg.t==='bye'))v.conn.send(msg);
+  if(['evt','bye','mics','vpeers','vmuted','specs','emote'].includes(msg.t))for(const v of NET.specs.values())if(v.conn.open&&(v.ready||msg.t==='bye'))v.conn.send(msg);
 }
 function broadcastLobby(){for(const v of NET.conns.values())if(v.conn.open)v.conn.send({t:'lobby',seats:NET.lobby,you:v.dir,rules:RULES,ver:VERSION})}
 function hostOnData(conn,d){
+  if(d&&d.t==='update-ready'){AppUpdates.reply(conn,d);return}
   const sp=NET.specs.get(conn.peer);
   if(sp&&sp.conn===conn){
     sp.seen=Date.now();
@@ -10378,11 +10708,14 @@ function hostOnData(conn,d){
 const SPEC_MAX=6;
 function hostWatch(conn,info,d){
   NET.conns.delete(conn.peer);
+  const returning=NET.returnSpecs?.get(d.ticket);
   // (a spectator on another version of the page is let in too: a new version is often put up while a game is on, and
   // watching only shows the host's table; players, who make moves, must still have the host's version)
-  if(NET.specs.size>=SPEC_MAX){if(conn.open)conn.send({t:'specfull'});return}
+  if(!returning&&NET.specs.size+(NET.returnSpecs?.size||0)>=SPEC_MAX){if(conn.open)conn.send({t:'specfull'});return}
   const name=String(d.name||'').replace(/[<>&"']/g,'').slice(0,8)||'观众';
-  NET.specs.set(conn.peer,{conn,name,seen:Date.now(),ready:false,sid:NET.specSeq=(NET.specSeq||9)+1,muted:false});
+  if(returning)NET.returnSpecs.delete(d.ticket);
+  const sid=returning?.sid??(NET.specSeq=(NET.specSeq||9)+1);
+  NET.specs.set(conn.peer,{conn,name,seen:Date.now(),ready:false,sid,muted:!!returning?.muted,want:!!returning?.want});
   const n=NET.specs.size,say=`${name} 来观战（现在 ${n} 人观战）`;
   if(NET.started)setMsg(say);else lobbyStatus(say);
   if(conn.open)conn.send({t:'wait',started:!!NET.started,ver:VERSION});
@@ -10425,14 +10758,16 @@ function resumeLobby(){
     const a=absOf(d,NET.hostDir);
     seats[d]=a===0?(NET.names[0]||'房主'):NET.names[a]?(NET.humans.has(a)?NET.names[a]:null):'电脑';
   }
-  return{t:'lobby',seats,you:'',rules:RULES,ver:VERSION,started:true};
+  return{t:'lobby',seats,you:'',rules:RULES,ver:VERSION,started:true,tableId:NET.returnId,hash:APP_HASH};
 }
 // a player asks for a seat: free (the player dropped out), or held by a line that has gone quiet under the same name
 function hostResume(conn,info,d){
   const dir=d.dir,name=String(d.name||'').replace(/[<>&"']/g,'').slice(0,8)||'玩家';
   const a=DIRS.includes(dir)?absOf(dir,NET.hostDir):-1;
   const holder=[...NET.conns.values()].find(v=>v!==info&&v.dir===dir);
-  const ok=a>0&&NET.names[a]&&(!NET.humans.has(a)||(holder&&holder.name===name));
+  const reserved=NET.returnSeats?.get(dir);
+  const ok=a>0&&NET.names[a]&&(reserved?d.ticket===reserved&&NET.names[a]===name:
+    !NET.humans.has(a)||(holder&&holder.name===name));
   if(!ok||info.dir){if(conn.open)conn.send(resumeLobby());return}
   if(holder){holder.dir='';NET.conns.delete(holder.conn.peer);try{holder.conn.close()}catch(_){}}
   info.dir=dir;info.name=name;NET.names[a]=name;
@@ -10449,7 +10784,7 @@ function tableStill(){
   }
   return false;
 }
-const REJ_SKIP=new Set(['inf','nn','replay','ua','tgLock','tgKey','tgRound','stepGo','stepWait','myOrder','fixed','rest','fresh','pw','tribHold']);
+const REJ_SKIP=new Set(['inf','nn','brain','replay','ua','tgLock','tgKey','tgRound','stepGo','stepWait','myOrder','fixed','fresh','pw','tribHold']);
 function snapG(){
   return JSON.stringify(G,function(k,v){
     if(this===G&&REJ_SKIP.has(k))return undefined;
@@ -10479,12 +10814,22 @@ function rotateG(g,k){
   if(g.clock){const c=g.clock;if(typeof c.who==='number')c.who=f(c.who);if('seat'in c)c.seat=f(c.seat);if(c.seats)c.seats=fl(c.seats)}
   if(g.result){const r=g.result;r.order=fl(r.order);r.team=tm(r.team);r.aTeam=tm(r.aTeam);r.aOut=tm(r.aOut)}
   for(const e of g.log||[])e.p=f(e.p);
-  g.levels=swap(g.levels);g.aFails=swap(g.aFails);g.lvlTeam=tm(g.lvlTeam);g.aOut=tm(g.aOut);
+  for(const r of g.rest||[])r.p=f(r.p);
+  for(const s of [g,g.shown])if(s){
+    s.levels=swap(s.levels);s.aFails=swap(s.aFails);s.lvlTeam=tm(s.lvlTeam);s.aOut=tm(s.aOut);
+  }
   return g;
 }
 function loadSnap(str,k){
   const byId=new Map(makeDeck().map(c=>[c.id,c]));
   return rotateG(JSON.parse(str,(key,v)=>v&&typeof v==='object'&&v.__c!==undefined?byId.get(v.__c):v),k);
+}
+function restoreSnap(str){
+  NET.startDone=true;
+  resetGame();
+  Object.assign(G,{rest:[]},loadSnap(str,NET.off),{tok:G.tok+1,myOrder:[],fixed:[],fresh:[],pw:[],busy:false,stepWait:null});
+  NET.inbox=[];NET.pending=false;sel=new Set();
+  hideOverlay();pileRebuild();
 }
 // every half second: a returning player is sent the table as soon as it is still
 setInterval(()=>{
@@ -10495,6 +10840,7 @@ setInterval(()=>{
     const list=[...new Set([...NET.humans,r.a])];
     const peers=vcPeers();
     r.conn.send({t:'resume',dir:r.info.dir,hostDir:NET.hostDir,names:NET.names,rules:RULES,peers,humans:list,snap:snapG()});
+    NET.returnSeats?.delete(r.info.dir);
     // after the picture, so the events that follow reach the returning page behind it
     act({k:'humans',list,names:NET.names,back:r.info.name});
     // the returning page has a new connection name: everyone (the host's own voice too) is told who can be called now
@@ -10507,6 +10853,7 @@ setInterval(()=>{
     if(v.ready||!v.conn.open)continue;
     v.ready=true;
     v.conn.send({t:'spec',hostDir:NET.hostDir,names:NET.names,rules:RULES,humans:[...NET.humans],snap:snapG(),sid:v.sid,peers:vcPeers(),mics:NET.mics,muted:mutedIds()});
+    if(v.muted)v.conn.send({t:'vmute',off:true});
     broadcastPeers();syncRoomOpt();
   }
 },500);
@@ -10555,6 +10902,8 @@ function hostSpecMute(sid){
   VC.setMuted(mutedIds());VC.paint();syncRoomOpt();
 }
 function hostOnClose(conn,how='drop'){
+  if(AppUpdates.reloading())return;
+  AppUpdates.disconnect(conn);
   const sp=NET.specs.get(conn.peer);
   if(sp&&sp.conn===conn){
     NET.specs.delete(conn.peer);delete NET.mics[sp.sid];
@@ -10674,7 +11023,7 @@ function watchRoom(code){
 function specOnData(d){
   if(!d)return;
   NET.hostSeen=Date.now();
-  if(d.t==='update-pending'||d.t==='update-reload'){AppUpdates.receive(d);return}
+  if(typeof d.t==='string'&&d.t.startsWith('update-')){AppUpdates.receive(d);return}
   if(d.t==='emote'){if(d.sid!=null)Emotes.guestSpecEmote(d.sid,d.id,d.to);else Emotes.guestEmote(d.seat,d.id,d.to);return}
   if(d.t==='specs'){NET.specList=d.list||[];NET.swapInfo=d.swap||null;renderSpecBar();return}
   if(d.t==='toPlayer'){autoGo({act:'join',code:NET.specCode,dir:d.dir});return}
@@ -10702,11 +11051,8 @@ function enterSpec(d){
   if(d.rules)Object.assign(RULES,d.rules);
   NET.mode='guest';NET.hostDir=d.hostDir;NET.off=0;NET.watching=false;NET.gone=false;NET.sid=d.sid;NET.mics=d.mics||{};NET.pn=[0,1,2,3].map(a=>d.humans.includes(a)&&d.names&&d.names[a]?d.names[a]:'电脑');
   enterTest(true);
-  resetGame();
-  Object.assign(G,loadSnap(d.snap,0),{tok:G.tok+1,myOrder:[],fixed:[],rest:[],fresh:[],pw:[],busy:false,stepWait:null});
+  restoreSnap(d.snap);
   setHumans(d.humans.map(toLocal));
-  NET.inbox=[];NET.pending=false;sel=new Set();
-  hideOverlay();pileRebuild();
   $('#quitBtn').textContent='退出观战';
   $('#wantBtn').hidden=false;
   if(G.phase==='tribPick'){G.clock=null;tribWait()}
@@ -10731,7 +11077,7 @@ function autoGo(o){try{sessionStorage.setItem('guandan-auto',JSON.stringify({...
 function guestOnData(d){
   if(!d)return;
   NET.hostSeen=Date.now();
-  if(d.t==='update-pending'||d.t==='update-reload'){AppUpdates.receive(d);return}
+  if(typeof d.t==='string'&&d.t.startsWith('update-')){AppUpdates.receive(d);return}
   if(d.t==='specs'){NET.specList=d.list||[];NET.swapInfo=d.swap||null;renderSpecBar();return}
   if(d.t==='toSpec'){autoGo({act:'watch',code:NET.lastCode});return}
   if(d.t==='ping'){NET.hostConn&&NET.hostConn.open&&NET.hostConn.send({t:'pong'});return}
@@ -10781,11 +11127,8 @@ function resumeGame(d){
   if(d.rules)Object.assign(RULES,d.rules);
   NET.resumeSent=false;NET.resumeMode=false;NET.gone=false;NET.resumeAt=Date.now();
   enterOnline('guest',d.hostDir,d.names);
-  resetGame();
-  Object.assign(G,loadSnap(d.snap,NET.off),{tok:G.tok+1,myOrder:[],fixed:[],rest:[],fresh:[],pw:[],busy:false,stepWait:null});
+  restoreSnap(d.snap);
   setHumans(d.humans.map(toLocal),d.names);
-  NET.inbox=[];NET.pending=false;sel=new Set();
-  hideOverlay();pileRebuild();
   if(G.phase==='tribPick'){G.clock=null;tribWait()}
   else if(G.phase==='return')retWait();
   else if(G.phase==='play')startTurn();
@@ -10795,7 +11138,8 @@ function resumeGame(d){
 }
 // lost: the line broke (the host may still be there, so the table can be rejoined); otherwise the host said goodbye
 function hostGone(lost){
-  if(NET.gone)return;
+  if(NET.gone||AppUpdates.reloading())return;
+  AppUpdates.disconnect(NET.hostConn);
   if(SPEC){specGone(lost);return}
   if(NET.watching){
     // still waiting in the lobby: back to asking for a room number
@@ -10867,55 +11211,284 @@ setInterval(()=>{
     const c=NET.hostConn;NET.hostSeen=0;try{c.close()}catch(_){}hostGone(true);
   }
 },2000);
-/* A release waits for the whole match (2 through A), never interrupting a round or its result animation. */
+/* A planned update is a hand-off between two pages of the same tab. Only the host (or solo player)
+   keeps a table snapshot. Everyone else gets a ticket for their own seat or spectator connection. */
+const TableReturn=(()=>{
+  const KEY='guandan-update-table-v1',KEEP=10*60*1000;
+  const isCode=s=>typeof s==='string'&&/^\d{4}$/.test(s);
+  function clear(){try{sessionStorage.removeItem(KEY)}catch(_){}}
+  function save(data){
+    const match=ML.g===G?{id:ML.id,seats:ML.seats,base:ML.base}:null;
+    sessionStorage.setItem(KEY,JSON.stringify({...data,at:Date.now(),nick:myNick,match}));
+  }
+  function prepare(hash){
+    if(!DIRS.includes(myDir))throw Error('Seat missing');
+    const contacts=new Map(),tableId=crypto.randomUUID();
+    const data={hash,tableId,mode:NET.mode,dir:myDir,rules:RULES,snap:snapG()};
+    if(NET.mode==='host'){
+      const seats=[],specs=[];
+      for(const v of NET.conns.values()){
+        if(!v.dir)continue;
+        const ticket=crypto.randomUUID();
+        seats.push([v.dir,ticket]);
+        contacts.set(v.conn,{dir:v.dir,ticket});
+      }
+      for(const v of NET.specs.values()){
+        const ticket=crypto.randomUUID();
+        specs.push({ticket,sid:v.sid,muted:!!v.muted,want:!!v.want});
+        contacts.set(v.conn,{spectator:true,ticket});
+      }
+      if(!isCode(NET.code)||seats.length!==NET.humans.size-1)throw Error('Room is changing');
+      Object.assign(data,{code:NET.code,names:NET.names,humans:[...NET.humans],seats,specs});
+    }
+    save(data);
+    return{contacts,tableId};
+  }
+  function reserve(m){
+    const code=SPEC?NET.specCode:NET.lastCode;
+    if(!isCode(code)||!!m.spectator!==SPEC||(!SPEC&&m.dir!==myDir)||!m.ticket)throw Error('Seat changed');
+    save({mode:'guest',hash:m.hash,tableId:m.tableId,code,dir:myDir,spectator:SPEC,ticket:m.ticket});
+  }
+  function restored(o){
+    if(o.match)Object.assign(ML,o.match,{g:G});
+    clear();
+  }
+  function restoreTable(o){
+    lobbyMode=o.mode;
+    myDir=o.dir;
+    Object.assign(RULES,o.rules);
+    if(o.mode==='host'){
+      Object.assign(NET,{started:true,peerOpen:true,code:o.code,names:o.names,returnId:o.tableId,
+        returnSeats:new Map(o.seats),returnSpecs:new Map(o.specs.map(s=>[s.ticket,s])),
+        specSeq:Math.max(9,...o.specs.map(s=>s.sid))});
+      enterOnline('host',myDir,o.names);
+      setHumans(o.humans,o.names);
+      // Seats held during the update still count towards the next deal. As after an ordinary
+      // disconnect, a player who never came back can rejoin a computer-controlled seat later.
+      setTimeout(expireReservations,60000);
+    }else{
+      $('#myName').textContent=myNick;
+      $('#lobby').hidden=true;
+    }
+    restoreSnap(o.snap);
+    G.nextReady=[];
+    restored(o);
+    render();showResult();botPreload();
+  }
+  function expireReservations(){
+    NET.returnSpecs.clear();
+    if(!NET.returnSeats.size)return;
+    const missing=new Set([...NET.returnSeats.keys()].map(dir=>absOf(dir,NET.hostDir)));
+    const list=[...NET.humans].filter(a=>!missing.has(a));
+    NET.returnSeats.clear();
+    act({k:'humans',list,names:NET.names});
+    if($('#panel').dataset.kind==='result')showResult();
+    setMsg('未连回的座位暂由电脑接替，玩家仍可回到原座位');
+  }
+  // PeerJS can take a while to release the old ID. Never allocate a new number, and never
+  // send a ticket or join a different table which happens to have acquired that number.
+  function connect(o){
+    const host=o.mode==='host',until=Date.now()+120000;
+    $('#lobby').hidden=true;
+    showPanel('<h2>正在回到 '+o.code+' 号房间</h2><p class="muted">正在恢复座位和牌局进度…</p>');
+    function attempt(){
+      if(Date.now()>until||!window.Peer){
+        showPanel('<h2>暂时无法回到 '+o.code+' 号房间</h2><p class="muted">请检查网络后重试。</p>'+
+          '<div class="btns"><button class="btn primary" id="retryReturn">重试</button><button class="btn" id="cancelReturn">回到大厅</button></div>');
+        $('#retryReturn').onclick=()=>location.reload();
+        $('#cancelReturn').onclick=()=>{clear();location.reload()};
+        return;
+      }
+      let peer,done=false,conn,requested=false;
+      const timer=setTimeout(retry,12000);
+      function retry(){
+        if(done)return;
+        done=true;clearTimeout(timer);
+        NET.peer=null;NET.hostConn=null;
+        try{peer?.destroy()}catch(_){}
+        setTimeout(attempt,1800);
+      }
+      function opened(){
+        done=true;clearTimeout(timer);keepSignal(peer);
+      }
+      try{peer=host?new Peer(ROOM_PREFIX+o.code,PEER_OPTS):new Peer(PEER_OPTS)}catch(_){retry();return}
+      NET.peer=peer;
+      peer.on('error',retry);
+      if(host)hostListen(peer);
+      else peer.on('call',c=>VC.incoming(c));
+      peer.on('open',()=>{
+        if(done||conn)return;
+        if(host){opened();restoreTable(o);return}
+        const onData=o.spectator?specOnData:guestOnData;
+        try{conn=peer.connect(ROOM_PREFIX+o.code,{reliable:true})}catch(_){retry();return}
+        if(!conn){retry();return}
+        NET.hostConn=conn;
+        conn.on('close',()=>{if(!done)retry();else if(NET.hostConn===conn)hostGone(true)});
+        conn.on('data',d=>{
+          if(NET.hostConn!==conn||!d)return;
+          if(done){onData(d);return}
+          if(d.t==='lobby'){
+            if(requested||!d.started||d.tableId!==o.tableId||d.hash!==APP_HASH){retry();return}
+            requested=true;
+            conn.send({t:o.spectator?'watch':'sit',name:o.nick,dir:o.dir,ticket:o.ticket,ver:VERSION});
+          }else if(requested&&d.t===(o.spectator?'spec':'resume')){
+            if(!o.spectator&&d.dir!==o.dir){retry();return}
+            opened();
+            if(o.spectator)NET.specCode=o.code;
+            else{NET.lastCode=o.code;lobbyMode='join'}
+            onData(d);
+            restored(o);
+          }
+        });
+      });
+    }
+    attempt();
+  }
+  function restore(){
+    try{
+      const o=JSON.parse(sessionStorage.getItem(KEY)||'null');
+      if(!o)return false;
+      const url=new URL(location.href);
+      if(!(Date.now()-o.at<KEEP)||url.searchParams.get('v')!==o.hash||
+         !['host','guest','solo'].includes(o.mode)||(o.mode!=='solo'&&!isCode(o.code))||
+         (!o.spectator&&!DIRS.includes(o.dir))){clear();return false}
+      // A CDN may publish version.json before the new page reaches this browser.
+      // Bypass a stale entry once without dropping the saved table or looping.
+      if(APP_HASH!==o.hash&&!o.retried){
+        sessionStorage.setItem(KEY,JSON.stringify({...o,retried:true}));
+        url.searchParams.set('_',Date.now());location.replace(url.href);return true;
+      }
+      myNick=o.nick;$('#nick').value=myNick;
+      if(o.mode==='solo')restoreTable(o);
+      else connect(o);
+      return true;
+    }catch(_){clear();return false}
+  }
+  return{prepare,reserve,restore,clear};
+})();
+/* Finish the current deal and show the result on every page before replacing any of them. */
 const AppUpdates=(()=>{
   const valid=hash=>typeof hash==='string'&&/^c1977[0-9a-f]{5}$/.test(hash);
   const supported=()=>/^https?:$/.test(location.protocol)&&APP_HASH!=='dev';
-  let pending=null,checking=false,reloadRequested=false,reloading=false;
-  const isSafe=()=>!G||G.phase==='start'||G.phase==='over'&&(reloadRequested||$('#panel')?.dataset.kind==='result');
+  const settled=()=>['roundEnd','over'].includes(G?.phase)&&!$('#overlay').hidden&&$('#panel').dataset.kind==='result';
+  const idle=()=>G?.phase==='start'&&!NET.peer&&!$('#lobby').hidden;
+  let pending=null,checking=false,departure=null,leaving=false,note;
   function alreadyTried(hash){
     try{const a=JSON.parse(sessionStorage.getItem('guandan-update-attempt')||'null');return a?.hash===hash&&Date.now()-a.at<120000}catch(_){return false}
   }
-  function accept(value){
-    if(!valid(value?.hash)||value.hash===APP_HASH||alreadyTried(value.hash))return false;
-    pending={hash:value.hash,version:String(value.version||'').slice(0,24)};return true;
+  function status(text){
+    if(!note){
+      note=document.createElement('div');note.className='app-update-note';note.setAttribute('role','status');
+      document.body.appendChild(note);
+    }
+    note.textContent=text;
+    const button=$('#nextBtn');
+    if(button&&settled())button.disabled=!!departure||leaving||G.nextReady?.includes(0);
+  }
+  function reload(){
+    leaving=true;
+    const hash=pending.hash;
+    status(departure?'正在更新，稍后自动回到原牌桌…':'正在更新到最新版…');
+    setTimeout(()=>{
+      // A player may have taken a seat since the idle lobby check.
+      if(!departure&&!idle()){leaving=false;note.remove();note=null;return}
+      try{sessionStorage.setItem('guandan-update-attempt',JSON.stringify({hash,at:Date.now()}))}catch(_){}
+      try{NET.peer?.destroy()}catch(_){}
+      const url=new URL(location.href);url.searchParams.set('v',hash);location.replace(url.href);
+    },3000);
+  }
+  function cancel(){
+    if(leaving)return;
+    if(departure?.contacts){
+      for(const conn of departure.contacts.keys())if(conn.open){
+        try{conn.send({t:'update-cancel',tableId:departure.tableId})}catch(_){}
+      }
+    }
+    TableReturn.clear();
+    departure=null;pending=null;
+    status('暂时无法保存全桌进度，已推迟更新，可以继续打牌');
+    const n=note;note=null;setTimeout(()=>n.remove(),4000);
+    if(settled())setTimeout(startNextIfReady,0);
+  }
+  function disconnect(conn){
+    if(departure&&!leaving&&(conn===NET.hostConn||departure.contacts?.has(conn)))cancel();
+  }
+  function commit(){
+    const {contacts,tableId}=departure;
+    if([...contacts.keys()].some(c=>!c.open)||NET.swap||NET.swapIn||
+       NET.mode==='host'&&[...NET.conns.values(),...NET.specs.values()].some(v=>(v.dir||v.sid)&&!contacts.has(v.conn))){
+      cancel();return;
+    }
+    for(const conn of contacts.keys())conn.send({t:'update-reload',tableId,...pending});
+    reload();
+  }
+  function reply(conn,d){
+    if(leaving||!departure?.contacts?.has(conn)||d.tableId!==departure.tableId)return;
+    if(!d.ok){cancel();return}
+    departure.contacts.get(conn).ready=true;
+    if([...departure.contacts.values()].every(v=>v.ready))commit();
   }
   function atBoundary(){
-    if(!pending||reloading||!isSafe()||TEST&&!SPEC||NET.mode==='guest'&&!reloadRequested)return false;
-    reloading=true;
-    const note=document.createElement('div');note.className='app-update-note';note.setAttribute('role','status');
-    note.textContent=G?.phase==='over'?'这一把已结束，正在更新到最新版…':'正在更新到最新版…';document.body.appendChild(note);
-    if(NET.mode==='host')broadcast({t:'update-reload',...pending});
-    setTimeout(()=>{
-      try{sessionStorage.setItem('guandan-update-attempt',JSON.stringify({hash:pending.hash,at:Date.now()}))}catch(_){}
-      const url=new URL(location.href);url.searchParams.set('v',pending.hash);location.replace(url.href);
-    },3000);
-    return true;
+    if(leaving||!pending||TEST&&!SPEC)return;
+    if(idle()){reload();return}
+    if(!settled())return;
+    if(NET.mode==='guest'){
+      if(departure&&!departure.ready&&NET.hostConn?.open){
+        departure.ready=true;
+        NET.hostConn.send({t:'update-ready',tableId:departure.tableId,ok:true});
+        status('已保留座位，等待全桌更新…');
+      }
+      return;
+    }
+    if(departure||NET.swap||NET.swapIn||NET.resumeQ?.length||NET.returnSeats?.size||
+       [...NET.specs.values()].some(s=>!s.ready))return;
+    try{
+      const plan=departure=TableReturn.prepare(pending.hash);
+      if(!plan.contacts.size){commit();return}
+      status('正在保存牌局，等待所有人结算…');
+      for(const [conn,seat] of plan.contacts){
+        conn.send({t:'update-prepare',tableId:plan.tableId,...pending,...seat});
+      }
+      setTimeout(()=>{if(departure===plan&&!leaving)cancel()},20000);
+    }catch(_){cancel()}
   }
   async function check(){
-    if(!supported()||checking||reloading)return;
+    if(!supported()||checking||leaving||departure||TEST&&!SPEC)return;
     checking=true;
     try{
       const url=new URL('version.json',location.href);url.searchParams.set('_',Date.now());
       const response=await fetch(url,{cache:'no-store'});
       if(!response.ok)return;
-      if(!accept(await response.json()))return;
-      if(NET.mode==='host')broadcast({t:'update-pending',...pending});
-      else if(NET.mode==='guest'&&NET.hostConn?.open)NET.hostConn.send({t:'update-check'});
+      const value=await response.json();
+      if(departure||leaving||!valid(value?.hash)||value.hash===APP_HASH||alreadyTried(value.hash))return;
+      pending={hash:value.hash,version:String(value.version||'').slice(0,24)};
+      if(NET.mode==='guest'&&NET.hostConn?.open)NET.hostConn.send({t:'update-check'});
       atBoundary();
     }catch(_){}finally{checking=false}
   }
-  function receive(message){
-    if(!['update-pending','update-reload'].includes(message?.t)||!accept(message))return;
-    if(message.t==='update-reload')reloadRequested=true;
-    atBoundary();
+  function receive(m){
+    if(NET.mode!=='guest'||leaving)return;
+    if(m.t==='update-cancel'&&departure&&m.tableId===departure.tableId){cancel();return}
+    if(!valid(m.hash)||!m.tableId)return;
+    // Even a spectator already on the target build must reconnect to the new host.
+    if(m.t==='update-prepare'&&!departure){
+      try{TableReturn.reserve(m)}catch(_){
+        NET.hostConn.send({t:'update-ready',tableId:m.tableId,ok:false});return;
+      }
+      pending={hash:m.hash};
+      const plan=departure={tableId:m.tableId};
+      setTimeout(()=>{if(departure===plan&&!leaving)cancel()},30000);
+      atBoundary();
+    }else if(m.t==='update-reload'&&departure?.ready&&m.tableId===departure.tableId&&m.hash===pending.hash)reload();
   }
-  // The next match cannot begin while the host has already scheduled the completed match's update.
-  function beforeNext(){if(pending&&isSafe()&&(!TEST||SPEC)&&(NET.mode!=='guest'||reloadRequested)){atBoundary();return true}return false}
+  function beforeNext(){
+    if(!departure&&!leaving)atBoundary();
+    return !!departure||leaving;
+  }
   setTimeout(check,15000);setInterval(check,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
   addEventListener('online',check);
-  return{check,receive,atBoundary,beforeNext};
+  return{check,receive,reply,disconnect,atBoundary,beforeNext,reloading:()=>leaving&&!!departure};
 })();
 window.claude?.hot?.snapshot?.(()=>({G}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

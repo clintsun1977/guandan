@@ -1,26 +1,31 @@
-/* Quiet New Year details: local decorations only, never a game event or an AI input. */
+/* Local decorations only. The winner's stars live on the banner so tapping to skip clears them too. */
 const NewYear=(()=>{
   const YEAR=2027,KEY='guandan-newyear-welcome-2027';
   const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   let greeted=false,clicks=0,lastClick=0,hatTimer=0;
   function removeAfter(el,ms){setTimeout(()=>el.remove(),ms)}
-  function stars(x,y,n=9,drop=false){
+  function sparkle(parent,x,y,dx,dy,delay,drop=false){
+    const star=document.createElement('span');star.className='ny-star';
+    star.setAttribute('aria-hidden','true');
+    if(drop)star.setAttribute('data-drop','');
+    star.style.left=x;star.style.top=y;
+    star.style.setProperty('--dx',dx+'px');
+    star.style.setProperty('--dy',dy+'px');
+    star.style.setProperty('--delay',delay+'ms');
+    parent.appendChild(star);removeAfter(star,delay+1500);
+  }
+  function halo(parent,n,delay){
     if(still())return;
+    // Spread out from the edges of the lettering, keeping the words easy to read.
     for(let i=0;i<n;i++){
-      const star=document.createElement('span');star.className='ny-star';star.textContent='✦';
-      star.setAttribute('aria-hidden','true');
-      star.style.left=x+'px';star.style.top=y+'px';
-      const angle=i/n*Math.PI*2;
-      star.style.setProperty('--dx',(drop?(Math.random()-.5)*36:Math.cos(angle)*(36+Math.random()*55))+'px');
-      star.style.setProperty('--dy',(drop?65+Math.random()*35:Math.sin(angle)*60-25)+'px');
-      star.style.setProperty('--delay',i*35+'ms');
-      document.body.appendChild(star);removeAfter(star,1700);
+      const angle=(i+.25)/n*Math.PI*2,c=Math.cos(angle),s=Math.sin(angle);
+      sparkle(parent,50+c*46+'%',50+s*45+'%',c*(26+Math.random()*30),s*44-8,delay+(i%5)*95);
     }
   }
   function greeting(){
     const toast=document.createElement('div');toast.className='ny-greeting';toast.setAttribute('role','status');
     toast.textContent=YEAR+'，好牌常来';document.body.appendChild(toast);
-    const r=toast.getBoundingClientRect();stars(r.left+r.width/2,r.top+r.height/2);
+    halo(toast,9,160);
     removeAfter(toast,2800);
   }
   function firstRound(){
@@ -36,16 +41,22 @@ const NewYear=(()=>{
     clicks=0;
     clearTimeout(hatTimer);document.body.classList.remove('ny-hats');void document.body.offsetWidth;
     document.body.classList.add('ny-hats');
-    for(const plate of document.querySelectorAll('.seat .who,#mebar .meinfo')){
-      const r=plate.getBoundingClientRect();stars(r.right-9,r.top-5,1,true);
+    if(!still())for(const plate of document.querySelectorAll('.seat .who,#mebar .meinfo')){
+      const r=plate.getBoundingClientRect(),x=r.right-9;
+      const drift=(x>innerWidth/2?-1:1)*(18+Math.random()*22);
+      sparkle(document.body,x+'px',r.top-5+'px',drift,74+Math.random()*28,190,true);
     }
-    hatTimer=setTimeout(()=>document.body.classList.remove('ny-hats'),900);
+    hatTimer=setTimeout(()=>document.body.classList.remove('ny-hats'),1100);
     return true;
   }
   function champion(banner){
-    const year=document.createElement('span');year.className='ny-victory-year';year.textContent=YEAR;
+    const year=document.createElement('span');year.className='ny-victory-year';
+    for(const [i,digit] of [...String(YEAR)].entries()){
+      const num=document.createElement('span');num.className='ny-digit';num.textContent=digit;
+      num.style.setProperty('--delay',300+i*130+'ms');year.appendChild(num);
+    }
     banner.insertBefore(year,banner.firstChild);
-    const r=banner.getBoundingClientRect();stars(r.left+r.width/2,r.top,16);
+    halo(year,16,740);
   }
   const brand=$('.brand');
   brand.addEventListener('click',hats);

@@ -95,9 +95,7 @@ const Emotes=(()=>{
       g03:{text:['💥','🔥','✨','🔥','💥','✨','🔥','💥'],spread:110,rise:0,ms:900},
       e01:{text:['✨','⭐','✨','✨'],spread:45,rise:-10,ms:1100},
       e02:{text:['💧','💧','💧','💧','💧','💧'],spread:28,rise:60,ms:1200},
-      e03:{text:['✨','✦','⭐','✦','✨','✦','⭐','✦'],spread:100,rise:-20,ms:1400},
       g04:{text:['🧧','✨','✦','✨','🧧','✦'],spread:65,rise:45,ms:1300},
-      e04:{text:['✨','🥂','✨','✦','✨'],spread:45,rise:-45,ms:1200},
     }[kind];
     if(!pieces)return;
     pieces.text.forEach((text,i)=>{
@@ -162,19 +160,206 @@ const Emotes=(()=>{
     setTimeout(()=>{flight.remove();land(from,to,e)},FLIGHT_MS);
     return true;
   }
+  // These two presets play on the whole table. Each kind uses a single layer, even when
+  // several people send it together. The little badge on each plate still identifies them.
+  const shows=new Map();
+  function celebrateEmote(local,id){
+    const previous=shows.get(id);
+    if(previous&&performance.now()-previous.start<1100)return;
+    previous?.stop();
+    const layer=document.createElement('div'),start=performance.now();
+    layer.className='emote-show '+id;layer.setAttribute('aria-hidden','true');
+    document.body.append(layer);
+    const cleanup=id==='e03'?salute(layer):clink(layer);
+    const timer=setTimeout(stop,reducedMotion()?1150:id==='e03'?3300:2150);
+    function stop(){
+      clearTimeout(timer);cleanup?.();layer.remove();shows.delete(id);
+    }
+    shows.set(id,{local,start,stop});
+  }
+  // Positions are functions of elapsed time, not of the number of frames. A spark slows
+  // under drag while falling, with a short trail sampled along that same trajectory.
+  function salute(layer){
+    const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+    if(!ctx)return;
+    layer.append(cv);
+    const gold='#ffbf45',rose='#ff526e',sky='#56dfff',lilac='#cd80ff',jade='#44ffbd';
+    const plan=[
+      // launch, flight, x, y, radius, outer shell, core
+      [0,580,.26,.33,.24,rose,gold],[180,570,.76,.28,.23,sky,lilac],
+      [460,620,.49,.22,.27,gold,rose],[860,520,.13,.54,.18,jade,gold],
+      [1030,530,.87,.49,.19,rose,gold],[1350,550,.38,.44,.20,lilac,sky],
+      [1470,570,.64,.39,.24,gold,rose]
+    ];
+    const rockets=plan.map(([at,flight,x,y,r,outer,inner])=>{
+      const sparks=Array.from({length:108},(_,i)=>{
+        const a=(i/108+Math.random()*.007)*Math.PI*2;
+        const v=i%3===0 ? .25+Math.random()*.45 : .76+Math.random()*.29;
+        return{vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:760+Math.random()*460,
+          color:i%3===0?inner:i%7===0?'#fff8b9':outer};
+      });
+      return{at,flight,x,y,r,outer,sparks};
+    });
+    let raf,w,h;
+    function size(){
+      w=innerWidth;h=innerHeight;
+      const scale=Math.min(devicePixelRatio,2,Math.sqrt(1800000/(w*h)));
+      cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);
+      ctx.scale(scale,scale);ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
+    }
+    function glow(x,y,r,color){
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,'#fffbd7');g.addColorStop(.2,color+'90');g.addColorStop(1,color+'00');
+      ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+    }
+    function ray(x,y,tx,ty,color,width,alpha){
+      ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=width;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();
+    }
+    const start=performance.now(),still=reducedMotion();
+    function frame(now){
+      if(w!==innerWidth||h!==innerHeight)size();
+      ctx.clearRect(0,0,w,h);
+      const age=now-start,unit=Math.min(1.1,Math.max(.65,Math.min(w,h)/720));
+      for(const shell of rockets){
+        const t=age-shell.at-shell.flight;
+        if(t < -shell.flight||t>1220)continue;
+        const x=shell.x*w,y=shell.y*h,R=shell.r*Math.min(w*1.45,h);
+        if(t<0){
+          const u=-t/shell.flight,dx=(w/2-x)*.35,dy=h+10-y;
+          const X=x+dx*u,Y=y+dy*u*(.45+.55*u);
+          const tail=ctx.createLinearGradient(X,Y,X+dx*.21,Y+dy*.21);
+          tail.addColorStop(0,'#fffbe4');tail.addColorStop(.25,gold);tail.addColorStop(1,gold+'00');
+          ray(X,Y,X+dx*.21,Y+dy*.21,tail,2.5*unit,1);glow(X,Y,23*unit,gold);
+          for(let i=0;i<22;i++){
+            const f=i/100;
+            const j=X+f*dx+Math.sin(51*i+age*.011)*f*58;
+            ray(j,Y+f*dy,j,Y+f*dy+2,gold,2*unit,1-f*4.5);
+          }
+          continue;
+        }
+        if(!shell.lit){shell.lit=true;if(!still&&t<160)sound('pop')}
+        const s=t/1000,reach=1-Math.exp(-3.5*s),drop=.37*s*s;
+        const prev=Math.max(0,s-.24),back=1-Math.exp(-3.5*prev);
+        const tail=Math.max(0,s-.42),fade=1-Math.exp(-3.5*tail);
+        ctx.globalAlpha=Math.max(0,1-t/460);glow(x,y,R*.65,shell.outer);
+        for(const [i,p] of shell.sparks.entries()){
+          if(t>p.life)continue;
+          const X=x+R*p.vx*reach,Y=y+R*(p.vy*reach+drop);
+          const tx=x+R*p.vx*back,ty=y+R*(p.vy*back+.37*prev*prev);
+          const a=Math.min(1,(p.life-t)/510),blink=.76+.24*Math.cos(i*7+s*37);
+          // A long, faint cinder trail curves behind the bright head as it falls.
+          ray(x+R*p.vx*fade,y+R*(p.vy*fade+.37*tail*tail),tx,ty,p.color,1.3*unit,.3*a);
+          ray(tx,ty,X,Y,p.color,4*unit,.23*a);
+          ray((X+tx)/2,(Y+ty)/2,X,Y,p.color,1.6*unit,.95*a);
+          ray(X,Y,X+.1,Y,'#fff9e3',2.7*unit,a*blink);
+          if(i%3===0){ctx.globalAlpha=a*blink;glow(X,Y,13*unit,p.color)}
+          if(i%11===0&&blink>.88){
+            const r=7*unit*blink;
+            ray(X-r,Y,X+r,Y,'#fff5bd',unit,a*.85);
+            ray(X,Y-r,X,Y+r,'#fff5bd',unit,a*.85);
+          }
+        }
+      }
+      if(!still&&age<3280)raf=requestAnimationFrame(frame);
+    }
+    if(still){frame(start+1240);return}
+    sound('whoosh');
+    raf=requestAnimationFrame(frame);
+    return()=>cancelAnimationFrame(raf);
+  }
+  // Mirror a single illustrated champagne flute about the collision point. The liquid
+  // surface slopes in the glass so it is level when the rims touch.
+  const toastArt=`<svg viewBox="-176 -170 352 340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="cheers-glass">
+        <stop stop-color="#b0faff" stop-opacity=".88"/><stop offset=".12" stop-color="#5596be" stop-opacity=".7"/>
+        <stop offset=".27" stop-color="#ffffff" stop-opacity=".65"/><stop offset=".6" stop-color="#b8eeff" stop-opacity=".23"/>
+        <stop offset=".87" stop-color="#6fb4da" stop-opacity=".8"/><stop offset="1" stop-color="#faffff"/>
+      </linearGradient>
+      <linearGradient id="cheers-drink" x2=".26" y2="1">
+        <stop stop-color="#fffbc3"/><stop offset=".35" stop-color="#ffdf3d"/>
+        <stop offset=".68" stop-color="#ffa01a"/><stop offset="1" stop-color="#ec4a0e"/>
+      </linearGradient>
+      <linearGradient id="cheers-gold">
+        <stop stop-color="#f98222"/><stop offset=".25" stop-color="#fff5b2"/>
+        <stop offset=".72" stop-color="#ffb020"/><stop offset="1" stop-color="#fff7ae"/>
+      </linearGradient>
+      <path id="cheers-star" d="M0 -13Q2 -2 10 0Q2 2 0 13Q-2 2 -10 0Q-2 -2 0 -13Z"/>
+      <g id="cheers-flute" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M-31 183Q0 175 31 183V187Q0 202 -31 187Z" fill="#86adc7" stroke="white" stroke-width="2"/>
+        <ellipse cy="183" rx="31" ry="6.5" fill="url(#cheers-glass)" stroke="#fff" stroke-width="2"/>
+        <path d="M-16 113Q-5 122 -5 137V165Q-5 177 -20 182Q0 189 20 182Q5 177 5 165V137Q5 122 16 113Z"
+          fill="url(#cheers-glass)" stroke="#ebffff" stroke-width="1.8"/>
+        <path d="M-34 0Q-41 74 -29 99Q-19 120 0 121Q19 120 29 99Q41 74 34 0Z"
+          stroke="#f2ffff" stroke-width="3" fill="url(#cheers-glass)"/>
+        <path d="M-31 45Q-33 94 -16 105Q3 121 19 102Q35 84 31 21Z" fill="url(#cheers-drink)"/>
+        <ellipse cy="33" rx="33" ry="5" transform="rotate(-21 0 33)" fill="#fff298" stroke="#fffacb" stroke-width="2"/>
+        <g fill="#fffad0" class="cheers-bubbles">
+          <circle cx="-8" cy="48" r="3"/><circle cx="-3" cy="61" r="1.6"/><circle cx="13" cy="42" r="2"/>
+          <circle cx="16" cy="55" r="3"/><circle cx="5" cy="74" r="3.5"/><circle cx="-10" cy="90" r="2"/>
+          <circle cx="-15" cy="65" r="2.2"/><circle cx="13" cy="84" r="1.5"/><circle cx="-1" cy="100" r="1.8"/>
+        </g>
+        <path d="M-22 17Q-27 75 -16 94M23 18L25 35" fill="none" stroke="#fff" stroke-width="6" opacity=".78"/>
+        <path d="M26 72Q24 89 14 98" fill="none" stroke="#ffe776" stroke-width="3"/>
+        <ellipse rx="34" ry="7.7" fill="#d9fbff" fill-opacity=".42" stroke="url(#cheers-gold)" stroke-width="4"/>
+        <path d="M-32 1Q-17 13 16 6" fill="none" stroke="#fff" stroke-width="2"/>
+        <use href="#cheers-star" x="-31" y="37" fill="#fff"/>
+      </g>
+    </defs>
+    <g transform="translate(0 -71)">
+      ${[1,-1].map(side=>`<g transform="scale(${side} 1)">
+        <g class="cheers-cup"><use href="#cheers-flute" x="-34"/></g>
+        <g class="cheers-rays" fill="#ffde54">
+          <path d="M7 -24L14 -66L25 -60Z M31 -25L61 -57L68 -47Z M47 -14L86 -29L88 -19Z"/>
+          <use href="#cheers-star" x="94" y="-36" fill="#fff9b0"/>
+          <use href="#cheers-star" x="116" y="42"/>
+          <use href="#cheers-star" transform="translate(142 85) scale(.7)" fill="#fff"/>
+          <circle cx="79" cy="-67" r="4"/><circle cx="113" cy="-11" r="3"/>
+        </g>
+      </g>`).join('')}
+      <use class="cheers-flash" href="#cheers-star" fill="#fffceb"/>
+    </g>
+  </svg>`;
+  function clink(layer){
+    layer.innerHTML=toastArt;
+    const bell=setTimeout(()=>sound('ding'),reducedMotion()?0:670);
+    return()=>clearTimeout(bell);
+  }
+  // Compact versions for the picker and the badge by the player who sent the effect.
+  function specialIcon(id){
+    if(id==='e04')return `<svg viewBox="0 0 40 36">
+      ${[1,-1].map(s=>`<g transform="translate(20 8) scale(${s} 1) rotate(23)" stroke="#fff" stroke-width="1.6" stroke-linecap="round">
+        <path d="M-10 0H0Q1 16 -5 16Q-11 16 -10 0Z" fill="#b0e1f2"/>
+        <path d="M-9 7L-1 4Q0 14 -5 15Q-9 15 -9 7" fill="#ffbd27" stroke="none"/>
+        <path d="M-5 16V24M-9 24H-1M-7 4V10"/>
+        <path d="M2 -4L3 -7M6 -2L9 -4" stroke="#ffe576"/>
+      </g>`).join('')}</svg>`;
+    if(id==='e03')return `<svg viewBox="0 0 40 36" stroke-linecap="round">
+      ${[[14,14,'#ff8eb2'],[29,21,'#ffc450']].map(([x,y,c],k)=>`<g transform="translate(${x} ${y}) scale(${k ? .8 : 1})">
+        ${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30})" d="M0 5V10M0 13V13.25" stroke-width="2" stroke="${i%2?c:'#fff2a6'}"/>`).join('')}
+        <circle r="2" fill="white"/></g>`).join('')}
+      <path d="M14 19Q12 24 18 34M29 24Q29 29 23 34" stroke="#ffd880" stroke-width="1.8" fill="none"/>
+    </svg>`;
+    return '';
+  }
   // a bubble beside the sender's plate: the emoji with its effect, or the phrase (read aloud)
   function popBubble(local,e){
     if(!plateOf(local))return false;
     document.querySelector(`.emote-bubble[data-seat="${local}"]`)?.remove();
     const bubble=document.createElement('div');
     bubble.className=`emote-bubble kind-${e.kind} ${e.id}`;bubble.dataset.seat=String(local);
-    bubble.textContent=e.text;bubble.title=e.label;
+    const icon=specialIcon(e.id);
+    if(icon&&!reducedMotion())bubble.innerHTML=icon;
+    else bubble.textContent=e.text;
+    bubble.title=e.label;
     document.body.append(bubble);
     place(bubble,local);
     clearTimeout(timers.get(local));
     timers.set(local,setTimeout(()=>bubble.remove(),SHOW_MS));
     announce(`${seatName(local)}：${e.label}`);
     if(e.kind==='phrase'){sound('pop');speak(e.text,local)}
+    else if(icon)celebrateEmote(local,e.id);
     else{const r=bubble.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,e.id);sound(e.id==='e02'?'sob':'whoosh')}
     return true;
   }
@@ -316,7 +501,9 @@ const Emotes=(()=>{
       b.setAttribute('aria-label',e.kind==='phrase'?e.text:b.title);
       if(e.kind==='phrase')b.textContent=e.text;
       else{
-        const icon=document.createElement('span');icon.className='emote-icon';icon.textContent=e.text;
+        const icon=document.createElement('span');icon.className='emote-icon';
+        const art=specialIcon(e.id);
+        if(art)icon.innerHTML=art;else icon.textContent=e.text;
         const label=document.createElement('span');label.className='emote-label';label.textContent=e.label;
         b.append(icon,label);
       }
@@ -329,6 +516,7 @@ const Emotes=(()=>{
       muted=mute.checked;
       try{localStorage.setItem(MUTE_KEY,String(muted))}catch(_){}
       if(muted){
+        for(const show of shows.values())if(show.local!==ownSender())show.stop();
         for(const n of document.querySelectorAll('.emote-bubble, .emote-gift'))if(Number(n.dataset.seat??n.dataset.from)!==ownSender())n.remove();
         try{window.speechSynthesis?.cancel()}catch(_){}
       }

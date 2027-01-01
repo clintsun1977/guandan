@@ -87,7 +87,7 @@ function watchRoom(code){
 function specOnData(d){
   if(!d)return;
   NET.hostSeen=Date.now();
-  if(d.t==='update-pending'||d.t==='update-reload'){AppUpdates.receive(d);return}
+  if(typeof d.t==='string'&&d.t.startsWith('update-')){AppUpdates.receive(d);return}
   if(d.t==='emote'){if(d.sid!=null)Emotes.guestSpecEmote(d.sid,d.id,d.to);else Emotes.guestEmote(d.seat,d.id,d.to);return}
   if(d.t==='specs'){NET.specList=d.list||[];NET.swapInfo=d.swap||null;renderSpecBar();return}
   if(d.t==='toPlayer'){autoGo({act:'join',code:NET.specCode,dir:d.dir});return}
@@ -115,11 +115,8 @@ function enterSpec(d){
   if(d.rules)Object.assign(RULES,d.rules);
   NET.mode='guest';NET.hostDir=d.hostDir;NET.off=0;NET.watching=false;NET.gone=false;NET.sid=d.sid;NET.mics=d.mics||{};NET.pn=[0,1,2,3].map(a=>d.humans.includes(a)&&d.names&&d.names[a]?d.names[a]:'电脑');
   enterTest(true);
-  resetGame();
-  Object.assign(G,loadSnap(d.snap,0),{tok:G.tok+1,myOrder:[],fixed:[],rest:[],fresh:[],pw:[],busy:false,stepWait:null});
+  restoreSnap(d.snap);
   setHumans(d.humans.map(toLocal));
-  NET.inbox=[];NET.pending=false;sel=new Set();
-  hideOverlay();pileRebuild();
   $('#quitBtn').textContent='退出观战';
   $('#wantBtn').hidden=false;
   if(G.phase==='tribPick'){G.clock=null;tribWait()}
@@ -144,7 +141,7 @@ function autoGo(o){try{sessionStorage.setItem('guandan-auto',JSON.stringify({...
 function guestOnData(d){
   if(!d)return;
   NET.hostSeen=Date.now();
-  if(d.t==='update-pending'||d.t==='update-reload'){AppUpdates.receive(d);return}
+  if(typeof d.t==='string'&&d.t.startsWith('update-')){AppUpdates.receive(d);return}
   if(d.t==='specs'){NET.specList=d.list||[];NET.swapInfo=d.swap||null;renderSpecBar();return}
   if(d.t==='toSpec'){autoGo({act:'watch',code:NET.lastCode});return}
   if(d.t==='ping'){NET.hostConn&&NET.hostConn.open&&NET.hostConn.send({t:'pong'});return}
@@ -194,11 +191,8 @@ function resumeGame(d){
   if(d.rules)Object.assign(RULES,d.rules);
   NET.resumeSent=false;NET.resumeMode=false;NET.gone=false;NET.resumeAt=Date.now();
   enterOnline('guest',d.hostDir,d.names);
-  resetGame();
-  Object.assign(G,loadSnap(d.snap,NET.off),{tok:G.tok+1,myOrder:[],fixed:[],rest:[],fresh:[],pw:[],busy:false,stepWait:null});
+  restoreSnap(d.snap);
   setHumans(d.humans.map(toLocal),d.names);
-  NET.inbox=[];NET.pending=false;sel=new Set();
-  hideOverlay();pileRebuild();
   if(G.phase==='tribPick'){G.clock=null;tribWait()}
   else if(G.phase==='return')retWait();
   else if(G.phase==='play')startTurn();
@@ -208,7 +202,8 @@ function resumeGame(d){
 }
 // lost: the line broke (the host may still be there, so the table can be rejoined); otherwise the host said goodbye
 function hostGone(lost){
-  if(NET.gone)return;
+  if(NET.gone||AppUpdates.reloading())return;
+  AppUpdates.disconnect(NET.hostConn);
   if(SPEC){specGone(lost);return}
   if(NET.watching){
     // still waiting in the lobby: back to asking for a room number

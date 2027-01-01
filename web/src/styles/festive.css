@@ -13,24 +13,58 @@ html.phone body:not(.test) #seat3 .stat,
 html.phone body:not(.test) #seat1 .stat{bottom:calc(100% + 24px)}
 html:not(.phone) body:not(.test) #mebar .meinfo .vc{bottom:calc(100% + 22px)}
 .brand[role="button"]{cursor:pointer;user-select:none}
-.app-update-note{position:fixed;z-index:110;bottom:24px;left:50%;translate:-50% 0;
+.app-update-note{position:fixed;z-index:110;top:22%;left:50%;translate:-50% 0;pointer-events:none;
   width:max-content;max-width:calc(100vw - 24px);padding:12px 18px;border-radius:12px;
   background:var(--felt-deep);border:1px solid var(--gold);color:var(--ink);font-size:16px;text-align:center}
 .brand[role="button"]:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:4px}
 .ny-greeting{position:fixed;z-index:94;top:20%;left:50%;translate:-50% 0;pointer-events:none;
-  max-width:calc(100vw - 28px);white-space:nowrap;padding:10px 18px;border-radius:18px;
-  border:1px solid #e8c87880;background:#143b30ed;color:#ffe5a0;font-size:clamp(20px,4.5vw,28px);font-weight:800;
-  box-shadow:0 8px 30px #0003,0 0 24px #e8c87820;animation:ny-greeting 2.8s ease both}
-.ny-star{position:fixed;z-index:95;pointer-events:none;color:#ffe196;font-size:19px;line-height:1;
-  text-shadow:0 0 9px #ffc552;animation:ny-star 1.25s var(--delay,0ms) ease-out both}
-.ny-victory-year{color:#ffe5a0;font-weight:900;font-size:clamp(28px,6vw,58px);letter-spacing:.2em;padding-left:.2em;
-  text-shadow:0 0 18px #ffce65,0 2px 6px #0008;animation:ny-year 2.4s ease both}
-body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{animation:ny-hat .8s ease-in-out}
-@keyframes ny-greeting{0%{opacity:0;transform:translateY(8px)}12%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px)}}
-@keyframes ny-star{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}16%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(110deg)}}
-@keyframes ny-year{0%{opacity:0;scale:.7}20%,80%{opacity:1;scale:1}100%{opacity:.85;scale:1}}
-@keyframes ny-hat{0%,100%{rotate:12deg}25%{rotate:-12deg}55%{rotate:24deg}80%{rotate:3deg}}
+  max-width:calc(100vw - 28px);white-space:nowrap;padding:12px 30px;border-radius:999px;
+  border:2px solid #ffda80;background:linear-gradient(165deg,#da423a,#a01a28 55%,#751420);
+  color:#fff1bc;font-size:clamp(20px,4.5vw,28px);font-weight:850;letter-spacing:.04em;text-shadow:0 2px 2px #771016;
+  box-shadow:inset 0 0 0 3px #891a23,inset 0 0 0 4px #ffdf846b,0 6px 18px #0f170b55,0 0 30px #ffc53a47;
+  animation:ny-greeting 2.8s ease both}
+.ny-greeting::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(108deg,transparent 40%,#ffe69044 46%,#fffcd5a8 50%,transparent 55%) 110% 0/260% 100% no-repeat;
+  animation:ny-shine 1.05s .32s ease-out both}
+.ny-star{position:absolute;pointer-events:none;width:17px;height:17px;translate:-50% -50%;z-index:95;
+  filter:drop-shadow(0 0 4px #ffbe2b);animation:ny-star 1.35s var(--delay) ease-out both}
+.ny-star::before,.ny-star::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(#fffcca,#ffda50 62%,#ff9626);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.ny-star::after{inset:28%;background:#fffdeb;rotate:45deg}
+.ny-star[data-drop]{position:fixed;width:22px;height:22px;animation-name:ny-fall;animation-timing-function:ease-in}
+.ny-star[data-drop]::before{clip-path:polygon(50% 0,64% 32%,100% 37%,74% 63%,81% 100%,50% 83%,19% 100%,26% 63%,0 37%,36% 32%);
+  animation:ny-spin 1.35s var(--delay) ease-out both}
+.ny-star[data-drop]::after{inset:auto 38% 64%;height:32px;border-radius:100%;
+  background:linear-gradient(transparent,#ffdd6580 70%,#fff7be);clip-path:none;
+  transform-origin:center bottom;rotate:calc(var(--dx) / -2px * 1deg);animation:ny-tail 1.35s var(--delay) ease both}
+.ny-victory-year{position:relative;display:flex;gap:.11em;font-size:clamp(32px,6vw,62px);line-height:1.18;font-weight:950;
+  filter:drop-shadow(0 3px 0 #a0621c) drop-shadow(0 0 9px #ffbf49a8)}
+.ny-digit{background:linear-gradient(175deg,#fffcd1 20%,#ffdf74 46%,#ffb12d 52%,#ffe999 85%);
+  background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:1px #fff1a7;
+  animation:ny-digit .66s var(--delay) cubic-bezier(.2,.75,.24,1) both}
+.ny-victory-year::before,.ny-victory-year::after{content:"✦";position:absolute;top:25%;right:110%;font-size:.48em;
+  color:#fff6b4;animation:ny-twinkle 1.65s 1s ease-in-out infinite both}
+.ny-victory-year::after{right:auto;left:110%;animation-delay:1.5s}
+body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{transform-origin:50% 85%;animation:ny-hat 1s ease-in-out}
+@keyframes ny-greeting{0%{opacity:0;transform:translateY(16px) scale(.76)}13%{transform:translateY(-3px) scale(1.06)}
+  21%,79%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-13px) scale(.97)}}
+@keyframes ny-shine{to{background-position:-10% 0}}
+@keyframes ny-star{0%{opacity:0;transform:scale(.1)}23%{opacity:1}56%{opacity:1;transform:translate(calc(var(--dx)*.8),calc(var(--dy)*.8)) scale(1.1) rotate(65deg)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2) rotate(150deg)}}
+@keyframes ny-fall{0%{opacity:0;transform:scale(.35)}20%{opacity:1;transform:translateY(-7px) scale(1.1)}
+  68%{transform:translate(var(--dx),var(--dy)) scale(.95);animation-timing-function:ease-out}
+  82%{opacity:1;transform:translate(var(--dx),calc(var(--dy) - 14px)) scale(.95)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}}
+@keyframes ny-spin{from{rotate:-90deg}to{rotate:216deg}}
+@keyframes ny-tail{0%,28%,70%,100%{opacity:0;scale:1 0}55%{opacity:1;scale:1 1}}
+@keyframes ny-digit{0%{opacity:0;transform:translateY(.5em) scale(.3) rotate(-14deg)}
+  44%{opacity:1;transform:translateY(-.12em) scale(1.18);filter:brightness(1.6)}
+  100%{opacity:1;transform:none;filter:brightness(1)}}
+@keyframes ny-twinkle{0%,100%{scale:.35;opacity:.15}50%{scale:1.1;opacity:1;rotate:90deg}}
+@keyframes ny-hat{0%,100%{rotate:12deg;translate:0 0}22%{rotate:-18deg;translate:0 -5px;scale:1.22}
+  48%{rotate:30deg;translate:0 1px;scale:.96}70%{rotate:-6deg;translate:0 -3px;scale:1.1}86%{rotate:17deg}}
 @media(prefers-reduced-motion:reduce){
-  body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after,.ny-victory-year{animation:none}
-  .ny-greeting{animation:none}
+  body.ny-hats .seat .who::after,body.ny-hats #mebar .meinfo::after{animation:none;filter:drop-shadow(0 0 6px gold)}
+  .ny-greeting,.ny-greeting::before,.ny-digit,.ny-victory-year::before,.ny-victory-year::after{animation:none}
+  .ny-star{display:none}
 }

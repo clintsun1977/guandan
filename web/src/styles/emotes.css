@@ -80,9 +80,9 @@ body.test:not(.spec) #emoteBtn,
 }
 body.spec #emoteBtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));
   bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:95;width:38px;height:38px;font-size:21px}
-.emote-choice[data-id="e03"]{background:linear-gradient(145deg,#453875,#212a50);border-color:#bfa1ef66}
+.emote-choice[data-id="e03"]{--tile:linear-gradient(145deg,#453875,#212a50);border-color:#bfa1ef66}
 .emote-choice[data-id="g04"]{background:linear-gradient(145deg,#d54a3c,#9e2535);border-color:#ffe09288}
-.emote-choice[data-id="e04"]{background:linear-gradient(145deg,#776039,#3b4939);border-color:#ffe09266}
+.emote-choice[data-id="e04"]{--tile:linear-gradient(145deg,#776039,#3b4939);border-color:#ffe09266}
 html.phone .handtools .emote-fab {
   width: 30px;
   height: 30px;
@@ -568,5 +568,101 @@ html.phone .handtools .emote-fab {
   }
   .emote-blast {
     display: none;
+  }
+}
+
+/* Full-table celebrations sit below bubbles, the picker and the controls for spectator emotes. */
+.emote-show {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  overflow: hidden;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.emote-show.e03 {
+  background: linear-gradient(180deg, #120c2f42, #10071e20 64%, transparent);
+  animation: emote-sky 3.3s both;
+}
+.emote-show canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.emote-show.e04 {
+  z-index: 93;
+}
+.emote-show.e04 > svg {
+  width: min(408px, 76vw, 53vh);
+  overflow: visible;
+  filter: drop-shadow(0 6px 7px #0a102d66);
+  background: radial-gradient(ellipse, #ffb4325c, #ffb4321f 44%, transparent 68%);
+  animation: cheers-light 2.1s both;
+}
+.cheers-cup {
+  transform: rotate(21deg);
+  animation: cheers-clink 2.1s both;
+}
+.cheers-rays {
+  stroke: #f29422;
+  stroke-width: 1.5;
+  animation: cheers-rays 2.1s both;
+}
+.cheers-flash {
+  filter: drop-shadow(0 0 6px #ffcd31);
+  animation: cheers-flash 2.1s both;
+}
+.cheers-bubbles {
+  animation: cheers-fizz .93s ease-out infinite;
+}
+@keyframes emote-sky {
+  0%, 100% {opacity: 0}
+  12%, 85% {opacity: 1}
+}
+@keyframes cheers-light {
+  0%, 100% {opacity: 0}
+  12%, 84% {opacity: 1}
+}
+@keyframes cheers-clink {
+  0% {transform: translate(-225px, 94px) rotate(-23deg) scale(.56)}
+  22% {transform: translate(-36px, 6px) rotate(9deg)}
+  32% {transform: translate(0, 0) rotate(21deg)}
+  42% {transform: translate(-20px, 3px) rotate(12deg)}
+  55% {transform: translate(-3px, 0) rotate(20deg)}
+  75% {transform: translate(-4px, 6px) rotate(18deg)}
+  100% {transform: translate(-180px, 110px) rotate(-6deg) scale(.55)}
+}
+@keyframes cheers-rays {
+  0%, 31%, 84%, 100% {opacity: 0; transform: scale(.36)}
+  39% {opacity: 1; transform: scale(1.09)}
+  52%, 68% {opacity: 1; transform: scale(1)}
+}
+@keyframes cheers-flash {
+  0%, 30%, 67%, 100% {opacity: 0; transform: scale(0)}
+  35% {opacity: 1; transform: scale(3.6)}
+  49% {opacity: 1; transform: scale(1)}
+}
+@keyframes cheers-fizz {
+  0%, 100% {opacity: 0}
+  30%, 72% {opacity: 1}
+  to {transform: translateY(-11px)}
+}
+.emote-icon svg,
+.emote-bubble svg {
+  display: block;
+  width: 37px;
+  height: 34px;
+}
+.emote-bubble.e03,
+.emote-bubble.e04 {
+  background: linear-gradient(150deg, #433574, #161d44);
+  border: 1px solid #ffe490aa;
+}
+@media (prefers-reduced-motion: reduce) {
+  .emote-show.e03,
+  .emote-show.e04 > svg,
+  .cheers-cup, .cheers-rays, .cheers-flash, .cheers-bubbles {
+    animation: none;
   }
 }

@@ -9,7 +9,8 @@ const startBrowser=require('./browser-session.cjs');
         window.fakeNow=1000000;Date.now=()=>fakeNow;
         myNick=${JSON.stringify(mode==='host'?'房主':sid?'观众甲':'玩家乙')};myDir='S';CO.hidden=true;
         $('#lobby').hidden=true;resetGame();
-        Object.assign(G,{hands:[0,1,2,3].map(p=>makeDeck().slice(p*27,(p+1)*27)),phase:'prep',log:[],seen:[],
+        // Keep the half-second snapshot timer from admitting the pending spectator during this routing test.
+        Object.assign(G,{hands:[0,1,2,3].map(p=>makeDeck().slice(p*27,(p+1)*27)),phase:'prep',busy:true,log:[],seen:[],
           returns:[],trib:[],ready:[],trickPlays:[],heapN:0,pw:[],fresh:[],rest:[],myOrder:[],fixed:[],last:[null,null,null,null]});
         NET.mode=${JSON.stringify(mode)};NET.off=${sid?0:mode==='guest'?1:0};NET.started=true;NET.hostDir='S';
         NET.pn=['房主','玩家乙','电脑甲','电脑乙'];NET.humans=new Set([0,1]);

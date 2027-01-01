@@ -58,10 +58,11 @@ function hostListen(peer){
 function broadcast(msg){
   for(const v of NET.conns.values())if(v.conn.open)v.conn.send(msg);
   // spectators get the moves (once they have been sent the table) and the goodbye
-  if(['evt','bye','mics','vpeers','vmuted','specs','emote','update-pending','update-reload'].includes(msg.t))for(const v of NET.specs.values())if(v.conn.open&&(v.ready||msg.t==='bye'))v.conn.send(msg);
+  if(['evt','bye','mics','vpeers','vmuted','specs','emote'].includes(msg.t))for(const v of NET.specs.values())if(v.conn.open&&(v.ready||msg.t==='bye'))v.conn.send(msg);
 }
 function broadcastLobby(){for(const v of NET.conns.values())if(v.conn.open)v.conn.send({t:'lobby',seats:NET.lobby,you:v.dir,rules:RULES,ver:VERSION})}
 function hostOnData(conn,d){
+  if(d&&d.t==='update-ready'){AppUpdates.reply(conn,d);return}
   const sp=NET.specs.get(conn.peer);
   if(sp&&sp.conn===conn){
     sp.seen=Date.now();
@@ -101,11 +102,14 @@ function hostOnData(conn,d){
 const SPEC_MAX=6;
 function hostWatch(conn,info,d){
   NET.conns.delete(conn.peer);
+  const returning=NET.returnSpecs?.get(d.ticket);
   // (a spectator on another version of the page is let in too: a new version is often put up while a game is on, and
   // watching only shows the host's table; players, who make moves, must still have the host's version)
-  if(NET.specs.size>=SPEC_MAX){if(conn.open)conn.send({t:'specfull'});return}
+  if(!returning&&NET.specs.size+(NET.returnSpecs?.size||0)>=SPEC_MAX){if(conn.open)conn.send({t:'specfull'});return}
   const name=String(d.name||'').replace(/[<>&"']/g,'').slice(0,8)||'观众';
-  NET.specs.set(conn.peer,{conn,name,seen:Date.now(),ready:false,sid:NET.specSeq=(NET.specSeq||9)+1,muted:false});
+  if(returning)NET.returnSpecs.delete(d.ticket);
+  const sid=returning?.sid??(NET.specSeq=(NET.specSeq||9)+1);
+  NET.specs.set(conn.peer,{conn,name,seen:Date.now(),ready:false,sid,muted:!!returning?.muted,want:!!returning?.want});
   const n=NET.specs.size,say=`${name} 来观战（现在 ${n} 人观战）`;
   if(NET.started)setMsg(say);else lobbyStatus(say);
   if(conn.open)conn.send({t:'wait',started:!!NET.started,ver:VERSION});
