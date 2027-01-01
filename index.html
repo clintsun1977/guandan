@@ -562,13 +562,6 @@ html.phone body:not(.test) .score .tn{display:none}
 html.phone body:not(.test) .score>span{border-color:var(--team);min-width:2.4em}
 html.phone body:not(.test) .score>span b,html.phone body:not(.test) .score>span.playing b{margin-left:0}
 html.phone body:not(.test) .score{flex-direction:row!important;gap:6px}
-#rotateTip{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  background:var(--felt-deep);color:var(--ink);text-align:center}
-#rotateTip[hidden]{display:none}
-#rotateTip b{font-size:56px;line-height:1;animation:turnUp 1.6s ease-in-out infinite}
-#rotateTip p{margin:0;font-size:22px;font-weight:700;color:var(--gold)}
-#rotateTip small{font-size:14px;color:var(--muted)}
-@keyframes turnUp{0%,30%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
 #tribBox{position:fixed;z-index:30;transform:translateX(-50%);pointer-events:none;padding:8px 18px;border-radius:12px;text-align:center;
   background:rgba(19,54,41,.92);border:1.5px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #tribBox[hidden]{display:none}
@@ -671,6 +664,15 @@ body.test .overlay.dock .panel .btn:not(.round){font-size:12px;padding:3px 10px;
 .places .ours{border-color:var(--gold)}
 .places .ours small{color:var(--gold)}
 .panel .btns{justify-content:flex-end}
+#privacyLobby{font:14px var(--font-ui);margin-left:8px;letter-spacing:normal;color:var(--gold);padding:4px 8px}
+#privacyDialog{width:min(470px,94vw);max-height:88dvh;overflow:auto;padding:20px;border-radius:16px;
+  color:var(--ink);background:var(--felt-deep);border:1px solid var(--line-strong);font:16px/1.5 var(--font-ui)}
+#privacyDialog::backdrop{background:var(--scrim)}
+#privacyDialog h2{font-size:22px;color:var(--gold);margin:0}
+#privacyDialog p{margin:12px 0}
+#privacyDialog a,#privacyDialog strong{color:var(--gold)}
+#privacyDialog .privacy-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+#privacyDialog .btn{font-size:16px;padding:10px 14px}
 /* 规则: a rules book over the table. Section tabs written top to bottom down the left, tabs across the top, every rule a card with
    a title bar and the table's own card faces as examples; on a phone the sections go across the top and the cards get smaller */
 .panel[data-kind="rules"]{width:min(1040px,100%);height:min(740px,100%);max-height:100%;padding:0;gap:0;overflow:hidden;
@@ -875,6 +877,9 @@ body.test .overlay.dock .panel .btn:not(.round){font-size:12px;padding:3px 10px;
   .mode-btn{grid-row:2;padding:7px 2px}
   .mode-btn[data-mode="solo"]{grid-column:2}.mode-btn[data-mode="host"]{grid-column:3}.mode-btn[data-mode="join"]{grid-column:4}
 }
+.lobby-photo{position:relative}
+.lobby-photo .photo-credit{position:absolute;right:12px;bottom:6px;font:italic 500 clamp(11px,1.45vw,15px)/1.3 var(--font-ui);
+  color:rgba(16,37,47,.55);text-shadow:0 1px 2px rgba(255,255,255,.58);pointer-events:none;user-select:none}
 @media (max-height:560px){.lobby-photo{max-height:16vh}}
 .lobby-brand .lobby-by{margin:2px 0 0}
 .lobby-test.link{background:rgba(17,50,38,.82);color:var(--gold);border:1px solid rgba(221,176,80,.45);border-radius:999px;padding:3px 12px;text-decoration:none}
@@ -2682,6 +2687,98 @@ body.test :is(.seat .who,#mebar .meinfo)[data-holiday] {
     var(--candy) center top/100% 4px no-repeat,
     var(--candy) center bottom/100% 4px no-repeat;
 }
+/* Pin the playing surface to the visible viewport. Menus, dialogs and records
+   keep their own scrolling. The hand uses pointer events for card selection. */
+html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0}
+#app{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+@media(min-width:700px){.bar{top:max(8px,env(safe-area-inset-top))}}
+#lobby{height:100%;height:100dvh;bottom:auto;overflow:hidden;overflow:clip;overscroll-behavior:none;
+  padding-block:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);justify-items:center}
+#lobby .lobby-testbox{position:static;order:-1;align-self:flex-end;flex-flow:row wrap;align-items:center;justify-content:flex-end;
+  width:100%;gap:4px 8px;flex:none;margin-bottom:6px}
+.lobby-testbox .lobby-join{min-width:0;max-width:100%}
+.lobby-testbox .lobby-nick{min-width:0;flex:auto;font-size:18px}
+.lobby-testbox .lobby-join .btn{font-size:16px;padding:4px 12px;white-space:nowrap}
+#lobby .lobby-box{grid-row:2;margin:0;transform:scale(var(--lobby-scale,1))}
+.lobby-box .lobby-photo{height:var(--photo-height,auto)}
+.lobby-status:empty{display:none}
+.lobby-right .rule-note:not(:empty){position:static}
+.lobby-table .seat-btn{min-width:0}
+.lobby-table .seat-btn span{min-width:0;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:600px){
+  #lobby{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+  .lobby-box{max-width:450px;gap:5px}
+  .lobby-title{font-size:clamp(36px,6dvh,58px)}
+  .lobby-brand .lobby-by{margin:0}
+  .lobby-name,.lobby-modes,.lobby-table,.lobby-pad{gap:4px}
+  .lobby-nick,.mode-btn,.lobby-go,.pad-btn{padding:4px 6px;font-size:18px}
+  .lobby-rules{gap:4px;padding:5px}
+  .lobby-rules .rule-row{grid-template-columns:minmax(92px,31%);gap:4px}
+  .lobby-rules .rule-k,.lobby-label{font-size:clamp(13px,4vw,16px);white-space:normal}
+  .lobby-rules .rule-btn{padding:4px 1px;font-size:clamp(13px,4vw,16px);white-space:nowrap}
+  .lobby-table .seat-btn{padding:3px 2px;gap:3px;min-height:36px;align-items:center}
+  .lobby-table .seat-btn b{font-size:18px}
+  .lobby-table .seat-btn span{font-size:14px;line-height:1.1}
+  .lobby-felt{padding:1px}
+  .level-btn{padding:3px 4px;font-size:15px}
+  .lobby-status,.lobby-status.hot,.rule-note{font-size:14px}
+  .lobby-room b{font-size:24px}
+}
+@media(min-width:601px) and (max-width:715px),(min-width:601px) and (max-height:620px){
+  .lobby-box{padding:10px 14px}
+  .lobby-main{column-gap:14px}
+  .lobby-left,.lobby-right{gap:5px}
+  .lobby-brand .lobby-title{font-size:50px}
+  .lobby-left>.lobby-table{max-width:min(300px,48dvh);min-width:min(230px,100%)}
+  .lobby-right .rule-row,.lobby-right>.lobby-name,.lobby-right .lobby-moderow{grid-template-columns:96px minmax(0,1fr);gap:4px;min-height:30px}
+  .lobby-right .rule-row{grid-template-columns:96px}
+  .lobby-right .rule-k,.lobby-right .lobby-label{font-size:14px}
+  .lobby-right .rule-btn,.lobby-right .mode-btn,.lobby-right .lobby-name .lobby-nick,.pad-btn,.lobby-nick{font-size:16px;padding:4px 2px}
+  .lobby-right .lobby-modes,.lobby-pad{gap:4px}
+  .lobby-table .seat-btn b{font-size:20px}
+  .lobby-table .seat-btn span{font-size:14px}
+}
+@media(min-width:501px) and (max-height:500px){
+  #lobby{padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom))}
+  #lobby .lobby-testbox{margin-bottom:3px}
+  .lobby-test.link{font-size:13px;padding:2px 10px}
+  .lobby-box{width:min(800px,100%);max-width:none;padding:5px 10px;gap:4px}
+  .lobby-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:10px}
+  .lobby-left,.lobby-right{display:flex;flex-direction:column;justify-content:space-between;gap:3px}
+  .lobby-left{align-items:center}
+  .lobby-brand .lobby-title{font-size:32px}
+  .lobby-left .lobby-by{margin:0;font-size:12px}
+  #privacyLobby{padding:2px 4px;font-size:12px}
+  .lobby-left>.lobby-table{width:100%;max-width:265px;min-width:0;gap:4px;aspect-ratio:auto;flex:auto;grid-template-rows:repeat(3,minmax(0,1fr))}
+  .lobby-left>.lobby-go,.lobby-left>.lobby-table,.lobby-left>.lobby-brand,.lobby-right>*{order:0}
+  .lobby-left>.lobby-ver{display:none}
+  .lobby-left>.lobby-go{margin-top:0;line-height:1.1;padding:4px 10px;font-size:16px}
+  .lobby-table .seat-btn{min-height:0;align-self:stretch;gap:2px;padding:1px;align-items:center;flex-direction:column}
+  .lobby-table .seat-btn b{font-size:16px;line-height:1}
+  .lobby-table .seat-btn span{font-size:12px;line-height:1.1}
+  .lobby-felt{padding:1px}
+  .level-btn{font-size:14px;padding:2px 3px}
+  .lobby-right>.lobby-rules{display:contents}
+  .lobby-right .rule-row,.lobby-right>.lobby-name,.lobby-right .lobby-moderow{display:grid;gap:3px;min-height:0;grid-template-columns:85px minmax(0,1fr)}
+  .lobby-right .rule-row{grid-template-columns:85px}
+  .lobby-right .lobby-label,.lobby-right .rule-k{display:block;font-size:12px;align-self:center}
+  .lobby-right .lobby-name .lobby-nick,.lobby-nick,.lobby-right .rule-btn,.lobby-right .mode-btn,.pad-btn,.pad-btn[data-k="go"]{font-size:14px;padding:1px;line-height:1.4}
+  .lobby-right .lobby-name .lobby-nick,.lobby-nick{font-size:16px;padding:0}
+  .lobby-right .lobby-pad{grid-template-columns:repeat(6,1fr);gap:3px;width:100%}
+  .lobby-room b{font-size:19px}
+  .lobby-room,.lobby-status,.lobby-status.hot,.rule-note{font-size:13px}
+}
+@media(max-width:600px) and (max-height:740px){
+  .lobby-right .lobby-pad{grid-template-columns:repeat(6,1fr);gap:3px;width:100%}
+  .lobby-pad .pad-btn{padding-inline:1px;font-size:16px}
+  .lobby-rules .rule-btn{padding-block:2px}
+}
+/* A narrow landscape split view still needs a separate action column. If
+   this grid spans the whole hand, the card layout sees no width left. */
+@media(max-width:560px){
+  html.phone.side body:not(.test) #btns{position:absolute;right:0;bottom:40px;width:max-content;z-index:6;margin:0}
+}
 </style>
 </head>
 <body>
@@ -2690,7 +2787,7 @@ body.test :is(.seat .who,#mebar .meinfo)[data-holiday] {
     <span class="brand" role="button" tabindex="0" aria-label="掼蛋">掼蛋</span>
     <span class="score"><span class="ours" id="team0" title=""><span class="tn" id="tn0">我方</span><b id="lv0">2</b><small class="lvx" id="lvx0"></small></span><span id="team1" title=""><span class="tn" id="tn1">对方</span><b id="lv1">2</b><small class="lvx" id="lvx1"></small></span></span>
     <div class="tribinfo" id="tribInfo"></div>
-    <span class="acts"><span class="optwrap"><button class="link" id="optBtn" aria-expanded="false">选项</button><span class="optmenu" id="optMenu" hidden><span class="optinfo" id="roomOpt" hidden>房间号 <b id="roomOptNum"></b></span><span class="optspec" id="specVoice" hidden></span><span class="optinfo" id="collectStatus" hidden></span><button class="link tog" id="sfxBtn" aria-pressed="true">音效</button><button class="link tog" id="speechBtn" aria-pressed="true" title="朗读开局祝福和快捷语，跟随音效总开关">中文朗读</button><button class="link" id="cardBackBtn" title="点一下换牌背：大雁、枫叶、花纹、无（无：一轮打完，牌直接消失，不收牌）">牌背：<span id="backName">大雁</span></button><button class="link tog" id="watchBtn" aria-pressed="false" title="自己打完这一局后，能看到其他人手里的牌">观战</button><button class="link tog" id="confirmBtn" aria-pressed="false" title="选好牌点出牌后，牌先放大，再点确认才出">出牌需确认</button><button class="link tog" id="fsOptBtn" aria-pressed="false" hidden title="让游戏占满整个屏幕，再点一下退出">全屏</button></span></span><button class="link tog" id="micBtn" aria-pressed="false" hidden title="开麦后同桌的人能听到你说话">闭麦</button><button class="link" id="rulesBtn">规则</button><button class="link" id="pauseBtn">暂停</button><button class="link" id="tsBtn">出牌记录</button><button class="link" id="fsBtn">全屏</button><button class="link" id="wantBtn" hidden title="请玩家让出一个位子，下一局你上场">请战</button><button class="link" id="quitBtn">退出</button></span>
+    <span class="acts"><span class="optwrap"><button class="link" id="optBtn" aria-expanded="false">选项</button><span class="optmenu" id="optMenu" hidden><span class="optinfo" id="roomOpt" hidden>房间号 <b id="roomOptNum"></b></span><span class="optspec" id="specVoice" hidden></span><span class="optinfo" id="collectStatus" hidden></span><button class="link" id="privacyOptions">隐私</button><button class="link tog" id="sfxBtn" aria-pressed="true">音效</button><button class="link tog" id="speechBtn" aria-pressed="true" title="朗读开局祝福和快捷语，跟随音效总开关">中文朗读</button><button class="link" id="cardBackBtn" title="点一下换牌背：大雁、枫叶、花纹、无（无：一轮打完，牌直接消失，不收牌）">牌背：<span id="backName">大雁</span></button><button class="link tog" id="watchBtn" aria-pressed="false" title="自己打完这一局后，能看到其他人手里的牌">观战</button><button class="link tog" id="confirmBtn" aria-pressed="false" title="选好牌点出牌后，牌先放大，再点确认才出">出牌需确认</button><button class="link tog" id="fsOptBtn" aria-pressed="false" hidden title="让游戏占满整个屏幕，再点一下退出">全屏</button></span></span><button class="link tog" id="micBtn" aria-pressed="false" hidden title="开麦后同桌的人能听到你说话">闭麦</button><button class="link" id="rulesBtn">规则</button><button class="link" id="pauseBtn">暂停</button><button class="link" id="tsBtn">出牌记录</button><button class="link" id="fsBtn">全屏</button><button class="link" id="wantBtn" hidden title="请玩家让出一个位子，下一局你上场">请战</button><button class="link" id="quitBtn">退出</button></span>
   </header>
 
   <div class="specbar" id="specBar" hidden></div>
@@ -2765,7 +2862,7 @@ body.test :is(.seat .who,#mebar .meinfo)[data-holiday] {
   <div class="lobby-box">
     <div class="lobby-main">
       <div class="lobby-left">
-      <div class="lobby-brand"><h1 class="lobby-title">掼蛋</h1><div class="lobby-by">made by Clint</div></div>
+      <div class="lobby-brand"><h1 class="lobby-title">掼蛋</h1><div class="lobby-by">made by Clint<button class="link" id="privacyLobby">隐私</button></div></div>
     <div class="lobby-table" id="lobbyTable">
       <button class="seat-btn t-red" data-seat="N" style="grid-area:n"><b>北</b><span>空位</span></button>
       <button class="seat-btn t-blue" data-seat="W" style="grid-area:w"><b>西</b><span>空位</span></button>
@@ -2808,7 +2905,7 @@ body.test :is(.seat .who,#mebar .meinfo)[data-holiday] {
     </div>
     <div class="lobby-room" id="roomInfo" hidden><span>房间号</span><b id="roomCodeShow">----</b></div>
     <div class="lobby-status" id="lobbyStatus"></div>
-    <div class="lobby-photo" role="img" aria-label="一只大鹅和一只白头鹰在冰面上对峙"></div>
+    <div class="lobby-photo" role="img" aria-label="一只大鹅和一只白头鹰在冰面上对峙，@Clint"><span class="photo-credit">@Clint</span></div>
   </div>
   <div class="level-pick" id="levelPick" hidden></div>
   <div class="lobby-testbox">
@@ -2825,6 +2922,20 @@ body.test :is(.seat .who,#mebar .meinfo)[data-holiday] {
     <div class="lobby-ver lobby-ver2"></div>
   </div>
 </div>
+
+<dialog id="privacyDialog" aria-labelledby="privacyTitle">
+  <h2 id="privacyTitle">隐私说明</h2>
+  <p><strong>联机对局会自动上传牌谱。</strong>发牌和开打时都至少有两名真人入座的完整小局，由房主在结算后自动发送至 guandanai 的 Cloudflare 服务，用于分析打法、研究和训练电脑玩家。</p>
+  <p>牌谱包含房间号、真人昵称、随机对局和座位编号、时间、规则、手牌、进还贡、出牌和用时、是否显示过出牌评价及名次。不含语音、表情或 IP 地址。未传成功的牌谱会在房主设备暂存，联机时自动补传。</p>
+  <p>同房玩家和观众能看到昵称与牌局，开麦后也能听到你的声音。PeerJS 和 WebRTC 用于建立连接，对方可能获知你的网络地址。请用化名，只把房间号告诉熟人。</p>
+  <p>单人、仅一名真人的房间、训练或仅观战不会上传你的新牌谱。开打后中途退出，房主继续完成本局时仍会上传本局记录。已上传的牌谱未设自动过期时间，可申请删除。</p>
+  <p><a href="https://clintsun1977.github.io/guandan/privacy.html" target="_blank" rel="noopener noreferrer">查看完整隐私政策</a><br>如需咨询或申请删除，请联系 sunlinyi1005@gmail.com。</p>
+  <p id="privacyChoice"></p>
+  <div class="privacy-actions">
+    <button id="privacyCancel" class="btn" autofocus>关闭</button>
+    <button id="privacyAccept" class="btn primary" hidden>同意并联机</button>
+  </div>
+</dialog>
 
 <!-- PeerJS: browser-to-browser connections for playing with friends (room codes) -->
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -6681,13 +6792,6 @@ function symPlates(){
   const cur=new DOMMatrix(getComputedStyle(seat).transform).m42;
   tab.style.setProperty('--mid-drop',(cur+want-c)+'px');
 }
-// a phone is played upright only: turned on its side it asks to be turned back
-const phoneSideways=()=>!TEST&&phoneDevice()&&heldSideways();
-function syncRotateTip(){
-  let t=$('#rotateTip');
-  if(!t){t=document.createElement('div');t.id='rotateTip';t.innerHTML='<b>📱</b><p>请把手机竖过来玩</p><small>手机上只支持竖屏</small>';document.body.appendChild(t)}
-  t.hidden=!phoneSideways();
-}
 // a phone held upright (html.rows) or on its side (html.side)
 const phoneRows=()=>isPhone()&&(phoneDevice()?!heldSideways():innerHeight>innerWidth);
 function syncPhone(){
@@ -6699,10 +6803,9 @@ function syncPhone(){
   else if(TEST&&fb.parentNode!==$('.handtools'))$('.handtools').prepend(fb);
   CR=on?.86:1.4;ROW_STEP=on?.92:.58;
 }
-syncPhone();syncRotateTip();
+syncPhone();
 // turning the phone (or the window changing size) can switch these: the hand and the table are then laid out again
 const phoneSwitch=()=>{
-  syncRotateTip();
   const was=document.documentElement.className;syncPhone();
   if(document.documentElement.className!==was&&G){renderHand();render();pileRebuild()}
 };
@@ -9765,10 +9868,11 @@ $('#restBtn').onclick=()=>{
   if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send({t:'rest'});
   $('#restBtn').hidden=true;
 };
-$('#wantBtn').onclick=()=>{
-  if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send({t:'want'});
+$('#wantBtn').onclick=()=>Privacy.online(()=>{
+  if(!SPEC||!NET.hostConn?.open)return;
+  NET.hostConn.send({t:'want'});
   const b=$('#wantBtn');b.disabled=true;b.textContent='已请战';
-};
+});
 let resizeT=0;
 window.addEventListener('resize',()=>{layoutHand();symPlates();clearTimeout(resizeT);resizeT=setTimeout(()=>{centerRank();placeLastPlay();pileRebuild()},150)});
 // 转屏: an iPad turned from landscape to upright (or back) reports its new size late, in pieces, or at times not by a resize event at
@@ -9817,6 +9921,39 @@ if(location.hash==='#debug'){
 let handW=0;
 if(window.ResizeObserver)new ResizeObserver(()=>{const w=handEl.clientWidth;if(w&&w!==handW){handW=w;layoutHand()}}).observe(handEl);
 
+
+// Reserve space for the spectator/training controls and safe areas. Shorten
+// the illustration first, scaling the lobby only if its controls still do
+// not fit. Leave the table in CSS pixels so pointer selection stays exact.
+(()=>{
+  const lobby=$('#lobby'),box=$('.lobby-box'),photo=$('.lobby-photo'),tools=$('.lobby-testbox');
+  function fit(){
+    if(!lobby.clientHeight||!box.offsetHeight)return;
+    const style=getComputedStyle(lobby);
+    const height=lobby.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-tools.offsetHeight-8;
+    const extra=parseFloat(getComputedStyle(box).rowGap)+parseFloat(getComputedStyle(photo).marginTop);
+    const controls=box.offsetHeight-(photo.hidden?0:photo.offsetHeight+extra);
+    const space=Math.floor(height-controls-extra);
+    photo.hidden=space<64;
+    box.style.setProperty('--photo-height',Math.max(0,space)+'px');
+    box.style.setProperty('--lobby-scale',String(Math.max(0,Math.min(1,height/controls))));
+  }
+  // Shrinking the photo resizes the observed box. Defer writes to the next frame.
+  const observer=new ResizeObserver(()=>requestAnimationFrame(fit));
+  for(const el of [lobby,box,tools])observer.observe(el);
+  function keyboard(){
+    const vv=window.visualViewport;
+    const editing=vv&&vv.scale===1&&lobby.contains(document.activeElement)&&document.activeElement.matches('input')&&vv.height<innerHeight-60;
+    lobby.style.height=editing?vv.height+'px':'';
+    lobby.style.top=editing?vv.offsetTop+'px':'';
+  }
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize',keyboard);
+    visualViewport.addEventListener('scroll',keyboard);
+    lobby.addEventListener('focusin',keyboard);
+    lobby.addEventListener('focusout',()=>requestAnimationFrame(keyboard));
+  }
+})();
 /* ---------- 出牌评价: current guandanai champion, independent of the table's computer ---------- */
 // The current move, last move and Top 5 share the same public snapshot and network scores.
 // A percentage compares this hand's candidates, not the probability of winning.
@@ -10631,6 +10768,51 @@ const Emotes=(()=>{
   });
   return{sendEmote,hostEmote,guestEmote,hostSpecEmote,guestSpecEmote,showEmote,sync,EMOTES};
 })();
+/* Player consent is limited to this page and an immediately resumed table.
+   It isn't a saved preference. Spectating and solo play don't require it. */
+const Privacy=(()=>{
+  const notice='rounds-nick-room-v1',dialog=$('#privacyDialog'),yes=$('#privacyAccept'),no=$('#privacyCancel');
+  let pending=null;
+  function show(request){
+    if(dialog.open)return;
+    pending=request;
+    $('#privacyTitle').textContent=request?'联机前请了解':'隐私说明';
+    $('#privacyChoice').hidden=!request;
+    $('#privacyChoice').textContent=SPEC?'选择「同意并联机」后发送上场请求。也可继续观战。':'选择「同意并联机」即同意上述处理。也可以选择「暂不联机」，继续单人游戏。';
+    yes.hidden=!request;
+    no.textContent=request?'暂不联机':'关闭';
+    $('#optMenu').hidden=true;
+    $('#optBtn').setAttribute('aria-expanded','false');
+    // The native iPad keypad mirrors #joinPad. Keep it behind the notice.
+    $('#joinPad').hidden=true;
+    dialog.showModal();
+    dialog.scrollTop=0;
+  }
+  function allow(){
+    NET.privacyNotice=notice;
+    Outbox.flush();
+  }
+  function close(ok){
+    const request=pending;
+    pending=null;dialog.close();
+    if(!$('#lobby').hidden)renderLobby();
+    if(!request)return;
+    if(ok){allow();request.proceed()}
+    else request.cancel();
+  }
+  const accepted=()=>NET.privacyNotice===notice;
+  function online(proceed,cancel=()=>{},resuming){
+    if(accepted())proceed();
+    else if(resuming===notice){allow();proceed()}
+    else show({proceed,cancel});
+  }
+  yes.onclick=()=>close(true);
+  no.onclick=()=>close(false);
+  dialog.oncancel=e=>{e.preventDefault();close(false)};
+  dialog.onkeydown=e=>e.stopPropagation();
+  $('#privacyLobby').onclick=$('#privacyOptions').onclick=()=>show(null);
+  return{accepted,online};
+})();
 /* ---------- 牌谱上传: the outbox that sends finished rounds to guandanai's collector ---------- */
 // Ported from stevensun1005/guandanai web/src/collection/outbox.mjs and client.js. A finished round is kept in this browser
 // (IndexedDB) until the collector answers stored=true; a failed send is tried again later (after 10 s, 20 s, ... at most an hour),
@@ -10663,6 +10845,7 @@ const Outbox=(()=>{
     el.textContent=n?`牌谱待上传 ${n} 局${storageFailed?' · 本机暂存不可用':''}`:saved?'牌谱已上传':'牌谱自动上传';
   }
   async function add(payload){
+    if(!Privacy.accepted())return;
     const e={id:payload.id,payload,attempts:0,nextAttempt:0};
     memory.set(e.id,e);
     try{await store.put(e)}catch(_){storageFailed=true}
@@ -10670,7 +10853,8 @@ const Outbox=(()=>{
     await flush();
   }
   async function flush(){
-    if(busy)return;
+    // Never drain a previous session’s outbox on startup, in spectator mode or before consent.
+    if(!Privacy.accepted()||TEST||SPEC||busy)return;
     busy=true;
     try{
       try{for(const e of await store.list())if(!memory.has(e.id))memory.set(e.id,e)}catch(_){storageFailed=true}
@@ -10848,9 +11032,14 @@ function boot(data){
 function autoEnter(){
   let o=null;
   try{o=JSON.parse(sessionStorage.getItem('guandan-auto')||'null');sessionStorage.removeItem('guandan-auto')}catch(_){}
-  if(!o||Date.now()-o.t>60000||!/^\d{4}$/.test(o.code||'')||!myNick)return;
+  if(!o||Date.now()-o.t>60000||!/^\d{4}$/.test(o.code||''))return;
+  if(o.nick){$('#nick').value=o.nick;myNick=nickNow()}
+  if(!myNick)return;
   if(o.act==='watch'){$('#specCode').value=o.code;$('#specGo').click()}
-  else if(o.act==='join'){setMode('join');$('#roomCode').value=o.code;$('#joinBtn').click()}
+  else if(o.act==='join'){
+    setMode('join');$('#roomCode').value=o.code;
+    Privacy.online(()=>$('#joinBtn').click(),undefined,o.privacyNotice);
+  }
 }
 /* ---------- the lobby: a nickname, then play alone or with friends ---------- */
 // Solo: pick a seat and the computer takes the other three. Online: one player opens a room and gets a
@@ -10987,6 +11176,7 @@ ruleBtns.forEach(b=>b.addEventListener('click',()=>{
   if(lobbyMode==='host')broadcastLobby();
 }));
 function setMode(m){
+  if(m==='host'&&!Privacy.accepted()){Privacy.online(()=>setMode('host'));return}
   leaveNet();
   loadRules();
   lobbyMode=m;myDir='';NET.lastCode=null;NET.rejoinDir=null;NET.clintTries=0;
@@ -11035,7 +11225,7 @@ function renderLobby(){
   }
   renderRules();
   // the number keypad is for typing the room number: gone once the room is joined
-  $('#joinPad').hidden=lobbyMode!=='join'||!!(NET.hostConn&&NET.hostConn.open);
+  $('#joinPad').hidden=$('#privacyDialog').open||lobbyMode!=='join'||!!(NET.hostConn&&NET.hostConn.open);
   const go=$('#sitBtn');
   go.hidden=lobbyMode==='join';
   // a computer's button says 开始游戏; a phone's keeps its old words
@@ -11098,6 +11288,7 @@ $('#joinBtn').onclick=()=>{
   const code=$('#roomCode').value.replace(/\D/g,'');
   if(!nickNow()){lobbyStatus('先输入昵称');$('#nick').focus();return}
   if(code.length!==4){lobbyStatus('房间号是 4 位数字');return}
+  if(!Privacy.accepted()){Privacy.online(()=>$('#joinBtn').click());return}
   Sound.unlock();
   // pressed once: the button dims and the box stops calling (both come back if the room cannot be reached)
   $('#joinBtn').disabled=true;$('#roomCode').classList.remove('call');
@@ -12303,9 +12494,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='0101-0843';
+const VERSION='0101-1004';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c1977b21ba';
+const APP_HASH='c197779d3c';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';
@@ -12955,7 +13146,7 @@ function specGone(lost){
 }
 function sendSit(d){if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send({t:'sit',dir:d,name:nickNow(),ver:VERSION})}
 // the page starts over as the other kind of person at the same table: it is reloaded with a note to itself (sessionStorage) saying where to go
-function autoGo(o){try{sessionStorage.setItem('guandan-auto',JSON.stringify({...o,t:Date.now()}))}catch(_){}location.reload()}
+function autoGo(o){try{sessionStorage.setItem('guandan-auto',JSON.stringify({...o,t:Date.now(),nick:myNick,privacyNotice:NET.privacyNotice}))}catch(_){}location.reload()}
 function guestOnData(d){
   if(!d)return;
   NET.hostSeen=Date.now();
@@ -13101,7 +13292,7 @@ const TableReturn=(()=>{
   function clear(){try{sessionStorage.removeItem(KEY)}catch(_){}}
   function save(data){
     const match=ML.g===G?{id:ML.id,seats:ML.seats,base:ML.base}:null;
-    sessionStorage.setItem(KEY,JSON.stringify({...data,at:Date.now(),nick:myNick,match}));
+    sessionStorage.setItem(KEY,JSON.stringify({...data,at:Date.now(),nick:myNick,match,privacyNotice:NET.privacyNotice}));
   }
   function prepare(hash){
     if(!DIRS.includes(myDir))throw Error('Seat missing');
@@ -13242,7 +13433,8 @@ const TableReturn=(()=>{
       }
       myNick=o.nick;$('#nick').value=myNick;
       if(o.mode==='solo')restoreTable(o);
-      else connect(o);
+      else if(o.spectator)connect(o);
+      else Privacy.online(()=>connect(o),clear,o.privacyNotice);
       return true;
     }catch(_){clear();return false}
   }

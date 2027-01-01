@@ -1,4 +1,5 @@
 function setMode(m){
+  if(m==='host'&&!Privacy.accepted()){Privacy.online(()=>setMode('host'));return}
   leaveNet();
   loadRules();
   lobbyMode=m;myDir='';NET.lastCode=null;NET.rejoinDir=null;NET.clintTries=0;
@@ -47,7 +48,7 @@ function renderLobby(){
   }
   renderRules();
   // the number keypad is for typing the room number: gone once the room is joined
-  $('#joinPad').hidden=lobbyMode!=='join'||!!(NET.hostConn&&NET.hostConn.open);
+  $('#joinPad').hidden=$('#privacyDialog').open||lobbyMode!=='join'||!!(NET.hostConn&&NET.hostConn.open);
   const go=$('#sitBtn');
   go.hidden=lobbyMode==='join';
   // a computer's button says 开始游戏; a phone's keeps its old words
@@ -110,6 +111,7 @@ $('#joinBtn').onclick=()=>{
   const code=$('#roomCode').value.replace(/\D/g,'');
   if(!nickNow()){lobbyStatus('先输入昵称');$('#nick').focus();return}
   if(code.length!==4){lobbyStatus('房间号是 4 位数字');return}
+  if(!Privacy.accepted()){Privacy.online(()=>$('#joinBtn').click());return}
   Sound.unlock();
   // pressed once: the button dims and the box stops calling (both come back if the room cannot be reached)
   $('#joinBtn').disabled=true;$('#roomCode').classList.remove('call');

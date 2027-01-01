@@ -102,10 +102,18 @@ function localPeers(){
     }
     const [host,north,west,spec,solo]=tabs,room=tabs.slice(0,4);
     await host.evaluate("setMode('host')");
+    assert.equal(await host.evaluate("$('#privacyDialog').open&&!NET.peer"),true);
+    await host.evaluate("$('#privacyCancel').click()");
+    assert.equal(await host.evaluate("!$('#privacyDialog').open&&!NET.peer&&lobbyMode==='solo'"),true);
+    await host.evaluate("setMode('host');$('#privacyAccept').click()");
     await wait(host,'NET.peerOpen');
     const code=await host.evaluate("Object.assign(RULES,{aFail:'once',bot:'danmcai-reason',prepSec:30,playMode:'20+60'});$('.seat-btn[data-seat=E]').click();NET.code");
     for(const [i,tab] of [[1,north],[2,west]]){
       await tab.evaluate("setMode('join');$('#roomCode').value='"+code+"';$('#joinBtn').click()");
+      assert.equal(await tab.evaluate("$('#privacyDialog').open&&$('#joinPad').hidden&&!NET.peer"),true);
+      await tab.evaluate("$('#privacyCancel').click()");
+      assert.equal(await tab.evaluate("!$('#joinPad').hidden&&!NET.peer"),true);
+      await tab.evaluate("$('#joinBtn').click();$('#privacyAccept').click()");
       await wait(tab,'NET.lobby.E && NET.hostConn.open');
       await tab.evaluate("$('.seat-btn[data-seat="+dirs[i]+"]').click()");
       await wait(tab,"myDir==='"+dirs[i]+"'");
@@ -161,6 +169,12 @@ function localPeers(){
       if(i!==3)assert.equal(await tab.evaluate('myDir'),dirs[i]);
     }
     await wait(spec,'VC.info().locked');
+    assert.equal(await spec.evaluate("!Privacy.accepted()&&!$('#privacyDialog').open"),true);
+    await spec.evaluate("$('#wantBtn').click()");
+    assert.equal(await spec.evaluate("$('#privacyDialog').open&&!$('#wantBtn').disabled"),true);
+    await spec.evaluate("$('#privacyCancel').click()");
+    assert.equal(await spec.evaluate("!Privacy.accepted()&&!$('#wantBtn').disabled"),true);
+    for(const tab of [host,north,west])assert.equal(await tab.evaluate('Privacy.accepted()'),true);
     assert.deepEqual(await host.evaluate('[mlMatch().id,ML.seats,ML.base]'),match);
     await host.evaluate("$('#nextBtn').click()");
     await north.evaluate("$('#nextBtn').click()");
@@ -174,6 +188,9 @@ function localPeers(){
     await wait(solo,"APP_HASH==='"+current.hash+"' && G.phase==='over' && $('#panel').dataset.kind==='result'");
     assert.deepEqual(await solo.evaluate("[myNick,myDir,NET.mode,RULES.bot,G.levels,G.result.win,G.round,$('#lobby').hidden]"),
       [names[4],'S','solo','guanzero',[14,12],true,13,true]);
+    await spec.evaluate("$('#wantBtn').click();$('#privacyAccept').click()");
+    await wait(host,"NET.specList[0].want");
+    assert.equal(await spec.evaluate("Privacy.accepted()&&$('#wantBtn').disabled"),true);
     await solo.evaluate("$('#nextBtn').click()");
     await wait(solo,'G.round===1');
     assert.deepEqual(await solo.evaluate('[G.levels,G.prevOut,G.L]'),[[2,2],null,2]);

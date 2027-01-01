@@ -137,7 +137,7 @@ function specGone(lost){
 }
 function sendSit(d){if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send({t:'sit',dir:d,name:nickNow(),ver:VERSION})}
 // the page starts over as the other kind of person at the same table: it is reloaded with a note to itself (sessionStorage) saying where to go
-function autoGo(o){try{sessionStorage.setItem('guandan-auto',JSON.stringify({...o,t:Date.now()}))}catch(_){}location.reload()}
+function autoGo(o){try{sessionStorage.setItem('guandan-auto',JSON.stringify({...o,t:Date.now(),nick:myNick,privacyNotice:NET.privacyNotice}))}catch(_){}location.reload()}
 function guestOnData(d){
   if(!d)return;
   NET.hostSeen=Date.now();

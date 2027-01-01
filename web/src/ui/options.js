@@ -97,7 +97,8 @@ $('#restBtn').onclick=()=>{
   if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send({t:'rest'});
   $('#restBtn').hidden=true;
 };
-$('#wantBtn').onclick=()=>{
-  if(NET.hostConn&&NET.hostConn.open)NET.hostConn.send({t:'want'});
+$('#wantBtn').onclick=()=>Privacy.online(()=>{
+  if(!SPEC||!NET.hostConn?.open)return;
+  NET.hostConn.send({t:'want'});
   const b=$('#wantBtn');b.disabled=true;b.textContent='已请战';
-};
+});

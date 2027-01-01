@@ -145,6 +145,9 @@
   .mode-btn{grid-row:2;padding:7px 2px}
   .mode-btn[data-mode="solo"]{grid-column:2}.mode-btn[data-mode="host"]{grid-column:3}.mode-btn[data-mode="join"]{grid-column:4}
 }
+.lobby-photo{position:relative}
+.lobby-photo .photo-credit{position:absolute;right:12px;bottom:6px;font:italic 500 clamp(11px,1.45vw,15px)/1.3 var(--font-ui);
+  color:rgba(16,37,47,.55);text-shadow:0 1px 2px rgba(255,255,255,.58);pointer-events:none;user-select:none}
 @media (max-height:560px){.lobby-photo{max-height:16vh}}
 .lobby-brand .lobby-by{margin:2px 0 0}
 .lobby-test.link{background:rgba(17,50,38,.82);color:var(--gold);border:1px solid rgba(221,176,80,.45);border-radius:999px;padding:3px 12px;text-decoration:none}

@@ -26,7 +26,12 @@ function boot(data){
 function autoEnter(){
   let o=null;
   try{o=JSON.parse(sessionStorage.getItem('guandan-auto')||'null');sessionStorage.removeItem('guandan-auto')}catch(_){}
-  if(!o||Date.now()-o.t>60000||!/^\d{4}$/.test(o.code||'')||!myNick)return;
+  if(!o||Date.now()-o.t>60000||!/^\d{4}$/.test(o.code||''))return;
+  if(o.nick){$('#nick').value=o.nick;myNick=nickNow()}
+  if(!myNick)return;
   if(o.act==='watch'){$('#specCode').value=o.code;$('#specGo').click()}
-  else if(o.act==='join'){setMode('join');$('#roomCode').value=o.code;$('#joinBtn').click()}
+  else if(o.act==='join'){
+    setMode('join');$('#roomCode').value=o.code;
+    Privacy.online(()=>$('#joinBtn').click(),undefined,o.privacyNotice);
+  }
 }

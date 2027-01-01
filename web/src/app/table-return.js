@@ -6,7 +6,7 @@ const TableReturn=(()=>{
   function clear(){try{sessionStorage.removeItem(KEY)}catch(_){}}
   function save(data){
     const match=ML.g===G?{id:ML.id,seats:ML.seats,base:ML.base}:null;
-    sessionStorage.setItem(KEY,JSON.stringify({...data,at:Date.now(),nick:myNick,match}));
+    sessionStorage.setItem(KEY,JSON.stringify({...data,at:Date.now(),nick:myNick,match,privacyNotice:NET.privacyNotice}));
   }
   function prepare(hash){
     if(!DIRS.includes(myDir))throw Error('Seat missing');
@@ -147,7 +147,8 @@ const TableReturn=(()=>{
       }
       myNick=o.nick;$('#nick').value=myNick;
       if(o.mode==='solo')restoreTable(o);
-      else connect(o);
+      else if(o.spectator)connect(o);
+      else Privacy.online(()=>connect(o),clear,o.privacyNotice);
       return true;
     }catch(_){clear();return false}
   }

@@ -30,6 +30,7 @@ const Outbox=(()=>{
     el.textContent=n?`牌谱待上传 ${n} 局${storageFailed?' · 本机暂存不可用':''}`:saved?'牌谱已上传':'牌谱自动上传';
   }
   async function add(payload){
+    if(!Privacy.accepted())return;
     const e={id:payload.id,payload,attempts:0,nextAttempt:0};
     memory.set(e.id,e);
     try{await store.put(e)}catch(_){storageFailed=true}
@@ -37,7 +38,8 @@ const Outbox=(()=>{
     await flush();
   }
   async function flush(){
-    if(busy)return;
+    // Never drain a previous session’s outbox on startup, in spectator mode or before consent.
+    if(!Privacy.accepted()||TEST||SPEC||busy)return;
     busy=true;
     try{
       try{for(const e of await store.list())if(!memory.has(e.id))memory.set(e.id,e)}catch(_){storageFailed=true}

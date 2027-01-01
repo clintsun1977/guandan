@@ -1,0 +1,92 @@
+/* Pin the playing surface to the visible viewport. Menus, dialogs and records
+   keep their own scrolling. The hand uses pointer events for card selection. */
+html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0}
+#app{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+@media(min-width:700px){.bar{top:max(8px,env(safe-area-inset-top))}}
+#lobby{height:100%;height:100dvh;bottom:auto;overflow:hidden;overflow:clip;overscroll-behavior:none;
+  padding-block:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);justify-items:center}
+#lobby .lobby-testbox{position:static;order:-1;align-self:flex-end;flex-flow:row wrap;align-items:center;justify-content:flex-end;
+  width:100%;gap:4px 8px;flex:none;margin-bottom:6px}
+.lobby-testbox .lobby-join{min-width:0;max-width:100%}
+.lobby-testbox .lobby-nick{min-width:0;flex:auto;font-size:18px}
+.lobby-testbox .lobby-join .btn{font-size:16px;padding:4px 12px;white-space:nowrap}
+#lobby .lobby-box{grid-row:2;margin:0;transform:scale(var(--lobby-scale,1))}
+.lobby-box .lobby-photo{height:var(--photo-height,auto)}
+.lobby-status:empty{display:none}
+.lobby-right .rule-note:not(:empty){position:static}
+.lobby-table .seat-btn{min-width:0}
+.lobby-table .seat-btn span{min-width:0;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:600px){
+  #lobby{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+  .lobby-box{max-width:450px;gap:5px}
+  .lobby-title{font-size:clamp(36px,6dvh,58px)}
+  .lobby-brand .lobby-by{margin:0}
+  .lobby-name,.lobby-modes,.lobby-table,.lobby-pad{gap:4px}
+  .lobby-nick,.mode-btn,.lobby-go,.pad-btn{padding:4px 6px;font-size:18px}
+  .lobby-rules{gap:4px;padding:5px}
+  .lobby-rules .rule-row{grid-template-columns:minmax(92px,31%);gap:4px}
+  .lobby-rules .rule-k,.lobby-label{font-size:clamp(13px,4vw,16px);white-space:normal}
+  .lobby-rules .rule-btn{padding:4px 1px;font-size:clamp(13px,4vw,16px);white-space:nowrap}
+  .lobby-table .seat-btn{padding:3px 2px;gap:3px;min-height:36px;align-items:center}
+  .lobby-table .seat-btn b{font-size:18px}
+  .lobby-table .seat-btn span{font-size:14px;line-height:1.1}
+  .lobby-felt{padding:1px}
+  .level-btn{padding:3px 4px;font-size:15px}
+  .lobby-status,.lobby-status.hot,.rule-note{font-size:14px}
+  .lobby-room b{font-size:24px}
+}
+@media(min-width:601px) and (max-width:715px),(min-width:601px) and (max-height:620px){
+  .lobby-box{padding:10px 14px}
+  .lobby-main{column-gap:14px}
+  .lobby-left,.lobby-right{gap:5px}
+  .lobby-brand .lobby-title{font-size:50px}
+  .lobby-left>.lobby-table{max-width:min(300px,48dvh);min-width:min(230px,100%)}
+  .lobby-right .rule-row,.lobby-right>.lobby-name,.lobby-right .lobby-moderow{grid-template-columns:96px minmax(0,1fr);gap:4px;min-height:30px}
+  .lobby-right .rule-row{grid-template-columns:96px}
+  .lobby-right .rule-k,.lobby-right .lobby-label{font-size:14px}
+  .lobby-right .rule-btn,.lobby-right .mode-btn,.lobby-right .lobby-name .lobby-nick,.pad-btn,.lobby-nick{font-size:16px;padding:4px 2px}
+  .lobby-right .lobby-modes,.lobby-pad{gap:4px}
+  .lobby-table .seat-btn b{font-size:20px}
+  .lobby-table .seat-btn span{font-size:14px}
+}
+@media(min-width:501px) and (max-height:500px){
+  #lobby{padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom))}
+  #lobby .lobby-testbox{margin-bottom:3px}
+  .lobby-test.link{font-size:13px;padding:2px 10px}
+  .lobby-box{width:min(800px,100%);max-width:none;padding:5px 10px;gap:4px}
+  .lobby-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:10px}
+  .lobby-left,.lobby-right{display:flex;flex-direction:column;justify-content:space-between;gap:3px}
+  .lobby-left{align-items:center}
+  .lobby-brand .lobby-title{font-size:32px}
+  .lobby-left .lobby-by{margin:0;font-size:12px}
+  #privacyLobby{padding:2px 4px;font-size:12px}
+  .lobby-left>.lobby-table{width:100%;max-width:265px;min-width:0;gap:4px;aspect-ratio:auto;flex:auto;grid-template-rows:repeat(3,minmax(0,1fr))}
+  .lobby-left>.lobby-go,.lobby-left>.lobby-table,.lobby-left>.lobby-brand,.lobby-right>*{order:0}
+  .lobby-left>.lobby-ver{display:none}
+  .lobby-left>.lobby-go{margin-top:0;line-height:1.1;padding:4px 10px;font-size:16px}
+  .lobby-table .seat-btn{min-height:0;align-self:stretch;gap:2px;padding:1px;align-items:center;flex-direction:column}
+  .lobby-table .seat-btn b{font-size:16px;line-height:1}
+  .lobby-table .seat-btn span{font-size:12px;line-height:1.1}
+  .lobby-felt{padding:1px}
+  .level-btn{font-size:14px;padding:2px 3px}
+  .lobby-right>.lobby-rules{display:contents}
+  .lobby-right .rule-row,.lobby-right>.lobby-name,.lobby-right .lobby-moderow{display:grid;gap:3px;min-height:0;grid-template-columns:85px minmax(0,1fr)}
+  .lobby-right .rule-row{grid-template-columns:85px}
+  .lobby-right .lobby-label,.lobby-right .rule-k{display:block;font-size:12px;align-self:center}
+  .lobby-right .lobby-name .lobby-nick,.lobby-nick,.lobby-right .rule-btn,.lobby-right .mode-btn,.pad-btn,.pad-btn[data-k="go"]{font-size:14px;padding:1px;line-height:1.4}
+  .lobby-right .lobby-name .lobby-nick,.lobby-nick{font-size:16px;padding:0}
+  .lobby-right .lobby-pad{grid-template-columns:repeat(6,1fr);gap:3px;width:100%}
+  .lobby-room b{font-size:19px}
+  .lobby-room,.lobby-status,.lobby-status.hot,.rule-note{font-size:13px}
+}
+@media(max-width:600px) and (max-height:740px){
+  .lobby-right .lobby-pad{grid-template-columns:repeat(6,1fr);gap:3px;width:100%}
+  .lobby-pad .pad-btn{padding-inline:1px;font-size:16px}
+  .lobby-rules .rule-btn{padding-block:2px}
+}
+/* A narrow landscape split view still needs a separate action column. If
+   this grid spans the whole hand, the card layout sees no width left. */
+@media(max-width:560px){
+  html.phone.side body:not(.test) #btns{position:absolute;right:0;bottom:40px;width:max-content;z-index:6;margin:0}
+}

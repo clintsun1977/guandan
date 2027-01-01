@@ -25,13 +25,6 @@ function symPlates(){
   const cur=new DOMMatrix(getComputedStyle(seat).transform).m42;
   tab.style.setProperty('--mid-drop',(cur+want-c)+'px');
 }
-// a phone is played upright only: turned on its side it asks to be turned back
-const phoneSideways=()=>!TEST&&phoneDevice()&&heldSideways();
-function syncRotateTip(){
-  let t=$('#rotateTip');
-  if(!t){t=document.createElement('div');t.id='rotateTip';t.innerHTML='<b>📱</b><p>请把手机竖过来玩</p><small>手机上只支持竖屏</small>';document.body.appendChild(t)}
-  t.hidden=!phoneSideways();
-}
 // a phone held upright (html.rows) or on its side (html.side)
 const phoneRows=()=>isPhone()&&(phoneDevice()?!heldSideways():innerHeight>innerWidth);
 function syncPhone(){
@@ -43,10 +36,9 @@ function syncPhone(){
   else if(TEST&&fb.parentNode!==$('.handtools'))$('.handtools').prepend(fb);
   CR=on?.86:1.4;ROW_STEP=on?.92:.58;
 }
-syncPhone();syncRotateTip();
+syncPhone();
 // turning the phone (or the window changing size) can switch these: the hand and the table are then laid out again
 const phoneSwitch=()=>{
-  syncRotateTip();
   const was=document.documentElement.className;syncPhone();
   if(document.documentElement.className!==was&&G){renderHand();render();pileRebuild()}
 };

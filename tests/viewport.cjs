@@ -1,0 +1,58 @@
+// Run after python3 web/build.py. No network connection or public room.
+const assert=require('node:assert/strict');
+const startBrowser=require('./browser-session.cjs');
+const sizes=[[320,568],[375,667],[390,844],[430,932],[500,280],[560,315],[568,320],[667,375],[844,390],[600,760],[768,1024],[820,1180],[1024,768],[1366,1024],[1280,720],[1920,1080]];
+(async()=>{
+  const browser=await startBrowser();
+  try{
+    const {evaluate,send}=await browser.page();
+    async function resize(width,height){
+      const touch=Math.min(width,height)<=500;
+      await send('Emulation.setTouchEmulationEnabled',{enabled:touch});
+      await send('Emulation.setDeviceMetricsOverride',{width,height,screenWidth:width,screenHeight:height,deviceScaleFactor:1,mobile:touch,
+        screenOrientation:width>height?{angle:90,type:'landscapePrimary'}:{angle:0,type:'portraitPrimary'}});
+      await evaluate('phoneSwitch()');
+    }
+    async function check(label,selector){
+      await evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))');
+      const errors=await evaluate(`(()=>{
+        const errors=[];
+        for(const e of document.querySelectorAll('${selector}')){
+          const r=e.getBoundingClientRect();
+          if(r.width&&r.height&&(r.left< -1||r.right>innerWidth+1||r.top< -1||r.bottom>innerHeight+1))
+            errors.push([e.id||e.className,r.left,r.right,r.top,r.bottom]);
+        }
+        for(const e of [document.scrollingElement,$('#lobby')]){
+          e.scrollTo(99,99);
+          if(e.scrollLeft||e.scrollTop)errors.push(['scroll',e.id,e.scrollLeft,e.scrollTop]);
+        }
+        return errors;
+      })()`);
+      assert.deepEqual(errors,[],label+' must fit without scrolling');
+    }
+    await evaluate("$('#nick').value='玩家昵称测试八字';openRoom=()=>{$('#roomInfo').hidden=false;$('#roomCodeShow').textContent='8888';lobbyStatus('房间已开好，等朋友进来')}");
+    for(const size of sizes){
+      await resize(...size);
+      for(const mode of ['solo','host','join']){
+        await evaluate(`setMode('${mode}');if($('#privacyDialog').open)$('#privacyAccept').click();if(lobbyMode!=='join'){myDir='S';renderLobby()}`);
+        await check(size+' '+mode,'.lobby-box,.seat-btn,.mode-btn,#sitBtn,.lobby-testbox,#nick,#roomInfo,#joinPad,.rule-btn,#privacyLobby,.lobby-status');
+      }
+      await evaluate("$('#privacyLobby').click()");
+      await check(size+' privacy','#privacyDialog');
+      assert(await evaluate("$('#privacyDialog').open&&$('#joinPad').hidden&&$('#privacyAccept').hidden"));
+      await evaluate("$('#privacyCancel').click()");
+      assert(await evaluate("!$('#privacyDialog').open&&!$('#joinPad').hidden"));
+      await evaluate("$('#specBtn').click();$('#testBtn').click()");
+      await check(size+' tools','.lobby-testbox,.lobby-box,#specCode,#testPw');
+      await evaluate("$('#specBtn').click();$('#testBtn').click()");
+    }
+    await evaluate("setMode('solo');myDir='S';renderLobby();$('#sitBtn').click();finishDeal()");
+    assert.equal(await evaluate("G.hands[0].length"),27);
+    for(const size of sizes){
+      await resize(...size);
+      await check(size+' table','#app,.bar .link,.meinfo,#myName,#mebar .link,.seat .who,#hand .card,#btns .btn,#readyBtn');
+    }
+    assert.equal(await evaluate("localStorage.getItem('guandan-lastError')"),null);
+    console.log('Viewport checks passed');
+  }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

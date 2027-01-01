@@ -46,3 +46,36 @@ if(location.hash==='#debug'){
 let handW=0;
 if(window.ResizeObserver)new ResizeObserver(()=>{const w=handEl.clientWidth;if(w&&w!==handW){handW=w;layoutHand()}}).observe(handEl);
 
+
+// Reserve space for the spectator/training controls and safe areas. Shorten
+// the illustration first, scaling the lobby only if its controls still do
+// not fit. Leave the table in CSS pixels so pointer selection stays exact.
+(()=>{
+  const lobby=$('#lobby'),box=$('.lobby-box'),photo=$('.lobby-photo'),tools=$('.lobby-testbox');
+  function fit(){
+    if(!lobby.clientHeight||!box.offsetHeight)return;
+    const style=getComputedStyle(lobby);
+    const height=lobby.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-tools.offsetHeight-8;
+    const extra=parseFloat(getComputedStyle(box).rowGap)+parseFloat(getComputedStyle(photo).marginTop);
+    const controls=box.offsetHeight-(photo.hidden?0:photo.offsetHeight+extra);
+    const space=Math.floor(height-controls-extra);
+    photo.hidden=space<64;
+    box.style.setProperty('--photo-height',Math.max(0,space)+'px');
+    box.style.setProperty('--lobby-scale',String(Math.max(0,Math.min(1,height/controls))));
+  }
+  // Shrinking the photo resizes the observed box. Defer writes to the next frame.
+  const observer=new ResizeObserver(()=>requestAnimationFrame(fit));
+  for(const el of [lobby,box,tools])observer.observe(el);
+  function keyboard(){
+    const vv=window.visualViewport;
+    const editing=vv&&vv.scale===1&&lobby.contains(document.activeElement)&&document.activeElement.matches('input')&&vv.height<innerHeight-60;
+    lobby.style.height=editing?vv.height+'px':'';
+    lobby.style.top=editing?vv.offsetTop+'px':'';
+  }
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize',keyboard);
+    visualViewport.addEventListener('scroll',keyboard);
+    lobby.addEventListener('focusin',keyboard);
+    lobby.addEventListener('focusout',()=>requestAnimationFrame(keyboard));
+  }
+})();
