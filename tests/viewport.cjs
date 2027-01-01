@@ -35,8 +35,8 @@ const sizes=[[320,568],[375,667],[390,844],[430,932],[500,280],[560,315],[568,32
       await resize(...size);
       for(const mode of ['solo','host','join']){
         await evaluate(`setMode('${mode}');if($('#privacyDialog').open)$('#privacyAccept').click();if(lobbyMode!=='join'){myDir='S';renderLobby()}`);
-        assert(await evaluate("(()=>{const b=$('#lobbyMic'),m=b.getBoundingClientRect(),n=$('#nick').getBoundingClientRect();return m.width>0&&n.width>50&&m.left>=n.right-1&&document.elementFromPoint(m.x+m.width/2,m.y+m.height/2)===b})()"),size+' '+mode+' home mic next to nickname');
         await check(size+' '+mode,'.lobby-box,.seat-btn,.mode-btn,#sitBtn,.lobby-testbox,#nick,#roomInfo,#lobbyMic,#joinPad,.rule-btn,#privacyLobby,.lobby-status');
+        assert(await evaluate("(()=>{const b=$('#lobbyMic'),m=b.getBoundingClientRect(),n=$('#nick').getBoundingClientRect();return m.width>0&&n.width>50&&m.left>=n.right-1&&document.elementFromPoint(m.x+m.width/2,m.y+m.height/2)===b})()"),size+' '+mode+' home mic next to nickname');
       }
       await evaluate("$('#privacyLobby').click()");
       await check(size+' privacy','#privacyDialog');
@@ -58,9 +58,11 @@ const sizes=[[320,568],[375,667],[390,844],[430,932],[500,280],[560,315],[568,32
       await check(size+' table','#app,.bar .link,.meinfo,#myName,#mebar .link,.seat .who,#hand .card,#btns .btn,#readyBtn');
       assert(await evaluate("(()=>{const b=$('#micBtn'),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b})()"),size+' mic must be tappable');
       assert(await evaluate(`(()=>{
-        const b=$('#micBtn'),a=$('#optBtn').getBoundingClientRect(),r=b.getBoundingClientRect();
-        return b.textContent==='开麦'&&r.left>=a.right-1&&r.left-a.right<=10&&Math.abs(a.top-r.top)<2;
-      })()`),size+' mic next to options');
+        const b=$('#micBtn'),[o,r,p,q,m]=['optBtn','rulesBtn','pauseBtn','quitBtn','micBtn'].map(id=>$('#'+id).getBoundingClientRect());
+        const aligned=(a,b)=>Math.abs((a.left+a.right-b.left-b.right)/2)<1;
+        return !b.textContent&&b.querySelector('svg')&&b.getAttribute('aria-label')==='开麦'&&
+          Math.abs(o.top-r.top)<1&&Math.abs(p.top-q.top)<1&&aligned(o,p)&&aligned(r,q)&&aligned(q,m)&&m.top-q.bottom>=10;
+      })()`),size+' action grid and microphone gap');
     }
     assert.equal(await evaluate("localStorage.getItem('guandan-lastError')"),null);
     console.log('Viewport checks passed');

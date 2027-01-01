@@ -34,7 +34,7 @@ const startBrowser=require('./browser-session.cjs');
     await evaluate("$('#privacyAccept').click();VC.lobby({0:'host'})");
     assert(await evaluate("requests===0&&!pressed()&&$('#micState').textContent==='已静音'"));
     await evaluate("sit()");
-    assert(await evaluate("requests===0&&!VC.info().on&&$('#lobbyMic').textContent==='开麦'"));
+    assert(await evaluate("requests===0&&!VC.info().on&&$('#lobbyMic').textContent===''&&$('#lobbyMic').querySelector('svg')!==null&&$('#lobbyMic').getAttribute('aria-label')==='开麦'"));
     await evaluate("VC.stop();NET.code='2234';sit()");
     assert(await evaluate("requests===1&&eventsDenied===0&&!VC.info().on"));
     await evaluate("sit();VC.stop();sit()");

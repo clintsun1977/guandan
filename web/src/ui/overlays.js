@@ -65,7 +65,7 @@ function setPaused(on,by){
     const mine=by===0,host=NET.mode==='host';
     // the microphone stays in reach while the game is paused (the header's buttons are under this panel); the room's host can also
     // end somebody else's pause
-    const mic=VC.info().active?'<button class="btn" id="pauseMic"></button>':'';
+    const mic=VC.info().active?`<button class="btn mic-switch" id="pauseMic" aria-label="开麦">${VC.micIcon}</button>`:'';
     showPanel(`<h2>暂停中</h2><p class="muted">${mine?'你暂停了游戏，大家休息一下。':host?`${NAMES[by]}暂停了游戏。你是房主，可以取消暂停；也可以等一等，或者退出游戏。`:`${NAMES[by]}暂停了游戏，只有暂停的人（或房主）能继续。你可以等一等，也可以退出游戏。`}</p>
       <div class="btns">${mic}${mine?'<button class="btn primary" id="resumeBtn">继续游戏</button>':`${host?'<button class="btn primary" id="pauseCancel">取消暂停</button>':''}<button class="btn" id="pauseQuit">退出游戏</button>`}</div>`);
     $('#panel').dataset.kind='pause';
@@ -85,7 +85,7 @@ function setPaused(on,by){
 function syncPauseMic(){
   const b=$('#pauseMic');if(!b)return;
   const i=VC.info();
-  b.textContent=i.locked?'语音已关':'开麦';
+  b.title=i.locked?'语音已关':i.on?'点此静音':'点此开麦';
   b.setAttribute('aria-pressed',i.on);
   b.disabled=!!i.locked;
   b.classList.toggle('primary',!!i.on&&!i.locked);

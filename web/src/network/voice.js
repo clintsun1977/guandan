@@ -5,6 +5,8 @@
 // (NET.mics, host's seat numbers); who is talking is measured on each page from the sound itself.
 const VC=(()=>{
   const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
+  const micIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="mic-live"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke-width="1.4"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/></g><path class="mic-off" d="M9 5a3 3 0 0 1 6 0v6M9 9v2a3 3 0 0 0 4.8 2.4M5 10v1a7 7 0 0 0 11.9 5M19 12.5V10M2.5 2.5l19 19"/><path d="M12 18v4M9 22h6"/></svg>';
+  for(const b of document.querySelectorAll('.mic-switch'))b.innerHTML=micIcon;
   document.querySelectorAll('.vc').forEach(e=>e.innerHTML=SPK);
   let active=false,peers={},ac=null,blank=null,mic=null,on=false,timer=0;
   const lines=new Map(),meters=new Map(),heard=new Map(),talking=new Set(),waiting=[],buf=new Uint8Array(512);
@@ -193,7 +195,7 @@ const VC=(()=>{
     quiet(true);on=false;mic=null;meters.delete(me());Sound.duck(false);audioMode('playback');
     const silent=track();
     for(const ln of lines.values())swap(ln,silent);
-    announce();paint();notice('麦克风已中断，点「开麦」重新连接');
+    announce();paint();notice('麦克风已中断，点麦克风图标重新连接');
   }
   async function toggle(automatic=false){
     if(!active){
@@ -223,7 +225,7 @@ const VC=(()=>{
         if(request!==token)return;
         quiet(true);
         if(!automatic)document.dispatchEvent(new Event('guandan:mic-denied'));
-        notice(automatic?'未开麦，可继续打牌或点「开麦」重试':error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点「开麦」':'麦克风暂不可用，请检查设备后重新连麦');
+        notice(automatic?'未开麦，可继续打牌或点麦克风图标重试':error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点麦克风图标':'麦克风暂不可用，请检查设备后重新连麦');
         return;
       }finally{
         if(request===token)request=null;
@@ -281,5 +283,5 @@ const VC=(()=>{
     for(const ln of lines.values())if(ln.audio&&ln.audio.paused)ln.audio.play().catch(()=>{});
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoJoin()});
-  return {spk:SPK,lobby,start,update,stop,prune,incoming,toggle,wake,paint,setMuted,lock,info:()=>({active,me:me(),peers,lines:[...lines.keys()],muted:[...muted],locked,on})};
+  return {spk:SPK,micIcon,lobby,start,update,stop,prune,incoming,toggle,wake,paint,setMuted,lock,info:()=>({active,me:me(),peers,lines:[...lines.keys()],muted:[...muted],locked,on})};
 })();

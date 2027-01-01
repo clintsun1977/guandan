@@ -29,10 +29,6 @@
 /* while it is open the header rises above the play buttons, which on a short screen reach up beside it */
 .bar:has(.optmenu:not([hidden])){z-index:30}
 #pauseBtn.on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700}
-/* voice (online only): 开麦 lit gold while your microphone is on; beside each person's name a bouncing speaker while
-   they talk, or a grey 闭麦 while their microphone is off */
-:is(#micBtn,#lobbyMic).on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700;opacity:1}
-:is(#micBtn,#lobbyMic).on::before{background:var(--on-gold)}
 .vc{display:none;align-items:center;flex:none}
 .vc.talk{display:inline-flex}
 .vc svg{width:1.05em;height:1.05em;fill:var(--gold);display:none}
@@ -87,17 +83,23 @@ html.phone .tribpop{left:auto;right:0}
 body.spec .seat .who{padding-right:32px}
 body.spec #mebar .meinfo{padding-right:34px}
 
-#lobbyMic{align-self:center;white-space:nowrap;font-size:16px;padding:5px 12px;border-color:var(--gold)}
-@media(max-height:500px){#lobbyMic{font-size:14px;padding:2px 9px}}
-
+/* The four table actions form a grid. Voice sits below the exit key,
+   separated from the two rows so a tap cannot hit both controls. */
+body:not(.test) .bar .acts{display:grid;grid-template-columns:repeat(2,auto)}
+.quitwrap{position:relative;display:grid}
+.mic-switch{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.mic-switch svg{width:58%;height:58%;pointer-events:none}
+.mic-switch[aria-pressed="true"] .mic-off,.mic-switch[aria-pressed="false"] .mic-live{display:none}
+.mic-switch[aria-pressed="true"]{color:var(--on-gold);background:var(--gold);border-color:var(--gold);box-shadow:0 2px 9px #0003}
+.mic-switch[aria-pressed="false"]{opacity:1;color:var(--ink);background:var(--felt-deep);border-color:var(--line-strong)}
+#micBtn,#lobbyMic,#pauseMic{width:42px;height:42px;padding:0;border-radius:50%}
+#micBtn{position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);z-index:7}
 #micState{align-self:center;color:var(--ink);font-size:15px;white-space:nowrap}
-#micBtn{justify-content:center}
-:is(#lobbyMic,#micBtn)[aria-pressed="false"]{opacity:1;color:var(--ink);background:var(--felt-deep);border-color:var(--line-strong)}
-:is(#lobbyMic,#micBtn)[aria-pressed="false"]::before{background:linear-gradient(45deg,transparent 40%,currentColor 42% 58%,transparent 60%);box-shadow:inset 0 0 0 1px currentColor}
-body.test #micBtn::before{display:none}
+@media(max-width:600px),(max-height:620px){#micBtn,#lobbyMic{width:36px;height:36px}}
 @media(max-width:450px),(max-height:500px){
   #roomInfo{gap:5px}
   #roomInfo b{letter-spacing:.06em}
   #micState{font-size:12px}
-  #lobbyMic{padding:4px 7px;font-size:14px}
+  #micBtn{top:calc(100% + 12px)}
 }
+@media(max-height:500px){#lobbyMic{width:28px;height:28px}}

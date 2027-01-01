@@ -93,10 +93,6 @@ body{background:radial-gradient(ellipse at 50% 40%,var(--felt) 0%,var(--felt-dee
 /* while it is open the header rises above the play buttons, which on a short screen reach up beside it */
 .bar:has(.optmenu:not([hidden])){z-index:30}
 #pauseBtn.on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700}
-/* voice (online only): 开麦 lit gold while your microphone is on; beside each person's name a bouncing speaker while
-   they talk, or a grey 闭麦 while their microphone is off */
-:is(#micBtn,#lobbyMic).on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700;opacity:1}
-:is(#micBtn,#lobbyMic).on::before{background:var(--on-gold)}
 .vc{display:none;align-items:center;flex:none}
 .vc.talk{display:inline-flex}
 .vc svg{width:1.05em;height:1.05em;fill:var(--gold);display:none}
@@ -151,20 +147,26 @@ html.phone .tribpop{left:auto;right:0}
 body.spec .seat .who{padding-right:32px}
 body.spec #mebar .meinfo{padding-right:34px}
 
-#lobbyMic{align-self:center;white-space:nowrap;font-size:16px;padding:5px 12px;border-color:var(--gold)}
-@media(max-height:500px){#lobbyMic{font-size:14px;padding:2px 9px}}
-
+/* The four table actions form a grid. Voice sits below the exit key,
+   separated from the two rows so a tap cannot hit both controls. */
+body:not(.test) .bar .acts{display:grid;grid-template-columns:repeat(2,auto)}
+.quitwrap{position:relative;display:grid}
+.mic-switch{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.mic-switch svg{width:58%;height:58%;pointer-events:none}
+.mic-switch[aria-pressed="true"] .mic-off,.mic-switch[aria-pressed="false"] .mic-live{display:none}
+.mic-switch[aria-pressed="true"]{color:var(--on-gold);background:var(--gold);border-color:var(--gold);box-shadow:0 2px 9px #0003}
+.mic-switch[aria-pressed="false"]{opacity:1;color:var(--ink);background:var(--felt-deep);border-color:var(--line-strong)}
+#micBtn,#lobbyMic,#pauseMic{width:42px;height:42px;padding:0;border-radius:50%}
+#micBtn{position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);z-index:7}
 #micState{align-self:center;color:var(--ink);font-size:15px;white-space:nowrap}
-#micBtn{justify-content:center}
-:is(#lobbyMic,#micBtn)[aria-pressed="false"]{opacity:1;color:var(--ink);background:var(--felt-deep);border-color:var(--line-strong)}
-:is(#lobbyMic,#micBtn)[aria-pressed="false"]::before{background:linear-gradient(45deg,transparent 40%,currentColor 42% 58%,transparent 60%);box-shadow:inset 0 0 0 1px currentColor}
-body.test #micBtn::before{display:none}
+@media(max-width:600px),(max-height:620px){#micBtn,#lobbyMic{width:36px;height:36px}}
 @media(max-width:450px),(max-height:500px){
   #roomInfo{gap:5px}
   #roomInfo b{letter-spacing:.06em}
   #micState{font-size:12px}
-  #lobbyMic{padding:4px 7px;font-size:14px}
+  #micBtn{top:calc(100% + 12px)}
 }
+@media(max-height:500px){#lobbyMic{width:28px;height:28px}}
 /* the deck: shuffled and cut in the middle of the table before every deal */
 .stack{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);margin:calc(var(--cw)*-.7) 0 0 calc(var(--cw)*-.5);
   transition:transform .32s cubic-bezier(.3,.7,.3,1);pointer-events:none;z-index:7000}
@@ -2752,7 +2754,7 @@ body{position:fixed;inset:0}
   .lobby-table .seat-btn b{font-size:20px}
   .lobby-table .seat-btn span{font-size:14px}
 }
-@media(min-width:501px) and (max-height:500px){
+@media(min-width:480px) and (max-height:500px){
   #lobby{padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom))}
   #lobby .lobby-testbox{margin-bottom:3px}
   .lobby-test.link{font-size:13px;padding:2px 10px}
@@ -2796,8 +2798,6 @@ body{position:fixed;inset:0}
 /* The player's own microphone preference is available before choosing a room. */
 .nick-controls{min-width:0;flex:1;display:flex;align-items:center;gap:6px}
 #lobby .nick-controls #nick{width:0;min-width:0;flex:1}
-#lobbyMic{flex:none;min-height:34px;justify-content:center}
-@media(max-height:500px){#lobbyMic{min-height:25px;padding-block:2px}}
 </style>
 </head>
 <body>
@@ -2806,7 +2806,7 @@ body{position:fixed;inset:0}
     <span class="brand" role="button" tabindex="0" aria-label="掼蛋">掼蛋</span>
     <span class="score"><span class="ours" id="team0" title=""><span class="tn" id="tn0">我方</span><b id="lv0">2</b><small class="lvx" id="lvx0"></small></span><span id="team1" title=""><span class="tn" id="tn1">对方</span><b id="lv1">2</b><small class="lvx" id="lvx1"></small></span></span>
     <div class="tribinfo" id="tribInfo"></div>
-    <span class="acts"><span class="optwrap"><button class="link" id="optBtn" aria-expanded="false">选项</button><span class="optmenu" id="optMenu" hidden><span class="optinfo" id="roomOpt" hidden>房间号 <b id="roomOptNum"></b></span><span class="optspec" id="specVoice" hidden></span><span class="optinfo" id="collectStatus" hidden></span><button class="link" id="privacyOptions">隐私</button><button class="link tog" id="sfxBtn" aria-pressed="true">音效</button><button class="link tog" id="speechBtn" aria-pressed="true" title="朗读开局祝福和快捷语，跟随音效总开关">中文朗读</button><button class="link" id="cardBackBtn" title="点一下换牌背：大雁、枫叶、花纹、无（无：一轮打完，牌直接消失，不收牌）">牌背：<span id="backName">大雁</span></button><button class="link tog" id="watchBtn" aria-pressed="false" title="自己打完这一局后，能看到其他人手里的牌">观战</button><button class="link tog" id="confirmBtn" aria-pressed="false" title="选好牌点出牌后，牌先放大，再点确认才出">出牌需确认</button><button class="link tog" id="fsOptBtn" aria-pressed="false" hidden title="让游戏占满整个屏幕，再点一下退出">全屏</button></span></span><button class="link tog" id="micBtn" aria-pressed="false" hidden title="开麦后同桌的人能听到你说话">开麦</button><button class="link" id="rulesBtn">规则</button><button class="link" id="pauseBtn">暂停</button><button class="link" id="tsBtn">出牌记录</button><button class="link" id="fsBtn">全屏</button><button class="link" id="wantBtn" hidden title="请玩家让出一个位子，下一局你上场">请战</button><button class="link" id="quitBtn">退出</button></span>
+    <span class="acts"><span class="optwrap"><button class="link" id="optBtn" aria-expanded="false">选项</button><span class="optmenu" id="optMenu" hidden><span class="optinfo" id="roomOpt" hidden>房间号 <b id="roomOptNum"></b></span><span class="optspec" id="specVoice" hidden></span><span class="optinfo" id="collectStatus" hidden></span><button class="link" id="privacyOptions">隐私</button><button class="link tog" id="sfxBtn" aria-pressed="true">音效</button><button class="link tog" id="speechBtn" aria-pressed="true" title="朗读开局祝福和快捷语，跟随音效总开关">中文朗读</button><button class="link" id="cardBackBtn" title="点一下换牌背：大雁、枫叶、花纹、无（无：一轮打完，牌直接消失，不收牌）">牌背：<span id="backName">大雁</span></button><button class="link tog" id="watchBtn" aria-pressed="false" title="自己打完这一局后，能看到其他人手里的牌">观战</button><button class="link tog" id="confirmBtn" aria-pressed="false" title="选好牌点出牌后，牌先放大，再点确认才出">出牌需确认</button><button class="link tog" id="fsOptBtn" aria-pressed="false" hidden title="让游戏占满整个屏幕，再点一下退出">全屏</button></span></span><button class="link" id="rulesBtn">规则</button><button class="link" id="pauseBtn">暂停</button><button class="link" id="tsBtn">出牌记录</button><button class="link" id="fsBtn">全屏</button><button class="link" id="wantBtn" hidden title="请玩家让出一个位子，下一局你上场">请战</button><span class="quitwrap"><button class="link" id="quitBtn">退出</button><button class="link mic-switch" id="micBtn" aria-label="开麦" aria-pressed="false" hidden></button></span></span>
   </header>
 
   <div class="specbar" id="specBar" hidden></div>
@@ -2893,7 +2893,7 @@ body{position:fixed;inset:0}
     <div class="lobby-ver" id="verTag"></div>
       </div>
       <div class="lobby-right">
-      <div class="lobby-name"><label class="lobby-label" for="nick">玩家昵称</label><span class="nick-controls"><input class="lobby-nick" id="nick" maxlength="8" autocomplete="off" placeholder="输入你的昵称"><button class="link tog" id="lobbyMic" aria-pressed="true">开麦</button></span></div>
+      <div class="lobby-name"><label class="lobby-label" for="nick">玩家昵称</label><span class="nick-controls"><input class="lobby-nick" id="nick" maxlength="8" autocomplete="off" placeholder="输入你的昵称"><button class="link mic-switch" id="lobbyMic" aria-label="开麦" aria-pressed="true"></button></span></div>
       <div class="lobby-moderow">
         <span class="lobby-label lobby-modek">游戏模式</span>
       <div class="lobby-modes">
@@ -2946,7 +2946,7 @@ body{position:fixed;inset:0}
   <h2 id="privacyTitle" tabindex="-1" autofocus>隐私说明</h2>
   <p><strong>联机对局会自动上传牌谱。</strong>发牌和开打时都至少有两名真人入座的完整小局，由房主在结算后自动发送至 guandanai 的 Cloudflare 服务，用于分析打法、研究和训练电脑玩家。</p>
   <p>牌谱包含房间号、真人昵称、随机对局和座位编号、时间、规则、手牌、进还贡、出牌和用时、是否显示过出牌评价及名次。不含语音、表情或 IP 地址。未传成功的牌谱会在房主设备暂存，联机时自动补传。</p>
-  <p><strong>房主和朋友都入座后默认自动开麦。</strong>同房玩家和观众能看到昵称与牌局，听到你说话。可在昵称旁提前关闭「开麦」，也可拒绝麦克风权限，照常打牌。PeerJS 和 WebRTC 用于建立连接，对方可能获知你的网络地址。请用化名，只把房间号告诉熟人。</p>
+  <p><strong>房主和朋友都入座后默认自动开麦。</strong>同房玩家和观众能看到昵称与牌局，听到你说话。可提前点昵称旁的麦克风图标关闭语音，也可拒绝麦克风权限，照常打牌。PeerJS 和 WebRTC 用于建立连接，对方可能获知你的网络地址。请用化名，只把房间号告诉熟人。</p>
   <p>单人、仅一名真人的房间、训练或仅观战不会上传你的新牌谱。开打后中途退出，房主继续完成本局时仍会上传本局记录。已上传的牌谱未设自动过期时间，可申请删除。</p>
   <p><a href="https://clintsun1977.github.io/guandan/privacy.html" target="_blank" rel="noopener noreferrer">查看完整隐私政策</a><br>如需咨询或申请删除，请联系 sunlinyi1005@gmail.com。</p>
   <p id="privacyChoice"></p>
@@ -9244,7 +9244,7 @@ function setPaused(on,by){
     const mine=by===0,host=NET.mode==='host';
     // the microphone stays in reach while the game is paused (the header's buttons are under this panel); the room's host can also
     // end somebody else's pause
-    const mic=VC.info().active?'<button class="btn" id="pauseMic"></button>':'';
+    const mic=VC.info().active?`<button class="btn mic-switch" id="pauseMic" aria-label="开麦">${VC.micIcon}</button>`:'';
     showPanel(`<h2>暂停中</h2><p class="muted">${mine?'你暂停了游戏，大家休息一下。':host?`${NAMES[by]}暂停了游戏。你是房主，可以取消暂停；也可以等一等，或者退出游戏。`:`${NAMES[by]}暂停了游戏，只有暂停的人（或房主）能继续。你可以等一等，也可以退出游戏。`}</p>
       <div class="btns">${mic}${mine?'<button class="btn primary" id="resumeBtn">继续游戏</button>':`${host?'<button class="btn primary" id="pauseCancel">取消暂停</button>':''}<button class="btn" id="pauseQuit">退出游戏</button>`}</div>`);
     $('#panel').dataset.kind='pause';
@@ -9264,7 +9264,7 @@ function setPaused(on,by){
 function syncPauseMic(){
   const b=$('#pauseMic');if(!b)return;
   const i=VC.info();
-  b.textContent=i.locked?'语音已关':'开麦';
+  b.title=i.locked?'语音已关':i.on?'点此静音':'点此开麦';
   b.setAttribute('aria-pressed',i.on);
   b.disabled=!!i.locked;
   b.classList.toggle('primary',!!i.on&&!i.locked);
@@ -12543,9 +12543,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='0101-1042';
+const VERSION='0101-1051';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c197706f97';
+const APP_HASH='c19775bd14';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';
@@ -12572,6 +12572,8 @@ function signalBack(peer){
 // (NET.mics, host's seat numbers); who is talking is measured on each page from the sound itself.
 const VC=(()=>{
   const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
+  const micIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="mic-live"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke-width="1.4"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/></g><path class="mic-off" d="M9 5a3 3 0 0 1 6 0v6M9 9v2a3 3 0 0 0 4.8 2.4M5 10v1a7 7 0 0 0 11.9 5M19 12.5V10M2.5 2.5l19 19"/><path d="M12 18v4M9 22h6"/></svg>';
+  for(const b of document.querySelectorAll('.mic-switch'))b.innerHTML=micIcon;
   document.querySelectorAll('.vc').forEach(e=>e.innerHTML=SPK);
   let active=false,peers={},ac=null,blank=null,mic=null,on=false,timer=0;
   const lines=new Map(),meters=new Map(),heard=new Map(),talking=new Set(),waiting=[],buf=new Uint8Array(512);
@@ -12760,7 +12762,7 @@ const VC=(()=>{
     quiet(true);on=false;mic=null;meters.delete(me());Sound.duck(false);audioMode('playback');
     const silent=track();
     for(const ln of lines.values())swap(ln,silent);
-    announce();paint();notice('麦克风已中断，点「开麦」重新连接');
+    announce();paint();notice('麦克风已中断，点麦克风图标重新连接');
   }
   async function toggle(automatic=false){
     if(!active){
@@ -12790,7 +12792,7 @@ const VC=(()=>{
         if(request!==token)return;
         quiet(true);
         if(!automatic)document.dispatchEvent(new Event('guandan:mic-denied'));
-        notice(automatic?'未开麦，可继续打牌或点「开麦」重试':error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点「开麦」':'麦克风暂不可用，请检查设备后重新连麦');
+        notice(automatic?'未开麦，可继续打牌或点麦克风图标重试':error.name==='NotAllowedError'?'请在系统或浏览器设置中允许使用麦克风，再点麦克风图标':'麦克风暂不可用，请检查设备后重新连麦');
         return;
       }finally{
         if(request===token)request=null;
@@ -12848,7 +12850,7 @@ const VC=(()=>{
     for(const ln of lines.values())if(ln.audio&&ln.audio.paused)ln.audio.play().catch(()=>{});
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoJoin()});
-  return {spk:SPK,lobby,start,update,stop,prune,incoming,toggle,wake,paint,setMuted,lock,info:()=>({active,me:me(),peers,lines:[...lines.keys()],muted:[...muted],locked,on})};
+  return {spk:SPK,micIcon,lobby,start,update,stop,prune,incoming,toggle,wake,paint,setMuted,lock,info:()=>({active,me:me(),peers,lines:[...lines.keys()],muted:[...muted],locked,on})};
 })();
 function leaveNet(){
   VC.stop();NET.mics={};

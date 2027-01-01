@@ -50,7 +50,7 @@ body{position:fixed;inset:0}
   .lobby-table .seat-btn b{font-size:20px}
   .lobby-table .seat-btn span{font-size:14px}
 }
-@media(min-width:501px) and (max-height:500px){
+@media(min-width:480px) and (max-height:500px){
   #lobby{padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom))}
   #lobby .lobby-testbox{margin-bottom:3px}
   .lobby-test.link{font-size:13px;padding:2px 10px}
@@ -94,5 +94,3 @@ body{position:fixed;inset:0}
 /* The player's own microphone preference is available before choosing a room. */
 .nick-controls{min-width:0;flex:1;display:flex;align-items:center;gap:6px}
 #lobby .nick-controls #nick{width:0;min-width:0;flex:1}
-#lobbyMic{flex:none;min-height:34px;justify-content:center}
-@media(max-height:500px){#lobbyMic{min-height:25px;padding-block:2px}}
