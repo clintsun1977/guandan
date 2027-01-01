@@ -2,7 +2,9 @@
 const Holidays=(()=>{
   const themes=new Map();
   function theme(id,name,icon,scene,accent,gold,welcome,phrase,first,second){
-    themes.set(id,Object.freeze({id,name,icon,scene,accent,gold,welcome,phrase,labels:[first,second]}));
+    const extra=HOLIDAY_EXTRAS[id];
+    const greetings=[welcome,...(extra?.greetings||[])],labels=[first,second,...(extra?.effects||[])];
+    themes.set(id,Object.freeze({id,name,icon,scene,accent,gold,welcome,phrase,labels,greetings}));
   }
   const red='#ff694f',peach='#ffaf8a',pink='#ff86b1',leaf='#80dfa6',ice='#87dbff',violet='#c5a5ff';
   const gold='#ffe294',cream='#fff1ce',pearl='#deefff',rose='#ffdae9',mint='#d1ffde';
@@ -83,21 +85,29 @@ const Holidays=(()=>{
     el.style.setProperty('--fest-color',h.accent);
     el.style.setProperty('--fest-ink',h.gold);
   }
-  // Only the host advances the opening. Keep rotating even if storage is unavailable.
+  // Only the host advances the opening, once per match. Snapshots carry the shared offset.
   function nextOffset(){
     refresh(false);
-    if(rotation.length<2)return 0;
+    if(!rotation.length||(rotation.length===1&&rotation[0].greetings.length===1))return 0;
     const key='guandan-holiday-opening',day=rotation[0].day;
     if(!lastOpening)try{lastOpening=JSON.parse(sessionStorage.getItem(key))}catch(_){}
-    const index=lastOpening?.day===day&&Number.isSafeInteger(lastOpening.index)&&lastOpening.index>=0?
-      (lastOpening.index+1)%rotation.length:0;
+    const previous=lastOpening?.day===day&&Number.isSafeInteger(lastOpening.index)&&lastOpening.index>=0?
+      lastOpening.index:-1;
+    const index=previous+1;
     lastOpening={day,index};
     try{sessionStorage.setItem(key,JSON.stringify(lastOpening))}catch(_){}
     return index;
   }
   function selected(){
     if(!rotation.length)return null;
-    return rotation[((G?.holidayOffset||0)+Math.max(0,(G?.round||1)-1))%rotation.length];
+    const opening=G?.holidayOffset||0,hand=Math.max(0,(G?.round||1)-1);
+    const h=rotation[(opening+hand)%rotation.length];
+    if(h.greetings.length===1)return h;
+    // Only the decoration changes on later hands. The next match gets the next greeting.
+    const index=Math.floor(opening/rotation.length)%h.greetings.length;
+    const audio=index?h.id+(index+1):h.id;
+    const art=(index+hand+1)%h.labels.length;
+    return {...h,welcome:h.greetings[index],audio,art};
   }
   function spotlight(){
     refresh(false);
@@ -115,12 +125,12 @@ const Holidays=(()=>{
     line.textContent=opening?h.welcome:h.phrase;
     el.append(art,name,line);
     parent.prepend(el);
-    HolidayFX.play(h,h.scene==='river'?0:1,art,'badge');
+    HolidayFX.play(h,h.art??(h.scene==='river'?0:1),art,'badge');
   }
   function backdrop(h,parent){
     paint(parent,h);
     parent.classList.add('holiday-backdrop');
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)HolidayFX.play(h,0,parent,'ambient');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)HolidayFX.play(h,h.art??0,parent,'ambient');
   }
   function pins(){
     const h=selected(),christmas=h?.id==='christmas'||h?.id==='christmaseve';
@@ -154,15 +164,17 @@ const Holidays=(()=>{
     const old=panel.querySelector('.holiday-result');
     const h=selected();
     if(!h||!G?.result||(TEST&&!SPEC)){old?.remove();return}
-    if(old?.dataset.holiday===h.id)return;
+    const variant=h.art??1;
+    if(old?.dataset.holiday===h.id&&old.dataset.variant===String(variant))return;
     old?.remove();
     const mark=document.createElement('div');
     mark.className='holiday-result';paint(mark,h);
+    mark.dataset.variant=String(variant);
     // Only trusted, local catalog text goes into this trim.
     mark.innerHTML='<span aria-hidden="true">'+h.icon+'</span><div><b>'+h.name+'</b><small>'+h.phrase+'</small></div>';
     const art=document.createElement('aside');
     art.className='holiday-preview';art.setAttribute('aria-hidden','true');
-    HolidayFX.play(h,1,art,'preview');
+    HolidayFX.play(h,variant,art,'preview');
     mark.append(art);
     if(!seen.has(G.result)){
       seen.add(G.result);
@@ -174,14 +186,15 @@ const Holidays=(()=>{
     const now=Math.floor(Date.now()/60000);
     if(force||minute!==now){
       minute=now;
-      const active=HolidayDates.active(),key=active.map(h=>h.id+':'+h.day+':'+h.delta).join(',');
+      const key=HolidayDates.todayKey();
       if(key!==signature){
+        const active=HolidayDates.active();
         signature=key;
         rotation=[];
         presets.clear();
         const sections=active.map(date=>{
           const group=variants(date.id).map(id=>({...date,...themes.get(id)}));
-          if(date.delta===active[0].delta)rotation.push(...group);
+          if(date.delta===active[0].delta&&(active[0].id!=='spring'||date.id==='spring'))rotation.push(...group);
           const effects=group.flatMap(h=>h.labels.map((label,variant)=>{
             const id='h-'+h.id+'-'+variant;
             const e={id,kind:'emoji',label:h.name+' · '+label,text:h.icon,theme:h,variant};

@@ -77,8 +77,8 @@ async function testSpeech(){
   // The same host alternates the openings across the two dates, then hands over to New Year's Eve.
   NET.mode='guest';NET.humans=new Set([0,1,2,3]);
   sessionStorage.removeItem('guandan-holiday-opening');
-  for(const [md,id] of [['01-23','little'],['01-23','littlesouth'],['01-30','little'],
-    ['01-31','littlesouth'],['02-01','eve'],['02-06','spring'],['02-07','valentine']]){
+  for(const [md,id] of [['01-28','little'],['01-28','littlesouth'],['01-30','little'],
+    ['01-31','littlesouth'],['02-01','eve'],['02-06','spring'],['02-14','valentine']]){
     clock=Date.parse('2027-'+md+'T12:00:00-05:00');
     const n=starts.length;
     startRound(roundEvt(true));
@@ -91,6 +91,34 @@ async function testSpeech(){
       check(Holidays.spotlight().id===next&&starts.length===n+1,'Wrong next hand on '+md);
     }
   }
+  clock=Date.parse('2027-02-13T23:59:58-05:00');
+  for(let i=0;i<6;i++){
+    const n=starts.length;
+    startRound(roundEvt(true));
+    await until(()=>starts.length===n+1);
+    const id='spring'+(i%5?i%5+1:'');
+    check(starts[n]===await Sound.preload(id)&&Holidays.spotlight().audio===id,'Spring rotation '+i);
+    check(!NewYear.firstRound(),'Replayed on render');
+    const saved=sessionStorage.getItem('guandan-holiday-opening');
+    $('.holiday-intro').remove();
+    for(let j=0;j<=i;j++){
+      startRound(roundEvt(false));
+      check(!NewYear.firstRound()&&!$('.holiday-intro'),'Greeting after another deal');
+      check(Holidays.spotlight().audio===id&&sessionStorage.getItem('guandan-holiday-opening')===saved,
+        'Additional deal advanced the greeting');
+      check((loadSnap(snapG(),2).holidayOffset||0)===i,'Lost greeting order in snapshot');
+    }
+    await delay(30);
+    check(starts.length===n+1,'Replayed between deals');
+  }
+  const beforeMidnight=starts.length;
+  clock=Date.parse('2027-02-14T00:00:00-05:00');
+  startRound(roundEvt(false));
+  check(Holidays.spotlight().id==='valentine','Spring overran its last night');
+  check(!$('.holiday-intro')&&starts.length===beforeMidnight,'Midnight replayed the greeting');
+  startRound(roundEvt(true));
+  await until(()=>starts.length===beforeMidnight+1);
+  check(starts[beforeMidnight]===await Sound.preload('valentine'),'Wrong greeting after midnight');
   window.Date=NativeDate;
   const played=starts.length;
   const catalog=new Set(['default',...Emotes.EMOTES.filter(e=>e.kind==='phrase').map(e=>e.id)]);
@@ -98,6 +126,8 @@ async function testSpeech(){
     for(const h of HolidayDates.active(new Date(Date.UTC(2027,0,1+d,16))))
       for(const id of Holidays.variants(h.id))catalog.add(id);
   }
+  for(const [id,entry] of Object.entries(HOLIDAY_EXTRAS))
+    entry.greetings.forEach((_,i)=>catalog.add(id+(i+2)));
   const durations=[];
   for(const id of catalog){
     const audio=await Sound.preload(id);
@@ -132,7 +162,7 @@ async function testSpeech(){
     assert.equal(await evaluate('location.protocol'),'http:');
     await send('Runtime.evaluate',{expression:'Sound.unlock()',userGesture:true});
     const result=await evaluate('('+testSpeech+')()');
-    assert.equal(ids.length,71);assert.deepEqual(result.catalog,ids);
+    assert.equal(ids.length,103);assert.deepEqual(result.catalog,ids);
     console.log('Mandarin:',ids.length,'clips decoded,',result.seconds,'seconds, opening, phrases, mute, retries and stale responses passed');
   }finally{server.close();await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

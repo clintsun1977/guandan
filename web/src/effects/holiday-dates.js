@@ -140,29 +140,44 @@ const HolidayDates=(()=>{
     return Object.entries(result);
   }
 
-  let year,centres;
-  function active(date=new Date()){
-    if(!Number.isFinite(date.getTime()))return [];
+  const major=new Set(['eve','lantern','dragon','midautumn','halloween','christmas',
+    'newyear','nationalcn','canada','thanks','easter','valentine']);
+  const iso=n=>new Date(n*DAY).toISOString().slice(0,10);
+  function windowFor([id,first]){
+    // Begin on lunar New Year's Day and include day 15. In 2027 hand over on Valentine's Day.
+    if(id==='spring'){
+      const last=first===serial(2027,2,6)?serial(2027,2,13):first+14;
+      return {id,first,last,start:first,end:last};
+    }
+    const last=id==='little'?first+1:first;
+    return {id,first,last,start:first-(major.has(id)?5:2),end:last+(major.has(id)?3:1)};
+  }
+  function localDay(date){
     const parts={};
     for(const {type,value} of calendar.formatToParts(date))if(type!=='literal')parts[type]=Number(value);
+    return serial(parts.year,parts.month,parts.day);
+  }
+  const todayKey=()=>iso(localDay(new Date()));
+  let year,windows;
+  function active(date=new Date()){
+    if(!Number.isFinite(date.getTime()))return [];
     // Count calendar days, including across 23- and 25-hour days at DST changes.
-    const today=serial(parts.year,parts.month,parts.day);
-    if(year!==parts.year){
-      year=parts.year;
-      centres=[year-1,year,year+1].flatMap(holidays);
+    const today=localDay(date),localYear=new Date(today*DAY).getUTCFullYear();
+    if(year!==localYear){
+      year=localYear;
+      windows=[year-1,year,year+1].flatMap(holidays).map(windowFor);
     }
     const events=[];
-    for(const [id,first] of centres){
-      // Little New Year spans both regional dates, lunar December 23 and 24.
-      const last=id==='little'?first+1:first;
+    for(const {id,first,last,start,end} of windows){
+      if(today<start||today>end)continue;
       const delta=today<first?today-first:Math.max(0,today-last);
-      if(Math.abs(delta)>7)continue;
-      const event={id,day:new Date(first*DAY).toISOString().slice(0,10),delta};
-      if(last!==first)event.lastDay=new Date(last*DAY).toISOString().slice(0,10);
+      const event={id,day:iso(first),start:iso(start),end:iso(end),delta};
+      if(last!==first)event.lastDay=iso(last);
       events.push(event);
     }
     // Today leads, then the soonest upcoming occasion, then the most recent past one.
-    return events.sort((a,b)=>(a.delta>0)-(b.delta>0)||Math.abs(a.delta)-Math.abs(b.delta));
+    return events.sort((a,b)=>(b.id==='spring')-(a.id==='spring')||
+      (a.delta>0)-(b.delta>0)||Math.abs(a.delta)-Math.abs(b.delta));
   }
-  return {active};
+  return {active,todayKey};
 })();

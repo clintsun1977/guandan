@@ -26,9 +26,17 @@
 | `social/` | 表情：送礼物、表情、快捷语，联机经房主转发，电脑回礼（`emotes.js`，引用 guandanai） |
 | `app/` | 启动：恢复热更新状态（`boot.js`）、主入口（`main.js`） |
 
-节日装饰在 `styles/festive.css` 和 `effects/new-year.js`。每场第一局在洗牌时显示当期节日祝福，结局动画和结算卡也使用当期主题。无活动时，开局回到「2027，好牌常来」，打 A 通关时金色 2027 在烟花里逐字亮起。对局中连续点“掼蛋”七次，四家挂件或名牌一起弹跳并掉落金星。平安夜和圣诞节主题带有圣诞帽，切换到其他主题时自动摘下。新年表情在 `social/emotes.js`，包括全屏烟花、送红包时的全屏红包雨和画面中央的双杯碰杯动画。观众也可发送，房主按实际连接分配发送者身份并限流。
+## 节日与开局祝福
 
-[节日限定](../docs/holidays.md)按多伦多日期切换。`effects/holiday-dates.js` 按当天、即将到来、刚过去的顺序排列活动，组内优先离今天最近的节日。`effects/holidays.js` 定义开局祝福、昵称装饰、限定表情与结算寄语，`effects/holiday-fx.js` 绘制预览和全屏动画。样式在 `styles/holidays.css`、`styles/holiday-fx.css` 和 `styles/holiday-frames.css`。腊月二十三至二十四共用一个小年活动，按首日和末日分别向前、向后延伸 7 天。`little` 和 `littlesouth` 两套主题的语音和表情沿用原编号。小年或同日多节时，房主在开场事件中附带轮换序号 `holidayOffset`，快照保留该序号，确保重连或观战时四家主题一致。新增主题时同步更新日期规则、主题表、`effects/holiday-pairs.js` 的南北与东西挂件、开局语音和 `tests/holiday-dates.cjs` 的基准日期。浏览器回归见 `tests/holidays.cjs` 和 `tests/spectator-emotes.cjs`。
+[节日彩蛋日历](../docs/holidays.md)按多伦多日期切换。`effects/holiday-dates.js` 的 `HolidayDates.active()` 返回当前开放的活动，`day` 和可选的 `lastDay` 是节日本身的首末日，`start` 和 `end` 是活动区间，含首尾。12 个大节日提前 5 天、延后 3 天，其他节日提前 2 天、延后 1 天。小年合并腊月二十三、二十四。春节从正月初一到十五，不向前后延伸，2027 年只开放 2 月 6 日至 13 日。春节始终排第一，其余按当天、未来、过去排序，组内从近到远。所有开放中的表情都可选。
+
+`effects/new-year.js` 只在整场第一局洗牌时显示并朗读一次祝福。同场继续发牌不会播放或推进祝福序号，下一整场才轮到下一句。房主通过开场事件传递 `holidayOffset`，快照保留这个序号。小年或同日有多套主题时，昵称挂件和结算特效可以逐局轮换。小年两套主题保留 `little` 和 `littlesouth` 的语音和表情编号，在面板里共用一栏。
+
+`effects/holidays.js` 定义 60 套基础主题，`effects/holiday-extras.json` 为春节和 12 个大节日补充祝福和表情，合计 148 款限定表情。`effects/holiday-pairs.js` 提供南北与东西两队的挂件。`effects/holiday-fx.js` 和 `effects/festival-art.js` 绘制预览和全屏动画。相关样式在 `styles/festive.css`、`styles/holidays.css`、`styles/holiday-fx.css` 和 `styles/holiday-frames.css`。改动后可运行 `tests/holiday-dates.cjs` 核对日历，构建后用 `tests/holidays.cjs`、`tests/new-year.cjs` 和 `tests/spectator-emotes.cjs` 检查开局、换局和表情转发。
+
+没有活动时，开局显示「2027，好牌常来」，打 A 通关时金色 2027 在烟花里逐字亮起。平安夜和圣诞节主题带有圣诞帽，切换到其他主题时自动摘下。对局中连续点「掼蛋」七次，四家挂件或名牌一起弹跳并掉落金星。`social/emotes.js` 提供常驻的全屏烟花、红包雨和双杯碰杯动画。观众也可发送，房主按实际连接分配发送者身份并限流。
+
+## 更新与回桌
 
 `app/updates.js` 每分钟检查构建生成的 `version.json`。检测到更新后，等当前局结算动画完成，房主收到所有在座玩家和观众已保存的确认后才通知刷新。有人无法保存或 20 秒内没确认时推迟更新。单人模式同样等结算，训练模式不自动刷新。
 
@@ -38,14 +46,16 @@
 
 ## 普通话语音
 
-默认祝福、60 条节日开局祝福和 10 条快捷语由 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 的 Serena 预设音色离线合成。浏览器只从本站加载 `audio/mandarin/<id>.mp3`。构建会核对预设编号并为每个文件生成缓存版本。普通构建和玩家设备都无需安装语音模型。
+普通话音频包括 **92 条节日开局祝福**（60 条基础祝福和 32 条追加祝福）、1 条默认祝福和 10 条快捷语，共 103 个文件。玩家可在「选项 → 中文朗读」单独关闭朗读，「音效」是总开关。浏览器只从本站按需加载 `audio/mandarin/<id>.mp3`。
 
-修改台词后可在 Apple Silicon 的 Python 3.11 虚拟环境中重录。下面以春节和「这把一定过 A」为例，省略最后两个编号可重录整套。试听确认发音和停顿后重新构建，浏览器测试需要 Chrome 和 Node 22 以上。
+`web/mandarin.py` 从主题表、`holiday-extras.json` 和快捷语列表读取文案，使用 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 的 Serena 预设音色离线合成。首句沿用主题编号，后续从 2 开始编号，例如春节的五句为 `spring`、`spring2` 至 `spring5`。构建会核对预设编号并为每个文件生成缓存版本。普通构建和玩家设备都无需安装语音模型。
+
+修改台词后可在 Apple Silicon 的 Python 3.11 虚拟环境中重录。下面以春节第一句、第二句和「这把一定过 A」为例，省略最后三个编号可重录整套。试听确认发音和停顿后重新构建，浏览器测试需要 Chrome 和 Node 22 以上。
 
 ```sh
 python -m pip install mlx-audio==0.6.13 imageio-ffmpeg==0.8.2
 hf download mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-4bit --revision f35faf19b0cc2160865af64ecf0f22f83d335135 --local-dir "$HOME/.cache/guandan-tts"
-python web/mandarin.py "$HOME/.cache/guandan-tts" spring p14
+python web/mandarin.py "$HOME/.cache/guandan-tts" spring spring2 p14
 python web/build.py
 node tests/mandarin.cjs
 ```

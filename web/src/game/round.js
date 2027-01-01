@@ -42,5 +42,5 @@ function startRound(e){
   hideOverlay();
   removeDeck();
   startShuffle();
-  NewYear.firstRound();
+  if(e.reset)NewYear.firstRound();
 }

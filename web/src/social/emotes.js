@@ -547,10 +547,9 @@ const Emotes=(()=>{
       const row=document.createElement('section');
       row.style.setProperty('--fest-color',h.accent);
       row.style.setProperty('--fest-ink',h.gold);
-      const end=new Date((h.lastDay||h.day)+'T00:00:00Z');
-      end.setUTCDate(end.getUTCDate()+7);
+      const end=new Date(h.end+'T00:00:00Z');
       const until=(end.getUTCMonth()+1)+' 月 '+end.getUTCDate()+' 日';
-      row.innerHTML='<header><b>'+h.name+'</b><small>'+(h.delta===7?'今日截止':until+' 截止')+'</small></header>';
+      row.innerHTML='<header><b>'+h.name+'</b><small>'+(h.end===HolidayDates.todayKey()?'今日截止':until+' 截止')+'</small></header>';
       for(const e of h.effects){
         const b=document.createElement('button');
         b.type='button';b.className='emote-choice holiday-choice';b.dataset.id=e.id;
@@ -565,7 +564,7 @@ const Emotes=(()=>{
     }
     if(active.length){
       const footer=document.createElement('small');
-      footer.textContent='按多伦多日期开放 · 节日前后各 7 天';page.append(footer);
+      footer.textContent='按多伦多日期开放，截止当天仍可使用';page.append(footer);
       if(!page.hidden)drawPreviews();
     }
   }

@@ -68,6 +68,11 @@ def build(version=None):
              for p in sorted((root / "audio/mandarin").glob("*.mp3"))}
     presets = {"default", *re.findall(r"^  theme\('([a-z0-9]+)'", src, re.M),
                *re.findall(r"\['(p\d+)'\s*,\s*'", src)}
+    extras = json.loads((web / "src/effects/holiday-extras.json").read_text(encoding="utf-8"))
+    for key, entry in extras.items():
+        if key not in presets:
+            sys.exit(f"Unknown holiday: {key}")
+        presets.update(f"{key}{i}" for i in range(2, len(entry["greetings"]) + 2))
     if presets != clips.keys() or src.count("/* @mandarin */{}") != 1:
         sys.exit(f"Check Mandarin speech catalogue: {sorted(presets ^ clips.keys())}")
     src = src.replace("/* @mandarin */{}", json.dumps(clips, separators=(',', ':')))

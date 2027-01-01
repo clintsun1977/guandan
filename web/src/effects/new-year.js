@@ -1,6 +1,6 @@
 /* Local decorations only. The winner's stars live on the banner so tapping to skip clears them too. */
 const NewYear=(()=>{
-  const YEAR=2027,greeted=new WeakMap();
+  const YEAR=2027,greeted=new WeakSet();
   const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   let clicks=0,lastClick=0,hatTimer=0,welcome;
   function removeAfter(el,ms){setTimeout(()=>el.remove(),ms)}
@@ -23,11 +23,10 @@ const NewYear=(()=>{
     }
   }
   function firstRound(){
-    if(TEST||SPEC||!G||G.round!==1)return false;
-    const h=Holidays.spotlight(),key=h?.id||'default';
-    if(greeted.get(G)===key)return false;
-    greeted.set(G,key);
-    Sound.say(key);
+    if(TEST||SPEC||!G||G.round!==1||greeted.has(G))return false;
+    greeted.add(G);
+    const h=Holidays.spotlight();
+    Sound.say(h?.audio||h?.id||'default');
     welcome?.remove();
     const toast=document.createElement('div');
     welcome=toast;

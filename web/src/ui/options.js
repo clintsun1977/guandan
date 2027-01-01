@@ -24,7 +24,10 @@ syncAudioBtns();
 for(const ev of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(ev,()=>{Sound.unlock();VC.wake()},{capture:true,passive:true});
 // Warm up just the current greeting while the player is still choosing a seat.
 document.addEventListener('click',()=>{
-  if(!$('#lobby').hidden)Sound.preload(Holidays.spotlight()?.id||'default');
+  if(!$('#lobby').hidden){
+    const h=Holidays.spotlight();
+    Sound.preload(h?.audio||h?.id||'default');
+  }
 },{capture:true,once:true});
 // coming back to the page (after switching apps or unlocking the iPad) wakes the sound up again where allowed
 document.addEventListener('visibilitychange',()=>{

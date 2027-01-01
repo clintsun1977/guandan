@@ -1,5 +1,6 @@
 """Render the game's preset lines with Qwen3-TTS on Apple Silicon, outside the page build."""
 import argparse
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -37,6 +38,10 @@ def lines():
             fields = re.findall(r"'([^']+)'", line)
             quiet = fields[3] == "quiet" or fields[0] in {"army", "riel", "indigenous"}
             yield fields[0], fields[-4] + ("。" if quiet else "！"), QUIET if quiet else CASUAL
+    extras = json.loads((SRC / "effects/holiday-extras.json").read_text(encoding="utf-8"))
+    for key, entry in extras.items():
+        for number, text in enumerate(entry["greetings"], start=2):
+            yield f"{key}{number}", text + ("？" if text.endswith("吗") else "！"), CASUAL
 
 
 def render(model, key, text, style):
@@ -45,11 +50,14 @@ def render(model, key, text, style):
     import numpy as np
 
     # Some short rhyming lines tend to be sung syllable by syllable. Use a conversational take.
-    retake = key in RETAKES
+    retake = key in RETAKES or bool(re.fullmatch(r"[a-z]+[2-5]", key))
     if retake:
         style = ("自然流畅地用普通话交谈，语气平和真诚，正常语速，一口气说完。" if style == QUIET
                  else "用普通话和好朋友聊天，语速稍快，轻松自然，流畅地一口气说完。")
-    mx.random.seed(42 if retake else 2027)
+    if key == "christmas2":
+        style = "请用标准普通话微笑着和朋友打招呼，语气温暖欢快，节奏自然，吐字清楚。"
+    seeds = {"spring2": 1234, "eve3": 23, "nationalcn3": 123, "dragon2": 539, "christmas2": 99}
+    mx.random.seed(seeds.get(key, 42 if retake else 2027))
     results = list(model.generate_custom_voice(
         text=text, speaker=VOICE, language="chinese", instruct=style,
         temperature=0.7, top_p=0.95, max_tokens=100,
@@ -92,6 +100,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path, help="Local MLX Qwen3-TTS 1.7B CustomVoice directory")
     parser.add_argument("ids", nargs="*", help="Only regenerate these preset IDs (default all)")
+    parser.add_argument("--missing", action="store_true", help="Only generate missing files")
     args = parser.parse_args()
     catalog = list(lines())
     unknown = set(args.ids) - {row[0] for row in catalog}
@@ -102,5 +111,5 @@ if __name__ == "__main__":
     AUDIO.mkdir(exist_ok=True, parents=True)
     tts = load_model(str(args.model.resolve()))
     for row in catalog:
-        if not args.ids or row[0] in args.ids:
+        if (not args.ids or row[0] in args.ids) and not (args.missing and (AUDIO / f"{row[0]}.mp3").exists()):
             render(tts, *row)
