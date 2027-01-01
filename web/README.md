@@ -26,9 +26,9 @@
 | `social/` | 表情：送礼物、表情、快捷语，联机经房主转发，电脑回礼（`emotes.js`，引用 guandanai） |
 | `app/` | 启动：恢复热更新状态（`boot.js`）、主入口（`main.js`） |
 
-节日装饰在 `styles/festive.css` 和 `effects/new-year.js`。每场第一局在洗牌时显示当期节日祝福，结局动画和结算卡也使用当期主题。无活动时，开局回到「2027，好牌常来」，打 A 通关时金色 2027 在烟花里逐字亮起。对局中连续点“掼蛋”七次，四家挂件或名牌一起弹跳并掉落金星。圣诞帽只在圣诞节的 15 天活动期内出现。新年表情在 `social/emotes.js`，包括全屏烟花、送红包时的全屏红包雨和画面中央的双杯碰杯动画。观众也可发送，房主按实际连接分配发送者身份并限流。
+节日装饰在 `styles/festive.css` 和 `effects/new-year.js`。每场第一局在洗牌时显示当期节日祝福，结局动画和结算卡也使用当期主题。无活动时，开局回到「2027，好牌常来」，打 A 通关时金色 2027 在烟花里逐字亮起。对局中连续点“掼蛋”七次，四家挂件或名牌一起弹跳并掉落金星。平安夜和圣诞节主题带有圣诞帽，切换到其他主题时自动摘下。新年表情在 `social/emotes.js`，包括全屏烟花、送红包时的全屏红包雨和画面中央的双杯碰杯动画。观众也可发送，房主按实际连接分配发送者身份并限流。
 
-[节日限定](../docs/holidays.md)按多伦多日期切换。`effects/holiday-dates.js` 计算节日和生效窗口，`effects/holidays.js` 定义开局祝福、昵称装饰、两款限定表情与结算寄语，`effects/holiday-fx.js` 绘制预览和全屏动画。样式在 `styles/holidays.css`、`styles/holiday-fx.css` 和 `styles/holiday-frames.css`。同日多节时，房主在开场事件中附带轮换序号 `holidayOffset`，快照保留该序号，确保重连或观战时四家主题一致。新增主题时同步更新日期规则、主题表、`effects/holiday-pairs.js` 的南北与东西挂件、开局语音和 `tests/holiday-dates.cjs` 的基准日期。浏览器回归见 `tests/holidays.cjs` 和 `tests/spectator-emotes.cjs`。
+[节日限定](../docs/holidays.md)按多伦多日期切换。`effects/holiday-dates.js` 按当天、即将到来、刚过去的顺序排列活动，组内优先离今天最近的节日。`effects/holidays.js` 定义开局祝福、昵称装饰、限定表情与结算寄语，`effects/holiday-fx.js` 绘制预览和全屏动画。样式在 `styles/holidays.css`、`styles/holiday-fx.css` 和 `styles/holiday-frames.css`。腊月二十三至二十四共用一个小年活动，按首日和末日分别向前、向后延伸 7 天。`little` 和 `littlesouth` 两套主题的语音和表情沿用原编号。小年或同日多节时，房主在开场事件中附带轮换序号 `holidayOffset`，快照保留该序号，确保重连或观战时四家主题一致。新增主题时同步更新日期规则、主题表、`effects/holiday-pairs.js` 的南北与东西挂件、开局语音和 `tests/holiday-dates.cjs` 的基准日期。浏览器回归见 `tests/holidays.cjs` 和 `tests/spectator-emotes.cjs`。
 
 `app/updates.js` 每分钟检查构建生成的 `version.json`。检测到更新后，等当前局结算动画完成，房主收到所有在座玩家和观众已保存的确认后才通知刷新。有人无法保存或 20 秒内没确认时推迟更新。单人模式同样等结算，训练模式不自动刷新。
 
@@ -38,7 +38,7 @@
 
 ## 普通话语音
 
-默认祝福、60 个节日开局和 10 条快捷语由 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 的 Serena 预设音色离线合成。浏览器只从本站加载 `audio/mandarin/<id>.mp3`。构建会核对预设编号并为每个文件生成缓存版本。普通构建和玩家设备都无需安装语音模型。
+默认祝福、60 条节日开局祝福和 10 条快捷语由 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 的 Serena 预设音色离线合成。浏览器只从本站加载 `audio/mandarin/<id>.mp3`。构建会核对预设编号并为每个文件生成缓存版本。普通构建和玩家设备都无需安装语音模型。
 
 修改台词后可在 Apple Silicon 的 Python 3.11 虚拟环境中重录。下面以春节和「这把一定过 A」为例，省略最后两个编号可重录整套。试听确认发音和停顿后重新构建，浏览器测试需要 Chrome 和 Node 22 以上。
 

@@ -30,11 +30,11 @@ async function testSpeech(){
     if(url.includes('/p02.'))return new Promise(resolve=>{release=()=>resolve(realFetch(url,...args))});
     return realFetch(url,...args);
   };
-  const spring=Date.parse('2027-02-06T12:00:00-05:00');
+  let clock=Date.parse('2027-02-06T12:00:00-05:00');
   const NativeDate=Date;
   window.Date=class extends NativeDate{
-    constructor(...args){super(...(args.length?args:[spring]))}
-    static now(){return spring}
+    constructor(...args){super(...(args.length?args:[clock]))}
+    static now(){return clock}
   };
   myDir='S';myNick='小南';$('#lobby').hidden=true;
   resetGame();Object.assign(G,{phase:'prep',round:1});render();
@@ -74,10 +74,29 @@ async function testSpeech(){
   $('#sfxBtn').click();
   await Sound.preload('p05');
   check(starts.length===4,'Pending speech resumed after mute');
+  // The same host alternates the openings across the two dates, then hands over to New Year's Eve.
+  NET.mode='guest';NET.humans=new Set([0,1,2,3]);
+  sessionStorage.removeItem('guandan-holiday-opening');
+  for(const [md,id] of [['01-23','little'],['01-23','littlesouth'],['01-30','little'],
+    ['01-31','littlesouth'],['02-01','eve'],['02-06','spring'],['02-07','valentine']]){
+    clock=Date.parse('2027-'+md+'T12:00:00-05:00');
+    const n=starts.length;
+    startRound(roundEvt(true));
+    await until(()=>starts.length===n+1);
+    check(starts[n]===await Sound.preload(id)&&Holidays.spotlight().id===id,'Wrong opening on '+md);
+    if(id.startsWith('little')){
+      check($('.holiday-greeting strong').textContent==='小年','Split holiday title');
+      startRound(roundEvt(false));
+      const next=id==='little'?'littlesouth':'little';
+      check(Holidays.spotlight().id===next&&starts.length===n+1,'Wrong next hand on '+md);
+    }
+  }
   window.Date=NativeDate;
+  const played=starts.length;
   const catalog=new Set(['default',...Emotes.EMOTES.filter(e=>e.kind==='phrase').map(e=>e.id)]);
   for(let d=0;d<365;d++){
-    for(const h of HolidayDates.active(new Date(Date.UTC(2027,0,1+d,16))))catalog.add(h.id);
+    for(const h of HolidayDates.active(new Date(Date.UTC(2027,0,1+d,16))))
+      for(const id of Holidays.variants(h.id))catalog.add(id);
   }
   const durations=[];
   for(const id of catalog){
@@ -87,7 +106,7 @@ async function testSpeech(){
     check(data.some(sample=>Math.abs(sample)>.12)&&data.every(sample=>Math.abs(sample)<1),'Silent or clipped '+id);
     durations.push(audio.duration);
   }
-  check(starts.length===4,'Preloading played a clip');
+  check(starts.length===played,'Preloading played a clip');
   check(requests.every(url=>/^audio\/mandarin\/[a-z0-9]+\.mp3\?v=[a-f0-9]{12}$/.test(url)),'Unexpected clip URL');
   return {catalog:[...catalog].sort(),seconds:Math.round(durations.reduce((s,n)=>s+n,0))};
 }

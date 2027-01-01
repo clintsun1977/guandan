@@ -131,7 +131,7 @@ const HolidayDates=(()=>{
       const [length,m1,m2,m5,m7,m8,m9,qingming,winter]=lunar[year];
       const spring=mmdd(m1),twelfth=spring-length;
       Object.assign(result,{
-        laba:twelfth+7,little:twelfth+22,littlesouth:twelfth+23,eve:spring-1,spring,lantern:spring+14,
+        laba:twelfth+7,little:twelfth+22,eve:spring-1,spring,lantern:spring+14,
         dragonhead:mmdd(m2)+1,qingming:serial(year,4,qingming),dragon:mmdd(m5)+4,
         qixi:mmdd(m7)+6,ghost:mmdd(m7)+14,midautumn:mmdd(m8)+14,double9:mmdd(m9)+8,
         winter:serial(year,12,winter)
@@ -152,11 +152,17 @@ const HolidayDates=(()=>{
       centres=[year-1,year,year+1].flatMap(holidays);
     }
     const events=[];
-    for(const [id,centre] of centres){
-      const delta=today-centre;
-      if(Math.abs(delta)<=7)events.push({id,day:new Date(centre*DAY).toISOString().slice(0,10),delta});
+    for(const [id,first] of centres){
+      // Little New Year spans both regional dates, lunar December 23 and 24.
+      const last=id==='little'?first+1:first;
+      const delta=today<first?today-first:Math.max(0,today-last);
+      if(Math.abs(delta)>7)continue;
+      const event={id,day:new Date(first*DAY).toISOString().slice(0,10),delta};
+      if(last!==first)event.lastDay=new Date(last*DAY).toISOString().slice(0,10);
+      events.push(event);
     }
-    return events.sort((a,b)=>Math.abs(a.delta)-Math.abs(b.delta)||b.delta-a.delta);
+    // Today leads, then the soonest upcoming occasion, then the most recent past one.
+    return events.sort((a,b)=>(a.delta>0)-(b.delta>0)||Math.abs(a.delta)-Math.abs(b.delta));
   }
   return {active};
 })();

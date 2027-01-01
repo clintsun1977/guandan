@@ -112,16 +112,18 @@ function checkPins(id,scene){
     await evaluate("for(let i=0;i<7;i++)$('.brand').click()");
     assert.equal(await count('.ny-star[data-drop]'),4);
 
-    // The hat has its own inclusive Christmas window, even while other themes are active.
-    for(const [iso,total] of [['2027-12-17T23:59:30',0],['2027-12-18T00:00:30',4],
-      ['2028-01-01T23:59:30',4],['2028-01-02T00:00:30',0]]){
+    // Automatic effects follow the leading occasion. Manual choices remain until expiry.
+    for(const [iso,total] of [['2027-12-22T23:59:30',0],['2027-12-23T00:00:30',4],
+      ['2027-12-25T23:59:30',4],['2027-12-26T00:00:30',0],['2028-01-01T23:59:30',0]]){
       await date(iso+'-05:00');
       assert.equal(await hats(),total,iso);
     }
     await checkTheme('newyear','gift');
+    await date('2028-01-02T00:00:30-05:00');
+    await checkTheme('laba','snow');
     await date('2027-12-27T12:00:00-05:00');
     await evaluate('G.round=2;render()');
-    await checkTheme('boxing','gift'); // No exact match today. Boxing Day is closest.
+    await checkTheme('nye','gift');
     await evaluate('G.round=1;render()');
     await date('2027-12-25T12:00:00-05:00');
     const active=await evaluate("HolidayDates.active(new Date()).map(h=>h.id)");
@@ -139,14 +141,28 @@ function checkPins(id,scene){
     }
     assert.equal(await openTab(),true);
     for(const id of active)assert.equal(await count(choices+'[data-id^="h-'+id+'-"]'),2);
+    // A single Little New Year section combines both sets of artwork and uses the later expiry.
+    for(const [iso,until] of [['01-23T00:00:00','2 月 7 日 截止'],['02-07T23:59:59','今日截止']]){
+      await date('2027-'+iso+'-05:00');
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('#emoteHolidays section')]
+        .filter(row=>row.querySelector('b').textContent.includes('小年'))
+        .map(row=>[row.querySelector('b').textContent,row.querySelector('small').textContent,
+          ...[...row.querySelectorAll('button')].map(b=>b.textContent)])`),
+        [['小年',until,'糖灯满天','灶糖纳福','年礼满天','开盒大吉']]);
+      for(const id of ['little','littlesouth'])for(const n of [0,1])
+        assert.equal(await evaluate(`Holidays.emote('h-${id}-${n}')?.theme.id`),id);
+    }
+    await date('2027-02-08T00:00:00-05:00');
+    assert.equal(await count(choices+'[data-id^="h-little"]'),0);
+    assert.equal(await evaluate("Holidays.emote('h-littlesouth-1')"),null);
     // Open every occasion on its actual date. Each variant should have a named button and visible preview.
     const checked=await evaluate(`(()=>{
       const seen=new Set();
       for(let t=Date.UTC(2027,0,1,16);t<Date.UTC(2028,0,1);t+=86400000){
-        const day=new Date(t),today=HolidayDates.active(day).filter(h=>!h.delta);
+        const day=new Date(t),today=HolidayDates.active(day).filter(h=>!h.delta).flatMap(h=>Holidays.variants(h.id));
         if(!today.length)continue;
         setGameDate(day.toISOString());
-        for(const {id} of today)for(const variant of [0,1]){
+        for(const id of today)for(const variant of [0,1]){
           const key='h-'+id+'-'+variant,button=$('#emoteHolidays [data-id="'+key+'"]');
           const canvas=button?.querySelector('canvas');
           if(!canvas||!button.getAttribute('aria-label'))throw Error('Missing preview '+key);
@@ -191,6 +207,15 @@ function checkPins(id,scene){
     await evaluate('G.round++;render();showResult()');
     assert.equal(await count('#panel .holiday-result[data-holiday=canada]'),1);
     await checkTheme('canada','maple');
+    await date('2027-07-02T00:00:00-04:00');
+    await checkTheme('nunavut','snow');
+    assert.equal(await count('#panel .holiday-result[data-holiday=nunavut]'),1);
+    await date('2027-01-31T23:59:59-05:00');
+    await checkTheme('littlesouth','gift');
+    assert.equal(await evaluate("$('#panel .holiday-result b').textContent"),'小年');
+    await date('2027-02-01T00:00:00-05:00');
+    await checkTheme('eve','gift');
+    assert.equal(await count('#panel .holiday-result[data-holiday=eve]'),1);
     assert.equal(await count('.emote-show.'+first),0);
     await date('2027-07-20T12:00:00-04:00');
     assert.equal(await count('#panel .holiday-result'),0);
@@ -245,13 +270,14 @@ function checkPins(id,scene){
       const seen=new Set(),lines=new Set();
       sessionStorage.removeItem('guandan-holiday-opening');
       for(let t=Date.UTC(2027,0,1,16);t<Date.UTC(2028,0,1);t+=86400000){
-        const day=new Date(t),today=HolidayDates.active(day).filter(h=>!h.delta);
+        const day=new Date(t),today=HolidayDates.active(day).filter(h=>!h.delta&&h.day===day.toISOString().slice(0,10))
+          .flatMap(h=>Holidays.variants(h.id));
         if(!today.length)continue;
         setGameDate(day.toISOString());
         for(let i=0;i<today.length;i++){
           const event=roundEvt(true);event.cutter=1;
           startRound(event);
-          const id=today[i].id,el=$('.holiday-greeting'),line=el?.querySelector('span')?.textContent;
+          const id=today[i],el=$('.holiday-greeting'),line=el?.querySelector('span')?.textContent;
           if(el?.dataset.holiday!==id||!line||!el.querySelector('canvas')||el.textContent.includes('2027'))
             throw Error('Missing holiday opening '+id);
           const r=el.getBoundingClientRect();

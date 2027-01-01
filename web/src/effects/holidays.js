@@ -8,8 +8,8 @@ const Holidays=(()=>{
   const gold='#ffe294',cream='#fff1ce',pearl='#deefff',rose='#ffdae9',mint='#d1ffde';
   // Traditional Chinese calendar and seasonal observances.
   theme('laba','腊八节','🥣','snow',ice,cream,'腊八添福，暖暖开局','腊八粥香，岁末年暖','粥香飘雪','冰花粥暖');
-  theme('little','北方小年','🍬','lantern',red,gold,'糖瓜甜，愿你手气也甜','灶糖甜，年味浓','糖灯满天','灶糖纳福');
-  theme('littlesouth','南方小年','🍊','gift',peach,gold,'小年纳福，开局大吉','辞旧迎新，大吉大利','年礼满天','开盒大吉');
+  theme('little','小年','🍬','lantern',red,gold,'糖瓜甜，愿你手气也甜','灶糖甜，年味浓','糖灯满天','灶糖纳福');
+  theme('littlesouth','小年','🍊','gift',peach,gold,'小年纳福，开局大吉','辞旧迎新，大吉大利','年礼满天','开盒大吉');
   theme('eve','除夕','🥟','gift',red,cream,'围炉守岁，团圆开桌','今夜围坐，岁岁团圆','年礼纷飞','团圆福盒');
   theme('spring','春节','🧨','lantern',red,gold,'新春开好局，福气满牌桌','新春大吉，好牌连连','福灯满天','红灯纳福');
   theme('lantern','元宵节','🏮','moon',peach,gold,'花灯亮，愿你事事圆满','月圆灯明，人团圆','月上柳梢','花灯映月');
@@ -73,7 +73,9 @@ const Holidays=(()=>{
   theme('christmas','圣诞节','🎄','snow',ice,cream,'圣诞铃响，好牌送到家','圣诞快乐，愿美好降临','漫天飞雪','雪晶绽放');
   theme('nye','跨年夜','🕛','gift',violet,gold,'倒数开始，好运陪你跨年','新年倒数，下一局见','跨年礼雨','零点惊喜');
 
-  let current=[],nearest=[],minute=-1,signature='',pinKey='',onChange;
+  // One calendar entry and menu section can offer multiple themes. Keep preset and audio IDs stable.
+  const variants=id=>id==='little'?['little','littlesouth']:[id];
+  let rotation=[],minute=-1,signature='',pinKey='',onChange,lastOpening;
   const presets=new Map(),seen=new WeakSet();
   function paint(el,h){
     el.dataset.holiday=h.id;
@@ -81,23 +83,21 @@ const Holidays=(()=>{
     el.style.setProperty('--fest-color',h.accent);
     el.style.setProperty('--fest-ink',h.gold);
   }
-  // Only the host advances the starting theme. Several holidays can share a date
-  // (e.g. Family Day and Islander Day), so each can open a match.
+  // Only the host advances the opening. Keep rotating even if storage is unavailable.
   function nextOffset(){
     refresh(false);
-    if(nearest.length<2)return 0;
-    const key='guandan-holiday-opening',day=nearest[0].day;
-    try{
-      const previous=JSON.parse(sessionStorage.getItem(key));
-      const index=previous?.day===day&&Number.isInteger(previous.index)&&previous.index>=0?
-        (previous.index+1)%nearest.length:0;
-      sessionStorage.setItem(key,JSON.stringify({day,index}));
-      return index;
-    }catch(_){return 0}
+    if(rotation.length<2)return 0;
+    const key='guandan-holiday-opening',day=rotation[0].day;
+    if(!lastOpening)try{lastOpening=JSON.parse(sessionStorage.getItem(key))}catch(_){}
+    const index=lastOpening?.day===day&&Number.isSafeInteger(lastOpening.index)&&lastOpening.index>=0?
+      (lastOpening.index+1)%rotation.length:0;
+    lastOpening={day,index};
+    try{sessionStorage.setItem(key,JSON.stringify(lastOpening))}catch(_){}
+    return index;
   }
   function selected(){
-    if(!nearest.length)return null;
-    return nearest[((G?.holidayOffset||0)+Math.max(0,(G?.round||1)-1))%nearest.length];
+    if(!rotation.length)return null;
+    return rotation[((G?.holidayOffset||0)+Math.max(0,(G?.round||1)-1))%rotation.length];
   }
   function spotlight(){
     refresh(false);
@@ -123,10 +123,10 @@ const Holidays=(()=>{
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)HolidayFX.play(h,0,parent,'ambient');
   }
   function pins(){
-    const h=selected(),christmas=current.some(d=>d.id==='christmas');
+    const h=selected(),christmas=h?.id==='christmas'||h?.id==='christmaseve';
     // The first refresh precedes lobby initialization. Repaint on seat changes too.
     const redSelf=!G||isRedSeat(0);
-    const key=(h?.id||'')+'|'+christmas+'|'+redSelf;
+    const key=(h?.id||'')+'|'+redSelf;
     if(pinKey===key)return;
     pinKey=key;
     document.body.classList.toggle('christmas-hats',christmas);
@@ -177,17 +177,19 @@ const Holidays=(()=>{
       const active=HolidayDates.active(),key=active.map(h=>h.id+':'+h.day+':'+h.delta).join(',');
       if(key!==signature){
         signature=key;
-        current=active.map(d=>({...themes.get(d.id),...d}));
-        nearest=current.filter(h=>h.day===current[0].day);
+        rotation=[];
         presets.clear();
-        for(const h of current){
-          h.effects=h.labels.map((label,variant)=>{
+        const sections=active.map(date=>{
+          const group=variants(date.id).map(id=>({...date,...themes.get(id)}));
+          if(date.delta===active[0].delta)rotation.push(...group);
+          const effects=group.flatMap(h=>h.labels.map((label,variant)=>{
             const id='h-'+h.id+'-'+variant;
             const e={id,kind:'emoji',label:h.name+' · '+label,text:h.icon,theme:h,variant};
             presets.set(id,e);return e;
-          });
-        }
-        onChange?.(current);
+          }));
+          return {...group[0],effects};
+        });
+        onChange?.(sections);
         result();
       }
     }
@@ -206,5 +208,5 @@ const Holidays=(()=>{
     refresh(false);
     return presets.get(id)||null;
   }
-  return{watch,refresh,emote,result,spotlight,nextOffset,ribbon,backdrop};
+  return{watch,refresh,emote,result,spotlight,nextOffset,ribbon,backdrop,variants};
 })();

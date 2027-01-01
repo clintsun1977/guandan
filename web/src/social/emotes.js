@@ -547,17 +547,17 @@ const Emotes=(()=>{
       const row=document.createElement('section');
       row.style.setProperty('--fest-color',h.accent);
       row.style.setProperty('--fest-ink',h.gold);
-      const end=new Date(h.day+'T00:00:00Z');
+      const end=new Date((h.lastDay||h.day)+'T00:00:00Z');
       end.setUTCDate(end.getUTCDate()+7);
       const until=(end.getUTCMonth()+1)+' 月 '+end.getUTCDate()+' 日';
       row.innerHTML='<header><b>'+h.name+'</b><small>'+(h.delta===7?'今日截止':until+' 截止')+'</small></header>';
       for(const e of h.effects){
         const b=document.createElement('button');
         b.type='button';b.className='emote-choice holiday-choice';b.dataset.id=e.id;
-        b.setAttribute('aria-label',e.label);b.title=h.phrase;
+        b.setAttribute('aria-label',e.label);b.title=e.theme.phrase;
         const preview=document.createElement('span');preview.className='holiday-preview';
         previews.push([e,preview]);
-        b.append(preview,h.labels[e.variant]);
+        b.append(preview,e.theme.labels[e.variant]);
         b.onclick=()=>{if(sendEmote(e.id))setPanel(false)};
         row.append(b);
       }
