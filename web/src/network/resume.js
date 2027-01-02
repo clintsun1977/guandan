@@ -118,7 +118,7 @@ const mutedIds=()=>[...NET.specs.values()].filter(v=>v.muted).map(v=>v.sid);
 function broadcastPeers(){const peers=vcPeers();broadcast({t:'vpeers',peers});VC.update(peers);broadcastSpecs()}
 // who is watching (names, and who has asked to play) and, once a player has agreed to rest, who gives way to whom: told to everyone
 function specsMsg(){
-  return{t:'specs',list:[...NET.specs.values()].filter(v=>v.ready).map(v=>({sid:v.sid,name:v.name,want:!!v.want})),
+  return{t:'specs',list:[...NET.specs.values()].filter(v=>v.ready).map(v=>({sid:v.sid,name:v.name,want:!!v.want,quiet:!!v.quiet})),
     swap:NET.swap?{spec:NET.swap.specName,rest:NET.swap.restName}:null};
 }
 function broadcastSpecs(){const m=specsMsg();NET.specList=m.list;NET.swapInfo=m.swap;broadcast(m);renderSpecBar()}
@@ -157,7 +157,7 @@ function hostOnClose(conn,how='drop'){
   if(sp&&sp.conn===conn){
     NET.specs.delete(conn.peer);delete NET.mics[sp.sid];
     if(NET.swap&&NET.swap.sid===sp.sid&&!NET.swapIn)NET.swap=null;
-    if(NET.started)setMsg(`${sp.name} 离开了观战`);
+    if(NET.started&&!sp.quiet)setMsg(`${sp.name} 离开了观战`);
     if(NET.started){broadcastPeers();broadcast({t:'mics',m:NET.mics})}syncRoomOpt();
     return;
   }

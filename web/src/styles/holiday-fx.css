@@ -20,9 +20,13 @@
   translate: -50% 0;
   display: flex;
   align-items: center;
-  gap: .5em;
+  gap: .48em;
   color: var(--holiday-gold);
-  background: radial-gradient(ellipse, #06181dee, #06181d9c 46%, transparent 72%);
+  padding: .06em .85em .12em;
+  background:
+    linear-gradient(90deg,transparent,var(--holiday-gold),transparent) center top / 88% 1px no-repeat,
+    linear-gradient(90deg,transparent,var(--holiday-gold),transparent) center bottom / 88% 1px no-repeat,
+    linear-gradient(90deg,transparent,#0d172de0 12%,color-mix(in srgb,var(--holiday-accent) 18%,#0d1226f5),#0d172de0 88%,transparent);
   text-shadow: 0 1px 4px #193738, 0 2px 6px #0009;
   font: 900 clamp(19px, 3.1vmin, 28px)/1.7 var(--font-display, serif);
   letter-spacing: .08em;
@@ -35,9 +39,11 @@
 .holiday-fx strong::before,
 .holiday-fx strong::after {
   content: "";
-  width: min(8vw, 52px);
-  height: 1.5px;
-  background: linear-gradient(to right, transparent, currentColor);
+  width: min(6vw, 43px);
+  height: 9px;
+  flex:none;
+  background: linear-gradient(to right, transparent, currentColor) left center / 79% 1px no-repeat,
+    radial-gradient(circle,currentColor 0 48%,transparent 55%) right center / 8px 8px no-repeat;
   box-shadow: 0 1px 3px #0002;
 }
 .holiday-fx strong::after { transform: rotate(180deg) }

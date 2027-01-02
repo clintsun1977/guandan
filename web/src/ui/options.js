@@ -5,7 +5,8 @@
 function syncRoomOpt(){
   const code=NET.mode==='host'?NET.code:NET.mode==='guest'?(SPEC?NET.specCode:NET.lastCode):'';
   $('#roomOpt').hidden=!code;$('#roomOptNum').textContent=code||'';
-  const box=$('#specVoice'),list=NET.mode==='host'?[...NET.specs.values()].filter(v=>v.ready):[];
+  // Keep the host's mute switch available if a quiet spectator starts talking.
+  const box=$('#specVoice'),list=NET.mode==='host'?[...NET.specs.values()].filter(v=>v.ready&&(!v.quiet||v.muted||NET.mics[v.sid])):[];
   box.hidden=!list.length;
   box.innerHTML=list.map(v=>`<button class="link tog" data-sid="${v.sid}" aria-pressed="${!v.muted}" title="关掉后这位观战的人不能说话（还能听）">观战 ${esc(v.name)}：语音${v.muted?'已关':'开'}</button>`).join('');
 }
@@ -80,8 +81,9 @@ addEventListener('resize',placeSpecBar);
 function renderSpecBar(){
   const bar=$('#specBar'),list=NET.specList||[];
   if(bar){
-    bar.hidden=!list.length;
-    bar.innerHTML=list.map(s=>`<div class="stag" data-sid="${s.sid}"><span class="sn">${String(s.name).replace(/[<>&"']/g,'')}</span><span class="vc" data-sid="${s.sid}">${VC.spk}</span></div>`).join('');
+    const visible=list.filter(s=>!s.quiet);
+    bar.hidden=!visible.length;
+    bar.innerHTML=visible.map(s=>`<div class="stag" data-sid="${s.sid}"><span class="sn">${String(s.name).replace(/[<>&"']/g,'')}</span><span class="vc" data-sid="${s.sid}">${VC.spk}</span></div>`).join('');
     VC.paint();placeSpecBar();
   }
   const ban=$('#wantBanner'),w=list.filter(s=>s.want),sw=NET.swapInfo;

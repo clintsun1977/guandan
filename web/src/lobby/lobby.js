@@ -11,11 +11,12 @@ const seatBtns=[...document.querySelectorAll('.seat-btn')];
 const lobbyStatus=(t,hot)=>{const e=$('#lobbyStatus');e.textContent=t||'';e.classList.toggle('hot',!!hot)};
 // names end up in the page's markup, so characters that could form tags are dropped; a phone allows three characters
 // (letters or Chinese characters), so the name fits its small plates, a computer or tablet eight.
-// The nicknames that get Top 5 (coach.js), and clint (whose rooms are 8888, host.js), are allowed in full on a phone too:
+// Keep names used by the coach, room creation and spectator display intact on a phone:
 // while what is typed could still become one of them the box takes eight characters, and the name is kept whole only
 // if it is one of them exactly
 const TOP5_NAMES=['stezer0','koala'];
-const WHOLE_NAMES=[...TOP5_NAMES,'clint'];
+const QUIET_WATCH_NAME='0x42';
+const WHOLE_NAMES=[...TOP5_NAMES,'clint',QUIET_WATCH_NAME];
 const nickClean=v=>v.replace(/[<>&"']/g,'').trim();
 const nickWholeStart=v=>{const s=nickClean(v).toLowerCase();return!!s&&WHOLE_NAMES.some(n=>n.startsWith(s))};
 const nickMax=()=>isPhone()&&!nickWholeStart($('#nick').value)?3:8;

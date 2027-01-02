@@ -46,6 +46,7 @@ const Emotes=(()=>{
   let muted=false,coolingUntil=0,pendingGift=null;
   const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const spectator=sid=>(NET.specList||[]).find(s=>s.sid===sid)||[...NET.specs.values()].find(s=>s.sid===sid&&s.ready);
+  const unsigned=local=>local>=10&&!!spectator(local)?.quiet;
   const ownSender=()=>SPEC?NET.sid:0;
 
   function seatName(local){
@@ -56,14 +57,19 @@ const Emotes=(()=>{
     return name||SEAT_NAMES[local];
   }
   // the name plate a seat's emotes point at, in this page's own numbering (0 = you)
-  const plateOf=local=>local>=10?$(`#specBar .stag[data-sid="${local}"]`):local===0?$('#mebar .meinfo'):$(`#seat${local} .who`);
+  function plateOf(local){
+    if(local<10)return local===0?$('#mebar .meinfo'):$(`#seat${local} .who`);
+    // Quiet spectators have no nameplate. Anchor their voluntary reactions below the toolbar.
+    return unsigned(local)?$('.bar .acts'):$(`#specBar .stag[data-sid="${local}"]`);
+  }
   function centerOf(local){const r=plateOf(local)?.getBoundingClientRect();return r?{x:r.left+r.width/2,y:r.top+r.height/2}:null}
   // beside the plate: below the far seat, inward for the sides, above your own; kept inside the window
   function place(bubble,local){
     const plate=plateOf(local);
     if(!plate)return;
     const r=plate.getBoundingClientRect(),gap=8;
-    const [left,top,translate]=local>=10?[r.left-gap,r.top+r.height/2,'-100% -50%']:local===2?[r.left+r.width/2,r.bottom+gap,'-50% 0']:local===3?[r.right+gap,r.top+r.height/2,'0 -50%']
+    const [left,top,translate]=unsigned(local)?[innerWidth/2,innerHeight*.33,'-50% -50%']:
+      local>=10?[r.left-gap,r.top+r.height/2,'-100% -50%']:local===2?[r.left+r.width/2,r.bottom+gap,'-50% 0']:local===3?[r.right+gap,r.top+r.height/2,'0 -50%']
       :local===1?[r.left-gap,r.top+r.height/2,'-100% -50%']:[r.left+r.width/2,r.top-gap,'-50% -100%'];
     Object.assign(bubble.style,{left:`${left}px`,top:`${top}px`,translate});
     const box=bubble.getBoundingClientRect(),margin=6;
@@ -132,14 +138,14 @@ const Emotes=(()=>{
     else el.textContent=e.text;
   }
   // the gift lands on the receiver's plate with its own effect and sound
-  function land(from,to,e){
+  function land(from,to,e,anonymous){
     if(muted&&from!==ownSender())return;
     const at=centerOf(to);
     if(!at)return;
     document.querySelector(`.emote-gift[data-to="${to}"]`)?.remove();
     const gift=document.createElement('div');
     gift.className=`emote-gift ${e.id}`;gift.dataset.from=String(from);gift.dataset.to=String(to);
-    giftArt(gift,e);gift.title=`${seatName(from)} → ${seatName(to)}：${e.label}`;
+    giftArt(gift,e);gift.title=anonymous?`${seatName(to)}收到${e.label}`:`${seatName(from)} → ${seatName(to)}：${e.label}`;
     gift.style.left=`${at.x}px`;gift.style.top=`${at.y}px`;
     document.body.append(gift);
     removeLater(gift,LAND_MS);
@@ -153,11 +159,12 @@ const Emotes=(()=>{
   }
   // throw a gift from one seat to another (both in this page's numbering)
   function throwGift(from,to,e){
-    const start=centerOf(from),end=centerOf(to);
+    // Resolve once before flight so leaving the room cannot change the gift's attribution.
+    const anonymous=unsigned(from),start=anonymous?{x:innerWidth/2,y:0}:centerOf(from),end=centerOf(to);
     if(!start||!end)return false;
-    announce(`${seatName(from)}送给${seatName(to)}：${e.label}`);
+    announce(anonymous?`${seatName(to)}收到${e.label}`:`${seatName(from)}送给${seatName(to)}：${e.label}`);
     if(e.id==='g04'&&!reducedMotion())celebrateEmote(from,e.id);
-    if(reducedMotion()||typeof document.body.animate!=='function'){land(from,to,e);return true}
+    if(reducedMotion()||typeof document.body.animate!=='function'){land(from,to,e,anonymous);return true}
     const flight=document.createElement('div');
     flight.className=`emote-flight ${e.id}`;giftArt(flight,e);
     flight.style.left=`${start.x}px`;flight.style.top=`${start.y}px`;
@@ -170,7 +177,7 @@ const Emotes=(()=>{
       {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(${spin}deg)`},
     ],{duration:FLIGHT_MS,easing:'ease-in-out',fill:'forwards'});
     sound('whoosh');
-    setTimeout(()=>{flight.remove();land(from,to,e)},FLIGHT_MS);
+    setTimeout(()=>{flight.remove();land(from,to,e,anonymous)},FLIGHT_MS);
     return true;
   }
   // Each preset uses one full-screen layer, even when several people send it together.
@@ -380,17 +387,26 @@ const Emotes=(()=>{
   function popBubble(local,e){
     if(!plateOf(local))return false;
     document.querySelector(`.emote-bubble[data-seat="${local}"]`)?.remove();
+    const icon=specialIcon(e.id),anonymous=unsigned(local);
+    if(anonymous&&(e.theme||(icon&&!reducedMotion()))){
+      announce(e.label);
+      celebrateEmote(local,e.id,e.theme&&e);
+      return true;
+    }
     const bubble=document.createElement('div');
     bubble.className=`emote-bubble kind-${e.kind} ${e.id}`;bubble.dataset.seat=String(local);
-    const icon=specialIcon(e.id);
-    if(icon&&!reducedMotion())bubble.innerHTML=icon;
+    if(e.theme){
+      bubble.classList.add('holiday-reaction');
+      bubble.style.setProperty('--fest-color',e.theme.accent);
+      HolidayFX.play(e.theme,e.variant,bubble,'preview');
+    }else if(icon&&!reducedMotion())bubble.innerHTML=icon;
     else bubble.textContent=e.text;
     bubble.title=e.label;
     document.body.append(bubble);
     place(bubble,local);
     clearTimeout(timers.get(local));
     timers.set(local,setTimeout(()=>bubble.remove(),SHOW_MS));
-    announce(`${seatName(local)}：${e.label}`);
+    announce(anonymous?e.label:`${seatName(local)}：${e.label}`);
     if(e.kind==='phrase')Sound.say(e.id,local!==ownSender());
     else if(e.theme)celebrateEmote(local,e.id,e);
     else if(icon)celebrateEmote(local,e.id);
@@ -545,6 +561,7 @@ const Emotes=(()=>{
     if(show&&!active.some(h=>h.effects.some(e=>e.id===show.id)))show.stop();
     for(const h of active){
       const row=document.createElement('section');
+      row.dataset.scene=h.scene;
       row.style.setProperty('--fest-color',h.accent);
       row.style.setProperty('--fest-ink',h.gold);
       const end=new Date(h.end+'T00:00:00Z');

@@ -19,21 +19,58 @@ html.phone .holiday-pin{width:20px;height:20px;font-size:17px}
 #emoteHolidays{overscroll-behavior:contain;padding:0 3px 2px;scrollbar-width:thin}
 #emoteHolidays section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px}
 #emoteHolidays section+section{margin-top:14px}
-#emoteHolidays header{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:3px}
+#emoteHolidays header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:7px}
+#emoteHolidays header::after{
+  content:"";height:1px;background:linear-gradient(to right,color-mix(in srgb,var(--fest-ink) 42%,transparent),transparent);flex:1
+}
+#emoteHolidays header small{order:1}
 #emoteHolidays b{font-size:15px;color:var(--fest-ink);letter-spacing:.04em}
 #emoteHolidays small{font-size:11px;color:#c3d5ce;white-space:nowrap}
 #emoteHolidays>small{display:block;margin:11px 0 0;text-align:center}
 .holiday-choice{
-  border-radius:13px;background:#14342f;overflow:hidden;padding:0 0 7px;
-  font-size:14px;font-weight:600;letter-spacing:.05em;border-color:#ffffff24;
-  background:linear-gradient(175deg,color-mix(in srgb,var(--fest-color) 15%,#112831),#101f24);
+  --rim:color-mix(in srgb,var(--fest-ink) 74%,var(--fest-color));
+  --hue:color-mix(in srgb,var(--fest-color) 41%,#10142d);
+  --shade:color-mix(in srgb,var(--fest-color) 12%,#071423);
+  position:relative;isolation:isolate;border-radius:14px;overflow:hidden;padding:0 0 8px;
+  font:700 14px/1.25 var(--font-display,serif);letter-spacing:.08em;
+  color:#fffae9;text-shadow:0 1px 3px #0009;border-color:color-mix(in srgb,var(--rim) 54%,#172029);
+  background:
+    radial-gradient(ellipse 82% 78% at 50% 22%,var(--hue),transparent),
+    linear-gradient(165deg,var(--shade),#0b1320);
+  box-shadow:inset 0 0 0 2px #0003,inset 0 1px 0 2px #fffcdf29,0 3px 5px #0003
 }
-.holiday-choice:is(:hover,:focus-visible){border-color:var(--fest-ink)}
+.holiday-choice::before,.holiday-choice::after{
+  content:"";position:absolute;bottom:15px;height:3px;width:16%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--rim)) center left/74% 1px no-repeat,
+    radial-gradient(ellipse at center,var(--rim) 0 53%,transparent 56%) center right/5px 4px no-repeat
+}
+.holiday-choice::before{left:7%}
+.holiday-choice::after{right:7%;transform:rotate(180deg)}
+.holiday-choice:is(:hover,:focus-visible){
+  border-color:var(--fest-ink);box-shadow:inset 0 0 17px color-mix(in srgb,var(--rim) 21%,transparent)
+}
 .holiday-choice:active{transform:scale(.96)}
 .holiday-preview{position:relative;display:block;aspect-ratio:296/164;width:100%;margin-bottom:3px;
   background:radial-gradient(ellipse at center,color-mix(in srgb,var(--fest-color) 14%,transparent),transparent 74%)}
 .holiday-preview .holiday-fx{animation:none}
 .holiday-preview .holiday-fx canvas{display:block}
+.holiday-choice .holiday-preview{margin-bottom:0}
+.holiday-choice .holiday-preview::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(122deg,transparent 11%,#fff9de0f 12%,transparent 32%),
+    radial-gradient(ellipse at center,color-mix(in srgb,var(--fest-color) 20%,transparent),transparent 72%);
+}
+#emoteHolidays [data-scene=quiet] .holiday-choice{--hue:#41585c;--shade:#122733}
+#emoteHolidays [data-scene=halloween] .holiday-choice{--hue:#633778;--shade:#231631}
+#emoteHolidays [data-scene=moon] .holiday-choice{--hue:#455590;--shade:#181c39}
+#emoteHolidays [data-scene=lantern] .holiday-choice{--hue:#a43a2d;--shade:#561227}
+#emoteHolidays [data-scene=river] .holiday-choice{--hue:#297e72;--shade:#0e333f}
+.emote-bubble.kind-emoji.holiday-reaction{
+  width:56px;height:47px;border-radius:15px;padding:0;overflow:hidden;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--fest-color) 36%,#152637),#091b27);
+  border:1px solid #fff2b998;box-shadow:0 4px 11px #0005,inset 0 1px 2px #fff3
+}
+.holiday-reaction .holiday-fx{animation:none;inset:-1px -15px}
 /* The result keeps the real score and the next button accessible during the entrance. */
 .panel[data-kind=result]:has(.holiday-result){
   border-color:color-mix(in srgb,#ffde99 60%,#163829);

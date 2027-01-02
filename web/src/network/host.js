@@ -81,7 +81,10 @@ function hostOnData(conn,d){
     if(d&&d.t==='update-check')AppUpdates.check();
     if(d&&d.t==='emote'&&NET.started&&sp.ready)Emotes.hostSpecEmote(sp.sid,d.id,d.to);
     // a spectator's microphone: on only if the host has not turned the spectator's voice off
-    if(d&&d.t==='mic'){NET.mics[sp.sid]=!!d.on&&!sp.muted;broadcast({t:'mics',m:NET.mics});VC.paint()}
+    if(d&&d.t==='mic'){
+      NET.mics[sp.sid]=!!d.on&&!sp.muted;broadcast({t:'mics',m:NET.mics});VC.paint();
+      if(sp.quiet)syncRoomOpt();
+    }
     // 请战: the spectator asks to play the next round
     if(d&&d.t==='want'&&NET.started){sp.want=true;broadcastSpecs()}
     return;
@@ -118,12 +121,18 @@ function hostWatch(conn,info,d){
   // (a spectator on another version of the page is let in too: a new version is often put up while a game is on, and
   // watching only shows the host's table; players, who make moves, must still have the host's version)
   if(!returning&&NET.specs.size+(NET.returnSpecs?.size||0)>=SPEC_MAX){if(conn.open)conn.send({t:'specfull'});return}
-  const name=String(d.name||'').replace(/[<>&"']/g,'').slice(0,8)||'观众';
+  // Keep the spectator nickname out of the roster, voice controls and seat requests.
+  // A subsequent sit request carries the player's actual nickname independently.
+  const nick=nickClean(String(d.name||'')).slice(0,8),quiet=nick===QUIET_WATCH_NAME;
+  const name=quiet?'观众':nick||'观众';
   if(returning)NET.returnSpecs.delete(d.ticket);
   const sid=returning?.sid??(NET.specSeq=(NET.specSeq||9)+1);
-  NET.specs.set(conn.peer,{conn,name,seen:Date.now(),ready:false,sid,muted:!!returning?.muted,want:!!returning?.want});
-  const n=NET.specs.size,say=`${name} 来观战（现在 ${n} 人观战）`;
-  if(NET.started)setMsg(say);else lobbyStatus(say);
+  NET.specs.set(conn.peer,{conn,name,quiet,seen:Date.now(),ready:false,sid,muted:!!returning?.muted,want:!!returning?.want});
+  if(!quiet){
+    const n=[...NET.specs.values()].filter(v=>!v.quiet).length;
+    const say=`${name} 来观战（现在 ${n} 人观战）`;
+    if(NET.started)setMsg(say);else lobbyStatus(say);
+  }
   if(conn.open)conn.send({t:'wait',started:!!NET.started,ver:VERSION});
   syncRoomOpt();
 }
