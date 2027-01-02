@@ -125,7 +125,7 @@ async function checkCoach(){
     assert.deepEqual(await tab.evaluate('BOT_MODELS'),catalog);
     assert.deepEqual(catalog.models.map(m=>m.id).sort(),choices);
     assert.equal(await tab.evaluate('botId()'),'danmcai');
-    assert.deepEqual(await tab.evaluate(`[...document.querySelectorAll('[data-rule="bot"]')].map(b=>b.dataset.val).sort()`),choices);
+    assert.deepEqual(await tab.evaluate(`[...document.querySelectorAll('[data-rule="bot"]')].map(b=>b.dataset.val)`),choices);
     for(const width of [320,375,390,640,768,820,1194,1280]){
       await tab.send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
       const buttons=await tab.evaluate(`[...document.querySelectorAll('[data-rule="bot"]')].map(b=>({
