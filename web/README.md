@@ -42,7 +42,7 @@
 
 `app/table-return.js` 只在计划更新时把恢复信息写进各自标签页的 `sessionStorage`，恢复成功后清除。房主按原房号恢复结算快照，玩家和观众用各自的凭据重连。原座位预留 60 秒，超时后交给电脑，玩家仍可回来。双方等级、打 A 次数、进贡顺序、规则和牌谱编号延续。重新点“下一局”后继续，已经通关或平局时点“再来一场”从 2 开始。已经打开的旧版页面尚未保存这些信息，首次更新无法自动回桌。
 
-大厅提供 danMCai `029`（默认）和 GuanZero `058`。模型清单与推理代码见 [bot/](../bot/README.md)。浏览器从本站加载模型权重和 `bot/neural/vendor/` 中的 ONNX Runtime Web。Clint 规则负责进还贡、异常和超时处理。
+大厅提供 danMCai `029`（默认）、GuanZero `058` 和 Clint 规则机器人。模型清单与推理代码见 [bot/](../bot/README.md)。前两种从本站加载模型权重和 `bot/neural/vendor/` 中的 ONNX Runtime Web。Clint 直接使用内置规则出牌，也负责进还贡、异常和超时处理。
 
 ## 普通话语音
 

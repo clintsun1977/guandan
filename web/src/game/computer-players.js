@@ -1,7 +1,6 @@
-// Only the host or solo player runs the table's selected network. Retired choices from
-// saved rules or a returning table use the catalog default. Clint covers a failed network.
+// The host or solo player runs the selected bot. Clint is also the fallback for a failed network.
 const botWaitMs=()=>Math.min(60000,playMs());
-const botChoice=id=>NeuralBot.has(id)?id:BOT_MODELS.defaultId;
+const botChoice=id=>BOT_MODELS.models.some(m=>m.id===id)?id:BOT_MODELS.defaultId;
 const botId=()=>botChoice(RULES.bot);
 const botLabel=()=>NeuralBot.models.find(m=>m.id===botId()).label;
 function applyTableRules(rules){
@@ -12,7 +11,7 @@ let botFailed='';
 const BOT_USED=[]; // which computer actually made each seat's last move (for the round records)
 function botPreload(){
   const id=botId();
-  if(!isHost()||TEST)return;
+  if(!isHost()||TEST||!NeuralBot.has(id))return;
   NeuralBot.preload(id).then(()=>{if(botFailed===id)botFailed=''},e=>console.warn('电脑模型没能加载',e));
 }
 // Both the coach and the computer receive only this seat's cards and public information.
@@ -23,7 +22,7 @@ function botView(p){
 }
 function botStart(p){
   const id=botId();
-  if(botFailed===id){G.nn=null;brainStart(p);return}
+  if(!NeuralBot.has(id)||botFailed===id){G.nn=null;brainStart(p);return}
   const nn={key:G.tok+':'+G.log.length+':'+p,id,at:performance.now(),done:false,pl:null,err:null};
   G.nn=nn;
   NeuralBot.decide(id,botView(p),p,NET.off).then(pl=>{nn.pl=pl;nn.done=true},e=>{nn.err=e;nn.done=true;console.warn('电脑模型出错',e)});

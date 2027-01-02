@@ -1,13 +1,13 @@
 # 电脑玩家
 
-单人玩家或房主可在大厅选择两种模型，默认使用 danMCai。出牌评价和 Top 5 始终使用 danMCai `029`。
+单人玩家或房主可在大厅的「电脑模型」一行选择 danMCai、GuanZero 或 Clint，默认使用 danMCai。出牌评价和 Top 5 始终使用 danMCai `029`。
 
 | 目录 | 用途 |
 | --- | --- |
 | [danmcai/](danmcai/README.md) | danMCai `029`，默认出牌模型，也是评价和推荐模型 |
 | [guanzero/](guanzero/README.md) | GuanZero `058`，使用最近 20 步公开出牌历史的实验模型 |
 | [neural/](neural/) | 特征编码、候选出牌、两人残局求解及推理，`vendor/` 提供本地 ONNX Runtime Web |
-| [clint/](clint/) | Clint 规则用于进贡、还贡、异常和超时处理，大厅不提供此选项 |
+| [clint/](clint/) | 可直接选用的 Clint 规则机器人，无需加载权重，也负责进贡、还贡、异常和超时处理 |
 
 ## 来源
 

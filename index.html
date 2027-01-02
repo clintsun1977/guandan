@@ -823,14 +823,15 @@ body.test .overlay.dock .panel .btn:not(.round){font-size:12px;padding:3px 10px;
 .rule-btn{font:inherit;font-size:17px;padding:6px 4px;border-radius:10px;cursor:pointer;background:transparent;color:var(--ink);border:1.5px solid var(--line-strong)}
 .rule-btn.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold);font-weight:700}
 .rule-btn:disabled{cursor:default}
-/* Keep both release numbers on the same line in narrow lobbies. */
+/* Keep full model names on tablets and both release numbers on narrow screens. */
 .rule-btn[data-rule="bot"]{container-type:inline-size;white-space:nowrap}
 .rule-btn .sh{display:none}
 @container (max-width:122px){
+  .rule-btn .fl,.rule-btn .release{font-size:14cqi}
+}
+@container (max-width:88px){
   .rule-btn .sh{display:inline}
   .rule-btn .fl{display:none}
-}
-@container (max-width:78px){
   .rule-btn .sh,.rule-btn .release{font-size:min(15px,21cqi)}
 }
 /* entering someone's room: 进房间 itself and the host's choices show on a dull gold, and the choices cannot be changed */
@@ -2913,6 +2914,7 @@ body{position:fixed;inset:0}
       <div class="rule-row"><span class="rule-k">电脑模型</span>
         <button class="rule-btn" data-rule="bot" data-val="danmcai"><span class="fl">danMCai</span><span class="sh">dMC</span> <span class="release"></span></button>
         <button class="rule-btn" data-rule="bot" data-val="guanzero"><span class="fl">GuanZero</span><span class="sh">GZe</span> <span class="release"></span></button>
+        <button class="rule-btn" data-rule="bot" data-val="clint">Clint</button>
       </div>
       <div class="rule-row"><span class="rule-k">出牌评价</span><button class="rule-btn" data-rule="coach" data-val="1">开</button><button class="rule-btn" data-rule="coach" data-val="0">关</button></div>
       <div class="rule-row"><span class="rule-k">选座方式</span><button class="rule-btn" data-rule="seatMode" data-val="pick">自选</button><button class="rule-btn" data-rule="seatMode" data-val="random">随机</button></div>
@@ -4480,7 +4482,7 @@ function hintOrder(hand,L,cur,plays){
   return fin.concat(list).filter(pl=>{const k=pl.cards.map(c=>c.id).sort((a,b)=>a-b).join();return!seen.has(k)&&seen.add(k)});
 }
 
-const BOT_MODELS={"schema":1,"defaultId":"danmcai","coachId":"danmcai","models":[{"id":"danmcai","name":"danMCai","label":"danMCai-v000061013","kind":"onnx","path":"danmcai/danmcai-v000061013.onnx","file":"danmcai-v000061013.onnx","sha256":"4f5d8ef453f9627d73130ffccf320b49fff0a77dbed1bf390032a5e66f849768","bytes":5368650,"config":{"stateFeatures":513,"actionFeatures":54},"source":{"repo":"stevensun1005/guandanai","commit":"a1f53484a8901121bfb1620c7d772e1a011c3e2c","release":"web-model-029","run":"overnight017-20261112","version":"v000061013","status":"independent-raw017-gate-accepted-not-universal-strength","step":61013,"note":"guandanai 当前网页默认冠军和出牌评价模型"},"guandanaiId":"029"},{"id":"guanzero","name":"GuanZero","label":"guanzero-adp-io48-1436184","kind":"onnx","path":"guanzero/guanzero-adp-io48-1436184.onnx","file":"guanzero-adp-io48-1436184.onnx","sha256":"e8ac32731f8f78883d432dd0b3a4aa33584e4cbe774df3eef944f53ee3111f47","bytes":6346014,"config":{"stateFeatures":513,"actionFeatures":54,"history":"guanzero-v1"},"source":{"repo":"stevensun1005/guandanai","commit":"a1f53484a8901121bfb1620c7d772e1a011c3e2c","release":"web-model-058","run":"guanzero-adp-io48","version":"model-000001436184","status":"experimental-not-heldout-accepted","step":1436184,"note":"guandanai 最新 GuanZero 实验快照，尚未通过独立留出验收"},"guandanaiId":"058"}]};
+const BOT_MODELS={"schema":1,"defaultId":"danmcai","coachId":"danmcai","models":[{"id":"danmcai","name":"danMCai","label":"danMCai-v000061013","kind":"onnx","path":"danmcai/danmcai-v000061013.onnx","file":"danmcai-v000061013.onnx","sha256":"4f5d8ef453f9627d73130ffccf320b49fff0a77dbed1bf390032a5e66f849768","bytes":5368650,"config":{"stateFeatures":513,"actionFeatures":54},"source":{"repo":"stevensun1005/guandanai","commit":"a1f53484a8901121bfb1620c7d772e1a011c3e2c","release":"web-model-029","run":"overnight017-20261112","version":"v000061013","status":"independent-raw017-gate-accepted-not-universal-strength","step":61013,"note":"guandanai 当前网页默认冠军和出牌评价模型"},"guandanaiId":"029"},{"id":"guanzero","name":"GuanZero","label":"guanzero-adp-io48-1436184","kind":"onnx","path":"guanzero/guanzero-adp-io48-1436184.onnx","file":"guanzero-adp-io48-1436184.onnx","sha256":"e8ac32731f8f78883d432dd0b3a4aa33584e4cbe774df3eef944f53ee3111f47","bytes":6346014,"config":{"stateFeatures":513,"actionFeatures":54,"history":"guanzero-v1"},"source":{"repo":"stevensun1005/guandanai","commit":"a1f53484a8901121bfb1620c7d772e1a011c3e2c","release":"web-model-058","run":"guanzero-adp-io48","version":"model-000001436184","status":"experimental-not-heldout-accepted","step":1436184,"note":"guandanai 最新 GuanZero 实验快照，尚未通过独立留出验收"},"guandanaiId":"058"},{"id":"clint","name":"Clint","label":"Clint 规则机器人","kind":"rules","path":"clint/clint-bot.js"}]};
 /* ---------- neural computer players: danMCai and GuanZero (bot/models.json), run in the browser with onnxruntime-web ---------- */
 // Taken from stevensun1005/guandanai (https://github.com/stevensun1005/guandanai), not written for this project: ported from its web/src/ai (encoding.mjs, history.mjs, candidates.js, observation.js, endgame.js,
 // policy-inference.mjs, table-policy.mjs), keeping the exact inputs the networks were trained on. A network sees only its
@@ -5281,10 +5283,9 @@ const AI_THINK_MIN=500,AI_THINK_MAX=1000;
 // how the help page says it
 const playText=()=>{const[m,r]=PLAY_MODES[playMode()];return r?`每次出牌 ${m} 秒，每局每人另有最多 ${r} 秒超时时间（一步超过 ${m} 秒后从中扣，用完后再超时就由系统代出）`:`每次出牌 ${m} 秒`};
 
-// Only the host or solo player runs the table's selected network. Retired choices from
-// saved rules or a returning table use the catalog default. Clint covers a failed network.
+// The host or solo player runs the selected bot. Clint is also the fallback for a failed network.
 const botWaitMs=()=>Math.min(60000,playMs());
-const botChoice=id=>NeuralBot.has(id)?id:BOT_MODELS.defaultId;
+const botChoice=id=>BOT_MODELS.models.some(m=>m.id===id)?id:BOT_MODELS.defaultId;
 const botId=()=>botChoice(RULES.bot);
 const botLabel=()=>NeuralBot.models.find(m=>m.id===botId()).label;
 function applyTableRules(rules){
@@ -5295,7 +5296,7 @@ let botFailed='';
 const BOT_USED=[]; // which computer actually made each seat's last move (for the round records)
 function botPreload(){
   const id=botId();
-  if(!isHost()||TEST)return;
+  if(!isHost()||TEST||!NeuralBot.has(id))return;
   NeuralBot.preload(id).then(()=>{if(botFailed===id)botFailed=''},e=>console.warn('电脑模型没能加载',e));
 }
 // Both the coach and the computer receive only this seat's cards and public information.
@@ -5306,7 +5307,7 @@ function botView(p){
 }
 function botStart(p){
   const id=botId();
-  if(botFailed===id){G.nn=null;brainStart(p);return}
+  if(!NeuralBot.has(id)||botFailed===id){G.nn=null;brainStart(p);return}
   const nn={key:G.tok+':'+G.log.length+':'+p,id,at:performance.now(),done:false,pl:null,err:null};
   G.nn=nn;
   NeuralBot.decide(id,botView(p),p,NET.off).then(pl=>{nn.pl=pl;nn.done=true},e=>{nn.err=e;nn.done=true;console.warn('电脑模型出错',e)});
@@ -11133,8 +11134,8 @@ function loadRules(){
 const ruleBtns=[...document.querySelectorAll('.rule-btn')];
 for(const b of ruleBtns)if(b.dataset.rule==='bot'){
   const m=NeuralBot.models.find(model=>model.id===b.dataset.val);
-  b.querySelector('.release').textContent=m.guandanaiId;
-  b.setAttribute('aria-label',m.name+' '+m.guandanaiId);
+  if(m.kind==='onnx')b.querySelector('.release').textContent=m.guandanaiId;
+  b.setAttribute('aria-label',m.guandanaiId?m.name+' '+m.guandanaiId:m.label);
   b.title=m.label;
 }
 function renderRules(){
@@ -12543,9 +12544,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='0101-1109';
+const VERSION='0101-2002';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c197773971';
+const APP_HASH='c1977b835d';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';

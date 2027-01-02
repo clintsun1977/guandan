@@ -53,6 +53,13 @@
         "note": "guandanai 最新 GuanZero 实验快照，尚未通过独立留出验收"
       },
       "guandanaiId": "058"
+    },
+    {
+      "id": "clint",
+      "name": "Clint",
+      "label": "Clint 规则机器人",
+      "kind": "rules",
+      "path": "clint/clint-bot.js"
     }
   ]
 }

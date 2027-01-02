@@ -27,10 +27,17 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
         const localRules=JSON.stringify({bot:prev,botV:2,prepSec:30,coach:true});
         globalThis.localStorage={getItem:()=>localRules};
         loadRules();
-        assert.equal(RULES.bot,prev==='guanzero'?'guanzero':'danmcai');
+        assert.equal(RULES.bot,['clint','guanzero'].includes(prev)?prev:'danmcai');
         assert.equal(RULES.prepSec,30);assert.equal(RULES.coach,true);
       }
       const deck=makeDeck();let nnCalls=0;
+      applyTableRules({bot:'clint'});
+      assert.equal(botId(),'clint');assert.equal(botLabel(),'Clint 规则机器人');
+      assert.equal(NeuralBot.has('clint'),false);
+      NeuralBot.preload=()=>assert.fail('Clint should not load weights');
+      botPreload();
+      applyTableRules({bot:'danmcai-reason'});
+      assert.equal(botId(),'danmcai');
       NeuralBot.decide=(id,g,p)=>{
         nnCalls++;
         assert.equal(id,RULES.bot);

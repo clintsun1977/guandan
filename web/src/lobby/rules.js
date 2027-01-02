@@ -6,8 +6,8 @@ function loadRules(){
 const ruleBtns=[...document.querySelectorAll('.rule-btn')];
 for(const b of ruleBtns)if(b.dataset.rule==='bot'){
   const m=NeuralBot.models.find(model=>model.id===b.dataset.val);
-  b.querySelector('.release').textContent=m.guandanaiId;
-  b.setAttribute('aria-label',m.name+' '+m.guandanaiId);
+  if(m.kind==='onnx')b.querySelector('.release').textContent=m.guandanaiId;
+  b.setAttribute('aria-label',m.guandanaiId?m.name+' '+m.guandanaiId:m.label);
   b.title=m.label;
 }
 function renderRules(){

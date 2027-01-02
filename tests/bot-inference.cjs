@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
 const startBrowser=require('./browser-session.cjs');
 const root=path.join(__dirname,'..'),catalog=require('../bot/models.json');
 const models={danmcai:'029',guanzero:'058'};
+const choices=['clint',...Object.keys(models)];
 
 // Run in the built game's own script context, including lobby selection and the round recorder.
 async function play(id){
@@ -27,9 +28,13 @@ async function play(id){
   G.hands=hands.map((h,s)=>s===p?h:Array(h.length).fill(hidden));
   botStart(p);
   const nn=G.nn;
-  if(!nn||nn.id!==id)throw Error('Wrong policy '+nn?.id);
-  while(!nn.done&&performance.now()-nn.at<botWaitMs())await new Promise(resolve=>setTimeout(resolve,20));
-  if(nn.err)throw nn.err;
+  if(id==='clint'){
+    if(nn||botLabel()!=='Clint 规则机器人')throw Error('Clint must use the built-in rules');
+  }else{
+    if(!nn||nn.id!==id)throw Error('Wrong policy '+nn?.id);
+    while(!nn.done&&performance.now()-nn.at<botWaitMs())await new Promise(resolve=>setTimeout(resolve,20));
+    if(nn.err)throw nn.err;
+  }
   const move=aiMove(p);
   G.hands=hands;
   if(BOT_USED[p]!==id||!move||botFailed)throw Error('Unexpected fallback for '+id);
@@ -118,20 +123,27 @@ async function checkCoach(){
     }
     assert.equal(await tab.evaluate('location.protocol'),'http:');
     assert.deepEqual(await tab.evaluate('BOT_MODELS'),catalog);
-    assert.deepEqual(catalog.models.map(m=>m.id).sort(),Object.keys(models));
+    assert.deepEqual(catalog.models.map(m=>m.id).sort(),choices);
     assert.equal(await tab.evaluate('botId()'),'danmcai');
-    assert.deepEqual(await tab.evaluate(`[...document.querySelectorAll('[data-rule="bot"]')].map(b=>b.dataset.val).sort()`),Object.keys(models));
-    for(const width of [320,375,390,640,768,820,1280]){
+    assert.deepEqual(await tab.evaluate(`[...document.querySelectorAll('[data-rule="bot"]')].map(b=>b.dataset.val).sort()`),choices);
+    for(const width of [320,375,390,640,768,820,1194,1280]){
       await tab.send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
       const buttons=await tab.evaluate(`[...document.querySelectorAll('[data-rule="bot"]')].map(b=>({
-        text:b.innerText,width:b.clientWidth,scroll:b.scrollWidth,top:b.offsetTop
+        id:b.dataset.val,text:b.innerText,width:b.clientWidth,scroll:b.scrollWidth,top:b.offsetTop
       }))`);
-      assert.equal(buttons[0].top,buttons[1].top,'Misaligned buttons at '+width);
-      for(const [i,b] of buttons.entries()){
+      for(const b of buttons){
+        assert.equal(b.top,buttons[0].top,'Misaligned buttons at '+width);
         assert.ok(b.scroll<=b.width,'Model label overflow at '+width+': '+JSON.stringify(b));
-        assert.ok(b.text.endsWith(Object.values(models)[i]));
+        if(b.id==='clint')assert.equal(b.text,'Clint');
+        else assert.ok(b.text.endsWith(models[b.id]));
       }
     }
+    const clint=await tab.evaluate('('+play+')("clint")');
+    const rule={id:'clint-rule',sha256:null,version:'clintsun1977-'+require('../version.json').version};
+    assert.deepEqual(clint.seat,rule);assert.deepEqual(clint.action.model,rule);
+    assert.equal(clint.action.actor,'bot');assert.deepEqual(clint.action.cards,clint.ids);
+    assert.ok(![...served].some(x=>x.startsWith('bot/')),'Clint should play without a model download');
+    console.log('Clint',clint.action.type,clint.ids,'legal move, no model download, hidden cards and record passed');
     for(const [id,release] of Object.entries(models)){
       const m=catalog.models.find(x=>x.id===id);
       const identity={id:m.guandanaiId,sha256:m.sha256,version:m.source.version};

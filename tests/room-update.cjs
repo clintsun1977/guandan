@@ -128,6 +128,12 @@ function localPeers(){
       await tab.evaluate("$('.seat-btn[data-seat="+dirs[i]+"]').click()");
       await wait(tab,"myDir==='"+dirs[i]+"'");
     }
+    // The room follows the host's Clint choice. Joining players cannot override it.
+    await host.evaluate("$('.rule-btn[data-val=clint]').click()");
+    for(const tab of [north,west]){
+      await wait(tab,"botId()==='clint' && $('.rule-btn[data-val=clint]').classList.contains('on')");
+      assert.equal(await tab.evaluate("$('.rule-btn[data-val=clint]').disabled"),true);
+    }
     // Skip to the last move of round 8. East/West are on their last attempt at A.
     const state=await host.evaluate(`
       $('#sitBtn').click();removeDeck();
@@ -174,7 +180,7 @@ function localPeers(){
         nick:names[i],mode:i?'guest':'host',spec:i===3,hostDir:'E',off:i===3?0:i,humans:[0,1,2],
         code,spectator:names[3],round:8,L:14,levels:odd?[9,14]:[14,9],lvlTeam:odd?0:1,aFails:odd?[0,3]:[3,0],aOut:odd?1:0,
         shown:{levels:odd?[7,14]:[14,7],aFails:odd?[0,2]:[2,0],lvlTeam:odd?1:0,aOut:null},
-        prevOut:[1,0,3,2],order:[1,0,3,2],rest:[[2,1]],ready:[],rules:['once',30,'20+60','danmcai'],inGame:true,retried:'1'
+        prevOut:[1,0,3,2],order:[1,0,3,2],rest:[[2,1]],ready:[],rules:['once',30,'20+60','clint'],inGame:true,retried:'1'
       });
       if(i!==3)assert.equal(await tab.evaluate('myDir'),dirs[i]);
     }

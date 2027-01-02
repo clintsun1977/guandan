@@ -76,14 +76,15 @@
 .rule-btn{font:inherit;font-size:17px;padding:6px 4px;border-radius:10px;cursor:pointer;background:transparent;color:var(--ink);border:1.5px solid var(--line-strong)}
 .rule-btn.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold);font-weight:700}
 .rule-btn:disabled{cursor:default}
-/* Keep both release numbers on the same line in narrow lobbies. */
+/* Keep full model names on tablets and both release numbers on narrow screens. */
 .rule-btn[data-rule="bot"]{container-type:inline-size;white-space:nowrap}
 .rule-btn .sh{display:none}
 @container (max-width:122px){
+  .rule-btn .fl,.rule-btn .release{font-size:14cqi}
+}
+@container (max-width:88px){
   .rule-btn .sh{display:inline}
   .rule-btn .fl{display:none}
-}
-@container (max-width:78px){
   .rule-btn .sh,.rule-btn .release{font-size:min(15px,21cqi)}
 }
 /* entering someone's room: 进房间 itself and the host's choices show on a dull gold, and the choices cannot be changed */

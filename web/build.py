@@ -49,10 +49,15 @@ RUNTIME = {
 def check_models():
     catalog = json.loads((root / "bot" / "models.json").read_text(encoding="utf-8"))
     ids = {m["id"] for m in catalog["models"]}
-    if catalog["defaultId"] not in ids or catalog["coachId"] not in ids:
+    networks = {m["id"] for m in catalog["models"] if m["kind"] == "onnx"}
+    if catalog["defaultId"] not in ids or catalog["coachId"] not in networks:
         sys.exit("Invalid default or coach model in bot/models.json")
     files = dict(RUNTIME)
     for m in catalog["models"]:
+        if m["kind"] == "rules":
+            if not (root / "bot" / m["path"]).is_file():
+                sys.exit(f"Missing rule bot: {m['path']}")
+            continue  # Included in the page, no network weights to load.
         files[m["path"]] = (m["sha256"], m["bytes"])
     for rel, (sha, size) in files.items():
         data = (root / "bot" / rel).read_bytes()
