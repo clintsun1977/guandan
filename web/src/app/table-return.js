@@ -22,7 +22,7 @@ const TableReturn=(()=>{
       }
       for(const v of NET.specs.values()){
         const ticket=crypto.randomUUID();
-        specs.push({ticket,sid:v.sid,muted:!!v.muted,want:!!v.want});
+        specs.push({ticket,sid:v.sid,quiet:!!v.quiet,muted:!!v.muted,want:!!v.want});
         contacts.set(v.conn,{spectator:true,ticket});
       }
       if(!isCode(NET.code)||seats.length!==NET.humans.size-1)throw Error('Room is changing');
@@ -63,7 +63,9 @@ const TableReturn=(()=>{
     render();showResult();botPreload();
   }
   function expireReservations(){
+    const wasFull=spectatorSlotsFull();
     NET.returnSpecs.clear();
+    if(wasFull&&!spectatorSlotsFull())broadcastSpecs();
     if(!NET.returnSeats.size)return;
     const missing=new Set([...NET.returnSeats.keys()].map(dir=>absOf(dir,NET.hostDir)));
     const list=[...NET.humans].filter(a=>!missing.has(a));

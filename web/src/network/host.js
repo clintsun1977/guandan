@@ -115,21 +115,26 @@ function hostOnData(conn,d){
 // 观战: a page that asks to watch is not a player: it takes no seat and is not counted among the people at the table. It is sent the
 // table (as for a player coming back) as soon as the game is on and the table is still, then every move as it is made
 const SPEC_MAX=6;
+// Count ordinary watchers even while they wait for the first snapshot. A reserved
+// return ticket holds the same kind of place as the connection it replaces.
+const countedWatchers=group=>group?[...group.values()].filter(v=>!v.quiet).length:0;
+const spectatorSlotsFull=()=>countedWatchers(NET.specs)+countedWatchers(NET.returnSpecs)>=SPEC_MAX;
 function hostWatch(conn,info,d){
   NET.conns.delete(conn.peer);
   const returning=NET.returnSpecs?.get(d.ticket);
-  // (a spectator on another version of the page is let in too: a new version is often put up while a game is on, and
-  // watching only shows the host's table; players, who make moves, must still have the host's version)
-  if(!returning&&NET.specs.size+(NET.returnSpecs?.size||0)>=SPEC_MAX){if(conn.open)conn.send({t:'specfull'});return}
   // Keep the spectator nickname out of the roster, voice controls and seat requests.
   // A subsequent sit request carries the player's actual nickname independently.
   const nick=nickClean(String(d.name||'')).slice(0,8),quiet=nick===QUIET_WATCH_NAME;
+  if(!quiet&&(!returning||returning.quiet)&&spectatorSlotsFull()){
+    if(conn.open)conn.send({t:'specfull'});
+    return;
+  }
   const name=quiet?'观众':nick||'观众';
   if(returning)NET.returnSpecs.delete(d.ticket);
   const sid=returning?.sid??(NET.specSeq=(NET.specSeq||9)+1);
   NET.specs.set(conn.peer,{conn,name,quiet,seen:Date.now(),ready:false,sid,muted:!!returning?.muted,want:!!returning?.want});
   if(!quiet){
-    const n=[...NET.specs.values()].filter(v=>!v.quiet).length;
+    const n=countedWatchers(NET.specs);
     const say=`${name} 来观战（现在 ${n} 人观战）`;
     if(NET.started)setMsg(say);else lobbyStatus(say);
   }

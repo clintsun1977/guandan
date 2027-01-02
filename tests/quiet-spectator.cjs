@@ -42,10 +42,11 @@ const json=JSON.stringify;
     await H(`
       NET.mode='host';NET.peer={id:'host'};window.Peer=undefined;
       NET.lobby.S=myNick;
-      window.watch=(peer,name)=>{
+      window.watch=(peer,name,ticket)=>{
         const conn=connectSeat(peer);
-        hostOnData(conn,{t:'watch',name});
+        hostOnData(conn,{t:'watch',name,ticket});
         const sp=NET.specs.get(peer);
+        if(!sp)return sent[peer].at(-1)?.t;
         sp.ready=true;broadcastSpecs();syncRoomOpt();
         return sp.sid;
       };
@@ -154,6 +155,55 @@ const json=JSON.stringify;
     assert.equal(await H("$('#specVoice').hidden"),true);
     assert.equal(await P("$('#wantBanner').hidden"),true);
     assert.equal(await H('NET.specs.size'),0);
-    console.log('Quiet spectator: phone names, seating, lobby, host and guest rosters, emotes, mute, swap and disconnect passed');
+    // Six ordinary spectators still fit if the quiet watcher comes first or last.
+    const names=Array.from({length:6},(_,i)=>'观众'+(i+1));
+    await H("watch('quiet','0x42')");
+    for(const name of names)assert.equal(typeof await H(`watch('${name}','${name}')`),'number');
+    assert.equal(await H("$('#msg').textContent"),'观众6 来观战（现在 6 人观战）');
+    assert.equal(await H("watch('overflow','第七人')"),'specfull');
+    await H("leave('quiet')");
+    assert.equal(await H("watch('case','0X42')"),'specfull');
+    const quietSid=await H("watch('quiet','0x42')");
+    assert.equal(typeof quietSid,'number');
+    await W(`NET.sid=${quietSid}`);
+    await sync(names);
+    assert.equal(await H("new Set(NET.specList.map(v=>v.sid)).size"),7);
+    assert.equal(await H("Emotes.hostSpecEmote("+quietSid+",'e01')&&$('#emoteLive').textContent"),'墨镜');
+    // No free place for a retiring player until an ordinary watcher goes away.
+    await H("hostOnData(NET.specs.get('quiet').conn,{t:'want'});hostRest(NET.conns.get('player'))");
+    assert.equal(await H("!NET.swap&&$('#wantBanner').hidden&&NET.specs.get('quiet').want"),true);
+    await H("leave('观众6')");
+    assert.equal(await H("!$('#wantBanner').hidden"),true);
+
+    // Rebuild the host's reservations from the real saved hand-off. The five
+    // ordinary tickets still leave a sixth slot, even before 0x42 has returned.
+    const reservations=await H(`(()=>{
+      NET.code='4321';
+      TableReturn.prepare(APP_HASH);
+      const saved=JSON.parse(sessionStorage.getItem('guandan-update-table-v1')).specs;
+      TableReturn.clear();
+      NET.specs.clear();
+      NET.returnSpecs=new Map(saved.map(v=>[v.ticket,v]));
+      return saved;
+    })()`);
+    const hidden=reservations.find(v=>v.quiet),regular=reservations.filter(v=>!v.quiet);
+    assert.equal(hidden.sid,quietSid);
+    assert.equal(regular.length,5);
+    // Admission counts connections that have not received their first snapshot yet.
+    await H("hostOnData(connectSeat('pending'),{t:'watch',name:'等候中'})");
+    assert.equal(await H("sent.pending[0].t"),'wait');
+    assert.equal(await H("watch('overflow','第七人')"),'specfull');
+    assert.equal(await H(`watch('wrong','第七人','${hidden.ticket}')`),'specfull');
+    assert.equal(await H(`watch('quiet','0x42','${hidden.ticket}')`),quietSid);
+    for(const [i,ticket] of regular.entries())
+      assert.equal(await H(`watch('r${i}','${names[i]}','${ticket.ticket}')`),ticket.sid);
+    assert.equal(await H('NET.returnSpecs.size'),0);
+    await H("NET.specs.get('pending').ready=true;broadcastSpecs()");
+    await sync(['等候中',...names.slice(0,5)]);
+    assert.equal(await H("watch('overflow','第七人')"),'specfull');
+    // A queued quiet request cannot get in the way of a normal one-for-one swap.
+    await H("hostOnData(NET.specs.get('r0').conn,{t:'want'});hostRest(NET.conns.get('player'))");
+    assert.equal(await H('NET.swap.sid'),regular[0].sid);
+    console.log('Quiet spectator: full room in both arrival orders, return tickets, rosters, emotes, mute, swaps and disconnect passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

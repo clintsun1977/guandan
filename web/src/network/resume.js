@@ -116,16 +116,19 @@ function vcPeers(){
 }
 const mutedIds=()=>[...NET.specs.values()].filter(v=>v.muted).map(v=>v.sid);
 function broadcastPeers(){const peers=vcPeers();broadcast({t:'vpeers',peers});VC.update(peers);broadcastSpecs()}
+// A quiet watcher has no ordinary place to give the retiring player. Keep the
+// request queued until there is room, without blocking other spectators' swaps.
+function canTakeSeat(v){return v.ready&&v.want&&(!v.quiet||!spectatorSlotsFull())}
 // who is watching (names, and who has asked to play) and, once a player has agreed to rest, who gives way to whom: told to everyone
 function specsMsg(){
-  return{t:'specs',list:[...NET.specs.values()].filter(v=>v.ready).map(v=>({sid:v.sid,name:v.name,want:!!v.want,quiet:!!v.quiet})),
+  return{t:'specs',list:[...NET.specs.values()].filter(v=>v.ready).map(v=>({sid:v.sid,name:v.name,want:canTakeSeat(v),quiet:!!v.quiet})),
     swap:NET.swap?{spec:NET.swap.specName,rest:NET.swap.restName}:null};
 }
 function broadcastSpecs(){const m=specsMsg();NET.specList=m.list;NET.swapInfo=m.swap;broadcast(m);renderSpecBar()}
 // a player (a friend, never the host, whose page runs the game) presses 我要休息 while a spectator has asked to play
 function hostRest(info){
   const seat=absOf(info.dir,NET.hostDir);
-  const w=[...NET.specs.values()].find(v=>v.ready&&v.want);
+  const w=[...NET.specs.values()].find(canTakeSeat);
   if(!w||NET.swap||seat===0)return;
   NET.swap={seat,dir:info.dir,sid:w.sid,specName:w.name,restName:info.name};
   setMsg(`${info.name} 休息，下一局 ${w.name} 上场`);
@@ -138,6 +141,7 @@ setInterval(()=>{
   if(!(G&&(G.phase==='roundEnd'||G.phase==='over')&&G.reveal>=4))return;
   const sw=NET.swap,v=[...NET.conns.values()].find(x=>x.dir===sw.dir),sp=[...NET.specs.values()].find(x=>x.sid===sw.sid);
   if(!v||!sp||!v.conn.open||!sp.conn.open){NET.swap=null;if(sp)sp.want=false;broadcastSpecs();return}
+  if(!canTakeSeat(sp)){NET.swap=null;broadcastSpecs();return}
   NET.swapIn={dir:sw.dir,sid:sw.sid};
   v.conn.send({t:'toSpec'});
   setTimeout(()=>{if(NET.swapIn){try{v.conn.close()}catch(_){}}},5000);

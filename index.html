@@ -13545,9 +13545,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='0101-2055';
+const VERSION='0101-2104';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c19778c755';
+const APP_HASH='c197719b86';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';
@@ -13971,21 +13971,26 @@ function hostOnData(conn,d){
 // 观战: a page that asks to watch is not a player: it takes no seat and is not counted among the people at the table. It is sent the
 // table (as for a player coming back) as soon as the game is on and the table is still, then every move as it is made
 const SPEC_MAX=6;
+// Count ordinary watchers even while they wait for the first snapshot. A reserved
+// return ticket holds the same kind of place as the connection it replaces.
+const countedWatchers=group=>group?[...group.values()].filter(v=>!v.quiet).length:0;
+const spectatorSlotsFull=()=>countedWatchers(NET.specs)+countedWatchers(NET.returnSpecs)>=SPEC_MAX;
 function hostWatch(conn,info,d){
   NET.conns.delete(conn.peer);
   const returning=NET.returnSpecs?.get(d.ticket);
-  // (a spectator on another version of the page is let in too: a new version is often put up while a game is on, and
-  // watching only shows the host's table; players, who make moves, must still have the host's version)
-  if(!returning&&NET.specs.size+(NET.returnSpecs?.size||0)>=SPEC_MAX){if(conn.open)conn.send({t:'specfull'});return}
   // Keep the spectator nickname out of the roster, voice controls and seat requests.
   // A subsequent sit request carries the player's actual nickname independently.
   const nick=nickClean(String(d.name||'')).slice(0,8),quiet=nick===QUIET_WATCH_NAME;
+  if(!quiet&&(!returning||returning.quiet)&&spectatorSlotsFull()){
+    if(conn.open)conn.send({t:'specfull'});
+    return;
+  }
   const name=quiet?'观众':nick||'观众';
   if(returning)NET.returnSpecs.delete(d.ticket);
   const sid=returning?.sid??(NET.specSeq=(NET.specSeq||9)+1);
   NET.specs.set(conn.peer,{conn,name,quiet,seen:Date.now(),ready:false,sid,muted:!!returning?.muted,want:!!returning?.want});
   if(!quiet){
-    const n=[...NET.specs.values()].filter(v=>!v.quiet).length;
+    const n=countedWatchers(NET.specs);
     const say=`${name} 来观战（现在 ${n} 人观战）`;
     if(NET.started)setMsg(say);else lobbyStatus(say);
   }
@@ -14138,16 +14143,19 @@ function vcPeers(){
 }
 const mutedIds=()=>[...NET.specs.values()].filter(v=>v.muted).map(v=>v.sid);
 function broadcastPeers(){const peers=vcPeers();broadcast({t:'vpeers',peers});VC.update(peers);broadcastSpecs()}
+// A quiet watcher has no ordinary place to give the retiring player. Keep the
+// request queued until there is room, without blocking other spectators' swaps.
+function canTakeSeat(v){return v.ready&&v.want&&(!v.quiet||!spectatorSlotsFull())}
 // who is watching (names, and who has asked to play) and, once a player has agreed to rest, who gives way to whom: told to everyone
 function specsMsg(){
-  return{t:'specs',list:[...NET.specs.values()].filter(v=>v.ready).map(v=>({sid:v.sid,name:v.name,want:!!v.want,quiet:!!v.quiet})),
+  return{t:'specs',list:[...NET.specs.values()].filter(v=>v.ready).map(v=>({sid:v.sid,name:v.name,want:canTakeSeat(v),quiet:!!v.quiet})),
     swap:NET.swap?{spec:NET.swap.specName,rest:NET.swap.restName}:null};
 }
 function broadcastSpecs(){const m=specsMsg();NET.specList=m.list;NET.swapInfo=m.swap;broadcast(m);renderSpecBar()}
 // a player (a friend, never the host, whose page runs the game) presses 我要休息 while a spectator has asked to play
 function hostRest(info){
   const seat=absOf(info.dir,NET.hostDir);
-  const w=[...NET.specs.values()].find(v=>v.ready&&v.want);
+  const w=[...NET.specs.values()].find(canTakeSeat);
   if(!w||NET.swap||seat===0)return;
   NET.swap={seat,dir:info.dir,sid:w.sid,specName:w.name,restName:info.name};
   setMsg(`${info.name} 休息，下一局 ${w.name} 上场`);
@@ -14160,6 +14168,7 @@ setInterval(()=>{
   if(!(G&&(G.phase==='roundEnd'||G.phase==='over')&&G.reveal>=4))return;
   const sw=NET.swap,v=[...NET.conns.values()].find(x=>x.dir===sw.dir),sp=[...NET.specs.values()].find(x=>x.sid===sw.sid);
   if(!v||!sp||!v.conn.open||!sp.conn.open){NET.swap=null;if(sp)sp.want=false;broadcastSpecs();return}
+  if(!canTakeSeat(sp)){NET.swap=null;broadcastSpecs();return}
   NET.swapIn={dir:sw.dir,sid:sw.sid};
   v.conn.send({t:'toSpec'});
   setTimeout(()=>{if(NET.swapIn){try{v.conn.close()}catch(_){}}},5000);
@@ -14507,7 +14516,7 @@ const TableReturn=(()=>{
       }
       for(const v of NET.specs.values()){
         const ticket=crypto.randomUUID();
-        specs.push({ticket,sid:v.sid,muted:!!v.muted,want:!!v.want});
+        specs.push({ticket,sid:v.sid,quiet:!!v.quiet,muted:!!v.muted,want:!!v.want});
         contacts.set(v.conn,{spectator:true,ticket});
       }
       if(!isCode(NET.code)||seats.length!==NET.humans.size-1)throw Error('Room is changing');
@@ -14548,7 +14557,9 @@ const TableReturn=(()=>{
     render();showResult();botPreload();
   }
   function expireReservations(){
+    const wasFull=spectatorSlotsFull();
     NET.returnSpecs.clear();
+    if(wasFull&&!spectatorSlotsFull())broadcastSpecs();
     if(!NET.returnSeats.size)return;
     const missing=new Set([...NET.returnSeats.keys()].map(dir=>absOf(dir,NET.hostDir)));
     const list=[...NET.humans].filter(a=>!missing.has(a));
