@@ -9,7 +9,9 @@ const phoneDevice=()=>COARSE_MQ.matches&&Math.min(screen.width,screen.height)<=5
 // which way the device is held: from the screen where the browser says, else from the window
 const heldSideways=()=>screen.orientation&&screen.orientation.type?screen.orientation.type.startsWith('landscape')
   :typeof window.orientation==='number'?Math.abs(window.orientation)===90:innerWidth>innerHeight;
-const isPhone=()=>!TEST&&(PHONE_MQ.matches||phoneDevice());
+const phoneScreen=()=>PHONE_MQ.matches||phoneDevice();
+const isPhone=()=>!TEST&&phoneScreen();
+const phoneSpectator=()=>SPEC&&phoneScreen();
 // each turn clock stands beside its plate, never inside it (so the plate keeps its size): after the plate, or before
 // it for the right-hand player, whose plate is on the right of its row
 for(const q of [1,2,3]){const w=$('#seat'+q+' .who'),c=w.querySelector('.clock');if(q===1)w.before(c);else w.after(c)}
@@ -30,6 +32,16 @@ const phoneRows=()=>isPhone()&&(phoneDevice()?!heldSideways():innerHeight>innerW
 function syncPhone(){
   const on=isPhone(),el=document.documentElement;
   el.classList.toggle('phone',on);el.classList.toggle('rows',phoneRows());el.classList.toggle('side',on&&!phoneRows());
+  // A spectator uses the training view. Keep the host's plate and cards in
+  // one grid cell so the four hands can switch from one to two columns.
+  const compact=phoneSpectator();
+  if(el.classList.contains('phone-spec')!==compact){
+    el.classList.toggle('phone-spec',compact);
+    $(compact?'#seat0':'#app').append($('#mebar'),$('.handwrap'));
+    $(compact?'.mid':'#seat0').append($('#msg'));
+    // Keep the fixed touch target outside the size-contained, read-only hand.
+    $(compact?'#app':'.handtools').append($('#emoteBtn'));
+  }
   // 成组 stands beside 同花顺; in the test version it stays at the left end of the hand tools
   const fb=$('#fixBtn');
   if(!TEST&&fb.previousElementSibling!==$('#sfBtn')){$('#sfBtn').after(fb);fb.style.left=fb.style.top=''}

@@ -32,6 +32,7 @@
 //@include web/src/styles/holiday-fx.css
 //@include web/src/styles/holiday-frames.css
 //@include web/src/styles/viewport.css
+//@include web/src/styles/mobile-watch.css
 </style>
 
 <div id="app">
@@ -162,12 +163,12 @@
   </div>
   <div class="level-pick" id="levelPick" hidden></div>
   <div class="lobby-testbox">
-    <button class="link lobby-test" id="specBtn">观战</button>
+    <button class="link lobby-test" id="specBtn" aria-controls="specRow" aria-expanded="false">观战</button>
     <div class="lobby-join" id="specRow" hidden>
-      <input class="lobby-nick" id="specCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="房间号">
+      <input class="lobby-nick" id="specCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="观战房间号" placeholder="房间号">
       <button class="btn primary" id="specGo">进入</button>
     </div>
-    <button class="link lobby-test" id="testBtn">训练</button>
+    <button class="link lobby-test" id="testBtn" aria-controls="testRow" aria-expanded="false">训练</button>
     <div class="lobby-join" id="testRow" hidden>
       <input class="lobby-nick" id="testPw" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="密码">
       <button class="btn primary" id="testGo">进入</button>

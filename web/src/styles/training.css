@@ -14,8 +14,6 @@ body.spec #hand{pointer-events:none}
    a pass in the record is the word 过 alone, centred */
 body.test .seat .who .name,body.test #myName{color:#000!important}
 body.test .pchip{border:0;width:auto;align-self:stretch;min-width:calc(var(--mcw)*1.2)}
-/* spectating is for computers and iPads, not phones */
-html.phone #specBtn,html.phone #specRow{display:none!important}
 body.test{--tside-w:340px}
 body.test #app{max-width:none;margin:0}
 body.test #fanBtn,body.test #rowsBtn{display:none}

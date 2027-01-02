@@ -43,9 +43,16 @@ const sizes=[[320,568],[375,667],[390,844],[430,932],[500,280],[560,315],[568,32
       assert(await evaluate("$('#privacyDialog').open&&$('#joinPad').hidden&&$('#privacyAccept').hidden"));
       await evaluate("$('#privacyCancel').click()");
       assert(await evaluate("!$('#privacyDialog').open&&!$('#joinPad').hidden"));
-      await evaluate("$('#specBtn').click();$('#testBtn').click()");
-      await check(size+' tools','.lobby-testbox,.lobby-box,#specCode,#testPw');
-      await evaluate("$('#specBtn').click();$('#testBtn').click()");
+      for(const [tool,input] of [['spec','specCode'],['test','testPw']]){
+        await evaluate("$('#"+tool+"Btn').click()");
+        await check(size+' '+tool,'.lobby-testbox,.lobby-box,#specBtn,#testBtn,#specCode,#testPw,#specGo,#testGo');
+        assert(await evaluate(`document.activeElement===$('#${input}')&&['${tool}Btn','${input}','${tool}Go'].every(id=>{
+          const el=$('#'+id),r=el.getBoundingClientRect();
+          return r.width>0&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        })`),size+' '+tool+' controls must be reachable');
+      }
+      await evaluate("$('#testBtn').click()");
+      assert(await evaluate("$('#specRow').hidden&&$('#testRow').hidden"));
     }
     await evaluate("setMode('solo');myDir='S';renderLobby();$('#sitBtn').click();finishDeal()");
     assert.equal(await evaluate("G.hands[0].length"),27);

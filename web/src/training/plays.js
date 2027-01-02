@@ -11,9 +11,10 @@ function testPlays(){
   // (in 极简出牌区 the box holds only the trick on the table now, and clears the moment the trick is taken in: with nothing
   // to show there is no box, and the tribute notice and the like keep the middle to themselves)
   if(!['play','roundEnd','over'].includes(G.phase)||(!TEST&&!(G.trickPlays||[]).length&&!(G.rest||[]).length)){if(box.innerHTML)box.innerHTML='';box.dataset.k='';return}
-  const g=pileGeo();
+  const compact=phoneSpectator(),g=compact?null:pileGeo();
   // in 极简出牌区 the box keeps one place and size (see miniBoxRect); the test version's follows the table's middle
-  const R=TEST?{left:g.left+6,top:g.top+6,w:Math.max(60,g.right-g.left-12),h:Math.max(40,g.near-g.top-12)}:miniBoxRect(g);
+  const R=compact?{left:0,top:0,w:box.clientWidth,h:box.clientHeight}
+    :TEST?{left:g.left+6,top:g.top+6,w:Math.max(60,g.right-g.left-12),h:Math.max(40,g.near-g.top-12)}:miniBoxRect(g);
   const key=[G.round,G.log.length,(G.trickPlays||[]).length,(G.rest||[]).length,G.out.length,R.left,R.top,R.w,R.h,TEST&&curRec()?curRec().nv:0].map(Math.round).join('|');
   if(box.dataset.k===key)return;
   box.dataset.k=key;

@@ -7,16 +7,25 @@
 // browser, and save as a text file (which can be brought back in with 导入).
 const TEST_PW='985';
 const TREC={started:null,rounds:[]};
-$('#testBtn').onclick=()=>{const r=$('#testRow');r.hidden=!r.hidden;if(!r.hidden)$('#testPw').focus()};
+// Keep both lobby shortcuts reachable even when the phone keyboard is open.
+function toggleLobbyTool(id){
+  const open=$('#'+id+'Row').hidden;
+  for(const key of ['spec','test']){
+    $('#'+key+'Row').hidden=!(open&&key===id);
+    $('#'+key+'Btn').setAttribute('aria-expanded',String(open&&key===id));
+  }
+  if(open)$('#'+id+'Row input').focus();
+}
+$('#testBtn').onclick=()=>toggleLobbyTool('test');
 $('#testPw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#testGo').click()});
 // 观战: the lobby's button asks for a room number and, once the host's room answers, shows that room's game in the test version's picture,
 // with every hand face up and nothing to press (see hostWatch, enterSpec)
-$('#specBtn').onclick=()=>{const r=$('#specRow');r.hidden=!r.hidden;if(!r.hidden)$('#specCode').focus()};
+$('#specBtn').onclick=()=>toggleLobbyTool('spec');
 $('#specCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#specGo').click()});
 $('#specGo').onclick=()=>{
   const code=$('#specCode').value.replace(/\D/g,'');
-  if(isPhone()){lobbyStatus('观战不支持手机，请用电脑或 iPad');return}
   if(code.length!==4){lobbyStatus('房间号是 4 位数字');return}
+  $('#specCode').blur();
   Sound.unlock();
   if(lobbyMode!=='solo')setMode('solo');
   $('#specGo').disabled=true;

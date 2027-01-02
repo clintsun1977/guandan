@@ -1108,8 +1108,6 @@ body.spec #hand{pointer-events:none}
    a pass in the record is the word 过 alone, centred */
 body.test .seat .who .name,body.test #myName{color:#000!important}
 body.test .pchip{border:0;width:auto;align-self:stretch;min-width:calc(var(--mcw)*1.2)}
-/* spectating is for computers and iPads, not phones */
-html.phone #specBtn,html.phone #specRow{display:none!important}
 body.test{--tside-w:340px}
 body.test #app{max-width:none;margin:0}
 body.test #fanBtn,body.test #rowsBtn{display:none}
@@ -2842,6 +2840,135 @@ body{position:fixed;inset:0}
 /* The player's own microphone preference is available before choosing a room. */
 .nick-controls{min-width:0;flex:1;display:flex;align-items:center;gap:6px}
 #lobby .nick-controls #nick{width:0;min-width:0;flex:1}
+/* The room number and both shortcuts fit on a single line on a small phone. */
+html.phone .lobby-testbox .lobby-join{flex:0 1 min(220px,calc(100% - 128px))}
+html.phone .lobby-testbox .lobby-nick{width:0;flex:1}
+html.phone #lobby .lobby-testbox{column-gap:5px}
+
+/* The spectator keeps the same seats, hands, emotes and history as the large
+   table. Use two columns around the play log when the phone is turned. */
+.phone-spec #app{
+  gap:5px;padding:max(6px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right))
+    max(6px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))
+}
+.phone-spec .bar,.phone-spec body.test .bar .acts,.phone-spec .quitwrap{
+  position:relative;inset:auto;display:flex;align-items:center;gap:5px
+}
+.phone-spec .bar{justify-content:flex-start;z-index:30}
+.phone-spec .brand{font-size:20px}
+.phone-spec .brand::after{content:"观战";font:600 14px var(--font-ui);color:var(--gold);margin-left:8px;vertical-align:2px}
+.phone-spec .score{margin-left:auto;flex-direction:row;gap:6px}
+html.phone-spec .bar .score>span{min-width:34px;padding:3px 6px;font-size:14px}
+.phone-spec .score>span b,.phone-spec .score>span.playing b{font-size:18px}
+.phone-spec body.test .bar .acts{flex:1 0 100%;justify-content:space-between}
+.phone-spec body.test .bar .acts :is(.link,.optwrap){
+  width:auto;height:auto;font-size:14px;line-height:1.2;white-space:nowrap;border-radius:18px
+}
+.phone-spec body.test .bar .acts .link{color:var(--ink);padding:6px 10px;min-height:32px;justify-content:center}
+.phone-spec body.test .bar .acts #micBtn{position:static;transform:none;width:32px;height:32px;padding:0}
+.phone-spec body.test .bar .acts #fsBtn{display:none}
+.phone-spec body.test .bar .acts #fsOptBtn:not([hidden]){display:flex}
+.phone-spec .bar #tribInfo{position:relative;inset:auto}
+.phone-spec .tribpop{left:auto;right:0}
+.phone-spec #specBar:not([hidden]){
+  position:static;flex:none;flex-direction:row;align-items:center;overflow-x:auto;white-space:nowrap;
+  pointer-events:auto;scrollbar-width:none
+}
+.phone-spec #specBar::before{content:"观战席";color:var(--muted);font-size:12px}
+.phone-spec #specBar .stag{padding:2px 7px;font-size:12px}
+.phone-spec body.test #table{
+  grid-template-areas:"top" "left" "mid" "right" "me";
+  grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr 1.7fr 1fr 1fr;gap:5px
+}
+.phone-spec body.test #table .seat{
+  min-height:0!important;align-items:center;justify-content:center;gap:3px;padding:4px 5px;
+  border-radius:10px;background:#082b224f;box-shadow:inset 0 0 0 1px var(--line)
+}
+.phone-spec body.test #table .seat:has(.turn),.phone-spec body.test #table .seat.turn{
+  box-shadow:inset 0 0 0 1px var(--gold);background:#ddad5012
+}
+.phone-spec #table :is(.whorow,#mebar,#mebar .left){min-width:0;max-width:100%;gap:5px;flex-wrap:nowrap}
+.phone-spec #table .whorow{padding-inline:8px}
+.phone-spec #table :is(.who,.meinfo){
+  height:24px;font-size:14px;padding:1px 9px;gap:4px;min-width:0;line-height:1.15
+}
+.phone-spec #table :is(.name,#myName){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.phone-spec #table :is(.vc,.stat,.place){
+  position:static!important;transform:none!important;translate:none!important;margin:0!important;flex:none
+}
+.phone-spec #table :is(.vc,.stat,.place){order:1}
+.phone-spec #table :is(.stat,.place){font-size:11px;letter-spacing:0;padding:2px 4px;box-shadow:none}
+html.phone-spec body.test #table .seat .whorow>:is(.cnt,#myCnt){
+  position:static!important;translate:none!important;margin:0!important;flex:none;
+  order:2;background:none;color:var(--ink);padding:0;font-size:15px;line-height:1
+}
+.phone-spec #table .cnt small{font-size:11px;color:var(--muted)}
+.phone-spec #table .holiday-pin{font-size:14px;width:15px;height:15px;bottom:calc(50% - 5px);left:-10px}
+.phone-spec body.christmas-hats #table :is(.who,.meinfo)::after{width:16px;height:14px;bottom:calc(100% - 8px)}
+.phone-spec #table :is(.pw,.pwn,#myPw,#fixZone,#fixTags,.handtools){display:none}
+.phone-spec body.spec #emoteBtn{
+  bottom:max(7px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right));width:34px;height:34px
+}
+/* Two rows of 14 cover a full deal plus a tribute card. Use each hand's
+   available space after safe areas, the header and the spectator list. */
+.phone-spec #table :is(.peek,.handwrap){container-type:size;align-self:stretch;flex:1;min-height:0}
+.phone-spec #table .handwrap{margin-right:36px}
+.phone-spec #table :is(.pbody,.prow,.grp){display:contents}
+.phone-spec #table :is(.prows,#hand){
+  display:flex;flex-flow:row wrap;gap:1px;justify-content:center;align-content:center;
+  width:100%;height:100%!important;min-height:0;touch-action:manipulation;
+  --sw:min(calc((100cqw - 14px)/14),37cqh,32px);--sh:min(calc(50cqh - 1px),var(--sw)*1.42)
+}
+.phone-spec #table :is(.peek,#hand) .card{
+  position:relative;inset:auto!important;width:var(--sw);height:var(--sh);margin:0;
+  border-radius:3px;border-width:1px;box-shadow:none;transform:none;cursor:default
+}
+.phone-spec #table .card :is(.pip,.tag),.phone-spec #table .card.joker .idx,
+.phone-spec #table .card::before,.phone-spec #table .card::after{display:none}
+.phone-spec #table .card :is(.idx,.jw){
+  position:absolute;inset:0;display:flex;width:auto;padding:0;flex-direction:column;
+  align-items:center;justify-content:center;line-height:.96;font-size:calc(var(--sh)*.47);font-weight:800
+}
+.phone-spec #table .card .jw{font-size:calc(var(--sh)*.4);line-height:1.05}
+.phone-spec #table .card .su{margin:0}
+.phone-spec #table .card.wild{border-color:var(--gold)}
+/* The play log scrolls independently of the four hands. */
+.phone-spec #table :is(.mid,#tplays){
+  grid-area:mid;position:relative;min-height:0;min-width:0;inset:auto
+}
+.phone-spec #table .emblem{position:absolute;width:0;height:0}
+.phone-spec #table .mid{z-index:2;pointer-events:none}
+.phone-spec #table .msg:empty{display:none}
+.phone-spec #table .msg{min-height:0;background:var(--felt-deep);padding:4px 8px;border-radius:8px}
+.phone-spec #table .msg,.phone-spec #table .trib,.phone-spec #tribBox .trib{font-size:13px;white-space:normal}
+.phone-spec #tribBox{max-width:96vw;width:max-content;top:50%!important;transform:translate(-50%,-50%)}
+.phone-spec #tplays .tpb{width:100%!important;height:100%!important;--mcw:26px!important;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
+.phone-spec #tplays .tpb::-webkit-scrollbar{width:4px}
+.phone-spec #tplays .tq{max-width:100%;cursor:default}
+.phone-spec #tplays .mcs{flex-wrap:wrap;padding-left:calc(var(--mcw)*.34)}
+.phone-spec #tplays .mc{margin-left:calc(var(--mcw)*-.34)}
+.phone-spec #tplays .last{outline-width:2px;outline-offset:1px}
+@media(orientation:landscape){
+  .phone-spec #app{gap:3px;padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom))}
+  .phone-spec body.test #table{
+    grid-template-areas:"left top" "mid mid" "me right";grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:1fr .92fr 1fr;gap:3px
+  }
+  .phone-spec .bar{flex-wrap:nowrap}
+  .phone-spec body.test .bar .acts{flex:0 0 auto;margin-left:auto}
+  .phone-spec #table .handwrap{margin:0}
+  .phone-spec #table #peek1{margin-right:36px}
+  .phone-spec .tribpop{left:0;right:auto}
+  .phone-spec #tplays .tpb{--mcw:22px!important}
+}
+@media(max-height:640px){
+  .phone-spec body.test #table .seat{padding:2px;gap:2px}
+  .phone-spec #table :is(.who,.meinfo){height:20px;font-size:12px}
+  .phone-spec #table :is(.stat,.place){font-size:10px}
+  .phone-spec .bar{gap:3px}
+  .phone-spec body.test .bar .acts .link{min-height:28px;font-size:13px;padding:4px 7px}
+  .phone-spec #specBar .stag{padding-block:1px}
+}
 </style>
 </head>
 <body>
@@ -2973,12 +3100,12 @@ body{position:fixed;inset:0}
   </div>
   <div class="level-pick" id="levelPick" hidden></div>
   <div class="lobby-testbox">
-    <button class="link lobby-test" id="specBtn">观战</button>
+    <button class="link lobby-test" id="specBtn" aria-controls="specRow" aria-expanded="false">观战</button>
     <div class="lobby-join" id="specRow" hidden>
-      <input class="lobby-nick" id="specCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="房间号">
+      <input class="lobby-nick" id="specCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="观战房间号" placeholder="房间号">
       <button class="btn primary" id="specGo">进入</button>
     </div>
-    <button class="link lobby-test" id="testBtn">训练</button>
+    <button class="link lobby-test" id="testBtn" aria-controls="testRow" aria-expanded="false">训练</button>
     <div class="lobby-join" id="testRow" hidden>
       <input class="lobby-nick" id="testPw" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="密码">
       <button class="btn primary" id="testGo">进入</button>
@@ -6841,7 +6968,9 @@ const phoneDevice=()=>COARSE_MQ.matches&&Math.min(screen.width,screen.height)<=5
 // which way the device is held: from the screen where the browser says, else from the window
 const heldSideways=()=>screen.orientation&&screen.orientation.type?screen.orientation.type.startsWith('landscape')
   :typeof window.orientation==='number'?Math.abs(window.orientation)===90:innerWidth>innerHeight;
-const isPhone=()=>!TEST&&(PHONE_MQ.matches||phoneDevice());
+const phoneScreen=()=>PHONE_MQ.matches||phoneDevice();
+const isPhone=()=>!TEST&&phoneScreen();
+const phoneSpectator=()=>SPEC&&phoneScreen();
 // each turn clock stands beside its plate, never inside it (so the plate keeps its size): after the plate, or before
 // it for the right-hand player, whose plate is on the right of its row
 for(const q of [1,2,3]){const w=$('#seat'+q+' .who'),c=w.querySelector('.clock');if(q===1)w.before(c);else w.after(c)}
@@ -6862,6 +6991,16 @@ const phoneRows=()=>isPhone()&&(phoneDevice()?!heldSideways():innerHeight>innerW
 function syncPhone(){
   const on=isPhone(),el=document.documentElement;
   el.classList.toggle('phone',on);el.classList.toggle('rows',phoneRows());el.classList.toggle('side',on&&!phoneRows());
+  // A spectator uses the training view. Keep the host's plate and cards in
+  // one grid cell so the four hands can switch from one to two columns.
+  const compact=phoneSpectator();
+  if(el.classList.contains('phone-spec')!==compact){
+    el.classList.toggle('phone-spec',compact);
+    $(compact?'#seat0':'#app').append($('#mebar'),$('.handwrap'));
+    $(compact?'.mid':'#seat0').append($('#msg'));
+    // Keep the fixed touch target outside the size-contained, read-only hand.
+    $(compact?'#app':'.handtools').append($('#emoteBtn'));
+  }
   // 成组 stands beside 同花顺; in the test version it stays at the left end of the hand tools
   const fb=$('#fixBtn');
   if(!TEST&&fb.previousElementSibling!==$('#sfBtn')){$('#sfBtn').after(fb);fb.style.left=fb.style.top=''}
@@ -7016,6 +7155,7 @@ function placeCard(c,slot,i){
 // a phone: the tallest the hand area has been this round (reset with a new round or a new window size)
 let handPeak={k:'',h:0};
 function layoutHand(){
+  if(phoneSpectator())return; // read-only hands wrap in the spectator grid
   phoneRefit();
   const el=$('#hand'),cards=[...el.children],n=cards.length;
   el.classList.toggle('fan',fanMode());el.classList.toggle('vert',vertMode());
@@ -12368,16 +12508,25 @@ if(myNick)$('#myName').textContent=myNick;
 // browser, and save as a text file (which can be brought back in with 导入).
 const TEST_PW='985';
 const TREC={started:null,rounds:[]};
-$('#testBtn').onclick=()=>{const r=$('#testRow');r.hidden=!r.hidden;if(!r.hidden)$('#testPw').focus()};
+// Keep both lobby shortcuts reachable even when the phone keyboard is open.
+function toggleLobbyTool(id){
+  const open=$('#'+id+'Row').hidden;
+  for(const key of ['spec','test']){
+    $('#'+key+'Row').hidden=!(open&&key===id);
+    $('#'+key+'Btn').setAttribute('aria-expanded',String(open&&key===id));
+  }
+  if(open)$('#'+id+'Row input').focus();
+}
+$('#testBtn').onclick=()=>toggleLobbyTool('test');
 $('#testPw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#testGo').click()});
 // 观战: the lobby's button asks for a room number and, once the host's room answers, shows that room's game in the test version's picture,
 // with every hand face up and nothing to press (see hostWatch, enterSpec)
-$('#specBtn').onclick=()=>{const r=$('#specRow');r.hidden=!r.hidden;if(!r.hidden)$('#specCode').focus()};
+$('#specBtn').onclick=()=>toggleLobbyTool('spec');
 $('#specCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#specGo').click()});
 $('#specGo').onclick=()=>{
   const code=$('#specCode').value.replace(/\D/g,'');
-  if(isPhone()){lobbyStatus('观战不支持手机，请用电脑或 iPad');return}
   if(code.length!==4){lobbyStatus('房间号是 4 位数字');return}
+  $('#specCode').blur();
   Sound.unlock();
   if(lobbyMode!=='solo')setMode('solo');
   $('#specGo').disabled=true;
@@ -13006,9 +13155,10 @@ function testPlays(){
   // (in 极简出牌区 the box holds only the trick on the table now, and clears the moment the trick is taken in: with nothing
   // to show there is no box, and the tribute notice and the like keep the middle to themselves)
   if(!['play','roundEnd','over'].includes(G.phase)||(!TEST&&!(G.trickPlays||[]).length&&!(G.rest||[]).length)){if(box.innerHTML)box.innerHTML='';box.dataset.k='';return}
-  const g=pileGeo();
+  const compact=phoneSpectator(),g=compact?null:pileGeo();
   // in 极简出牌区 the box keeps one place and size (see miniBoxRect); the test version's follows the table's middle
-  const R=TEST?{left:g.left+6,top:g.top+6,w:Math.max(60,g.right-g.left-12),h:Math.max(40,g.near-g.top-12)}:miniBoxRect(g);
+  const R=compact?{left:0,top:0,w:box.clientWidth,h:box.clientHeight}
+    :TEST?{left:g.left+6,top:g.top+6,w:Math.max(60,g.right-g.left-12),h:Math.max(40,g.near-g.top-12)}:miniBoxRect(g);
   const key=[G.round,G.log.length,(G.trickPlays||[]).length,(G.rest||[]).length,G.out.length,R.left,R.top,R.w,R.h,TEST&&curRec()?curRec().nv:0].map(Math.round).join('|');
   if(box.dataset.k===key)return;
   box.dataset.k=key;
@@ -13545,9 +13695,9 @@ const ROOM_PREFIX='guandan-room-';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.miwifi.com:3478'},{urls:'stun:stun.qq.com:3478'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 // the page's version (stamped by build.py when the public page is built). A browser can keep an older copy of
 // the page for a while, and players on different versions can fall out of step, so a room compares them.
-const VERSION='0101-2104';
+const VERSION='0101-2149';
 // the page's content hash for the round records (stamped by build.py: c1977 and five hex digits)
-const APP_HASH='c197719b86';
+const APP_HASH='c1977a3b43';
 $('#verTag').textContent=VERSION==='dev'?'':'版本 '+VERSION;
 document.querySelectorAll('.lobby-ver2').forEach(e=>{e.textContent=$('#verTag').textContent});
 const OLD_PAGE='页面版本和房主不同，请刷新页面（电脑按 Ctrl+F5）后重新加入';

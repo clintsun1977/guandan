@@ -139,6 +139,7 @@ function placeCard(c,slot,i){
 // a phone: the tallest the hand area has been this round (reset with a new round or a new window size)
 let handPeak={k:'',h:0};
 function layoutHand(){
+  if(phoneSpectator())return; // read-only hands wrap in the spectator grid
   phoneRefit();
   const el=$('#hand'),cards=[...el.children],n=cards.length;
   el.classList.toggle('fan',fanMode());el.classList.toggle('vert',vertMode());

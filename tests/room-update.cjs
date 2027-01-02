@@ -89,6 +89,15 @@ function localPeers(){
     }
     throw Error('Timed out waiting for tab '+tabs.indexOf(tab)+' to satisfy '+expr);
   }
+  async function tap(tab,selector){
+    const point=await tab.evaluate(`(()=>{
+      const el=$('${selector}'),r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+      return el.contains(document.elementFromPoint(x,y))?{x,y}:null;
+    })()`);
+    assert.ok(point,selector+' must be visible and tappable');
+    await tab.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await tab.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
   try{
     await new Promise((resolve,reject)=>server.on('error',reject).listen(0,'127.0.0.1',resolve));
     const url='http://127.0.0.1:'+server.address().port+'/';
@@ -97,6 +106,11 @@ function localPeers(){
       const tab=await browser.page();tabs.push(tab);
       // These are five independent players' screens, all in the foreground.
       await tab.send('Emulation.setFocusEmulationEnabled',{enabled:true});
+      if(name===names[3]){
+        await tab.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+        await tab.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,screenWidth:390,screenHeight:844,
+          deviceScaleFactor:1,mobile:true,screenOrientation:{angle:0,type:'portraitPrimary'}});
+      }
       await tab.send('Page.addScriptToEvaluateOnNewDocument',{source:'('+localPeers+')()'});
       await tab.send('Page.navigate',{url});
       await wait(tab,"location.protocol==='http:' && APP_HASH==='"+old.hash+"' && G.phase==='start'");
@@ -144,8 +158,15 @@ function localPeers(){
       await wait(tab,"G.phase==='shuffle'");
       await tab.evaluate("removeDeck();Object.assign(G,loadSnap("+JSON.stringify(state)+",NET.off),{tok:G.tok+1});mlMatch();render()");
     }
-    await spec.evaluate("$('#specCode').value='"+code+"';$('#specGo').click()");
-    await wait(spec,"SPEC && G.phase==='play'");
+    // A direct .click() would let this pass even with the phone's 观战 button hidden.
+    assert.equal(await spec.evaluate("phoneDevice() && phoneRows() && $('#specRow').hidden"),true);
+    await tap(spec,'#specBtn');
+    await wait(spec,"!$('#specRow').hidden");
+    await tap(spec,'#specCode');
+    await wait(spec,"document.activeElement===$('#specCode')");
+    await spec.send('Input.insertText',{text:code});
+    await tap(spec,'#specGo');
+    await wait(spec,"SPEC && G.phase==='play' && $('#lobby').hidden && $('#quitBtn').textContent==='退出观战'");
     await host.evaluate("hostSpecMute(NET.specList[0].sid)");
     await wait(spec,'VC.info().locked');
     const match=await host.evaluate('[ML.id,ML.seats,ML.base]');
@@ -225,7 +246,7 @@ function localPeers(){
     await wait(solo,'G.round===1');
     assert.deepEqual(await solo.evaluate('[G.levels,G.prevOut,G.L]'),[[2,2],null,2]);
     for(const tab of tabs)assert.equal(await tab.evaluate("sessionStorage.getItem('loads')"),'2');
-    console.log('Room update: host retry, two returning seats, spectator, levels, A attempts, match ID, next deal and solo rematch passed');
+    console.log('Room update: host retry, two returning seats, mobile spectator, levels, A attempts, match ID, next deal and solo rematch passed');
   }catch(error){
     for(const tab of tabs)console.error(await tab.evaluate(`[location.href,APP_HASH,NET.mode,myNick,myDir,G?.phase,G?.round,NET.humans.size,
       $('#panel')?.dataset.kind,document.querySelector('.app-update-note')?.textContent,NET.specList,sessionStorage.trace,AppUpdates.reloading(),
